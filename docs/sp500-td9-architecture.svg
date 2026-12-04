@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 310" role="img" aria-labelledby="sp500-td9-title sp500-td9-desc">
+  <title id="sp500-td9-title">S&amp;P 500 TD9 research architecture</title>
+  <desc id="sp500-td9-desc">Dated membership and authorized prices feed a frozen dataset for either independent stock screens or a later shared-cash portfolio replay.</desc>
+  <defs>
+    <marker id="sp500-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--muted,currentColor)"/>
+    </marker>
+  </defs>
+  <g font-family="system-ui,sans-serif" fill="var(--fg,currentColor)">
+    <text x="24" y="31" font-size="24" font-weight="700">S&amp;P 500 TD9 research</text>
+    <g font-size="12" font-weight="650" letter-spacing="1" fill="var(--muted,currentColor)">
+      <text x="24" y="63">01  INPUTS</text><text x="288" y="63">02  SNAPSHOT</text>
+      <text x="548" y="63">03  SIMULATION</text><text x="780" y="63">04  OUTPUT</text>
+    </g>
+    <g fill="none" stroke="var(--muted,currentColor)" stroke-width="1.6" marker-end="url(#sp500-arrow)">
+      <path d="M236 116 H252 Q260 116 260 124 V136 Q260 144 268 144 H288"/>
+      <path d="M236 212 H252 Q260 212 260 204 V198 Q260 190 268 190 H288"/>
+      <path d="M492 144 H506 Q514 144 514 136 V124 Q514 116 522 116 H548"/>
+      <path d="M728 116 H742 Q750 116 750 124 V130 Q750 138 758 138 H780"/>
+      <path d="M492 190 H506 Q514 190 514 198 V204 Q514 212 522 212 H548" stroke-dasharray="5 4"/>
+      <path d="M728 212 H742 Q750 212 750 204 V198 Q750 190 758 190 H780" stroke-dasharray="5 4"/>
+    </g>
+    <g fill="var(--surface,none)" stroke="var(--border,currentColor)">
+      <rect x="24" y="84" width="212" height="64" rx="6"/>
+      <rect x="24" y="180" width="212" height="64" rx="6"/>
+      <rect x="288" y="112" width="204" height="108" rx="6" stroke="var(--accent,currentColor)" stroke-width="1.8"/>
+      <rect x="548" y="84" width="180" height="64" rx="6"/>
+      <rect x="548" y="180" width="180" height="64" rx="6" stroke-dasharray="5 4"/>
+      <rect x="780" y="112" width="156" height="108" rx="6"/>
+    </g>
+    <g font-size="16" font-weight="650">
+      <text x="40" y="110">Dated membership</text><text x="40" y="206">Authorized price feed</text>
+      <text x="304" y="140">Frozen dataset</text><text x="564" y="110">Ticker screen</text>
+      <text x="564" y="206">Portfolio replay</text><text x="796" y="140">Run report</text>
+    </g>
+    <g font-size="13" fill="var(--muted,currentColor)">
+      <text x="40" y="131">As-of list or dated intervals</text>
+      <text x="40" y="227">Daily bars + actions</text>
+      <text x="304" y="164">Bars, actions, member dates</text><text x="304" y="184">Coverage · source · hashes</text>
+      <text x="564" y="131">Independent accounts</text><text x="564" y="227">One cash pool · later</text>
+      <text x="796" y="164">Metrics and fills</text><text x="796" y="184">Coverage · manifest</text>
+    </g>
+    <path d="M24 270 H936" stroke="var(--border,currentColor)"/>
+    <g font-size="13" fill="var(--muted,currentColor)">
+      <text x="24" y="293">Replay is offline. A run references a frozen dataset, never a live price request.</text>
+    </g>
+  </g>
+</svg>
