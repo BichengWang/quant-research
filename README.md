@@ -1,6 +1,8 @@
 # strategy-backtesting
 
-TD9 Setup strategies for Moomoo Algo and an offline Python backtester. No brokerage credentials or live order routing are used by the Python CLI.
+An offline quantitative experimentation platform. Freeze market data and a dated universe, replay a strategy with explicit execution assumptions, and inspect its fills, coverage, and benchmark-relative results.
+
+TD9 Setup is the first implemented strategy. The current workflow covers daily and weekly US stocks and ETFs, both as single-ticker backtests and as independent per-security screens. It does not simulate pooled capital or route live orders.
 
 ## Research pages
 
@@ -10,7 +12,7 @@ GitHub Pages is not enabled. If you publish this research later, deploy only the
 
 ## Engineering spikes
 
-- [TradingView and quant library reuse](docs/spikes/tradingview-reuse.md) — what to keep, what to borrow, and how to compare TD9 signals and fills against Pine.
+- [Quant experimentation platform](docs/spikes/quant-experimentation.md) — experiment design, reusable GitHub projects, and a worked TradingView validation plan.
 
 ## Run locally
 
