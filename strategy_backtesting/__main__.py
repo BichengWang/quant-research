@@ -1,14 +1,17 @@
 """Download daily bars, run TD9, or reproduce the weekly sizing study."""
 
 import argparse
+import csv
 import json
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 
+from .batch import replay
 from .engine import Execution, Summary, backtest
 from .market import fetch_yahoo, load_csv, save_csv, ticker
 from .optimize import optimize
+from .snapshot import freeze
 from .td9 import Sizing, signals_at_open
 
 
@@ -36,12 +39,20 @@ def range_args(parser):
     parser.add_argument("--end", type=iso_date, required=True)
 
 
-def execution_args(parser):
+def execution_args(parser, *, json_output=True):
     defaults = Execution()
     parser.add_argument("--capital", type=float, default=defaults.capital)
     parser.add_argument("--fee", type=float, default=defaults.fee, help="dollars per filled order")
     parser.add_argument("--slippage", type=float, default=defaults.slippage, help="dollars per share")
-    parser.add_argument("--json", action="store_true", help="emit JSON instead of a summary table")
+    if json_output:
+        parser.add_argument("--json", action="store_true", help="emit JSON instead of a summary table")
+
+
+def sizing_args(parser):
+    parser.add_argument("--period", choices=("daily", "weekly"), default="weekly")
+    parser.add_argument("--buy-pct", type=percentage, default=Sizing().buy)
+    parser.add_argument("--sell-pct", type=percentage, default=Sizing().sell)
+    parser.add_argument("--fixed-shares", type=int, help="enter only when flat; exit the whole position")
 
 
 def print_summary(symbol: str, result: Summary):
@@ -71,10 +82,24 @@ def main():
     inputs(run)
     range_args(run)
     execution_args(run)
-    run.add_argument("--period", choices=("daily", "weekly"), default="weekly")
-    run.add_argument("--buy-pct", type=percentage, default=Sizing().buy)
-    run.add_argument("--sell-pct", type=percentage, default=Sizing().sell)
-    run.add_argument("--fixed-shares", type=int, help="enter only when flat; exit the whole position")
+    sizing_args(run)
+
+    snapshot = commands.add_parser("snapshot", help="freeze a dated roster and local daily bars")
+    snapshot.add_argument("--roster", type=Path, required=True)
+    snapshot.add_argument("--as-of", type=iso_date, required=True, help="constituent roster date")
+    snapshot.add_argument("--universe-source", required=True)
+    snapshot.add_argument("--price-source", required=True)
+    snapshot.add_argument("--calendar", type=Path, required=True, help="market-session CSV with a day column")
+    snapshot.add_argument("--data-dir", type=Path, default=Path("data"))
+    snapshot.add_argument("--snapshot-dir", type=Path, default=Path("data/snapshots"))
+    snapshot.add_argument("--end", type=iso_date, help="inclusive cutoff (defaults to last calendar session)")
+
+    batch = commands.add_parser("batch", help="replay a frozen universe and write per-ticker reports")
+    batch.add_argument("snapshot", type=Path)
+    batch.add_argument("--output-dir", type=Path, required=True)
+    batch.add_argument("--allow-gaps", action="store_true", help="score observed history without bridging gaps in TD9")
+    sizing_args(batch)
+    execution_args(batch, json_output=False)
 
     tune = commands.add_parser("optimize", help="rank 25 weekly sizing pairs on training data only")
     inputs(tune)
@@ -86,8 +111,19 @@ def main():
         tune.add_argument(f"--{flag}", type=iso_date, default=date.fromisoformat(fallback))
 
     args = parser.parse_args()
-    paths = {symbol: args.data_dir / f"{symbol}.csv" for symbol in args.tickers}
     try:
+        if args.command == "snapshot":
+            print(freeze(roster=args.roster, as_of=args.as_of, universe_source=args.universe_source,
+                         price_source=args.price_source, data_dir=args.data_dir, calendar_path=args.calendar,
+                         snapshot_dir=args.snapshot_dir, end=args.end))
+            return
+        if args.command == "batch":
+            manifest = replay(args.snapshot, args.output_dir, args.period,
+                              Sizing(args.buy_pct, args.sell_pct, args.fixed_shares),
+                              Execution(args.capital, args.fee, args.slippage), args.allow_gaps)
+            print(json.dumps(manifest["counts"], sort_keys=True))
+            return
+        paths = {symbol: args.data_dir / f"{symbol}.csv" for symbol in args.tickers}
         if args.command == "fetch":
             for symbol, path in paths.items():
                 if path.exists() and not args.overwrite:
@@ -135,7 +171,7 @@ def main():
                 print_header()
                 for symbol, summary in results.items():
                     print_summary(symbol, summary)
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, csv.Error) as exc:
         parser.error(str(exc))
 
 

@@ -55,12 +55,14 @@ class Summary:
 def backtest(
     bars: Sequence[Bar], signals: Mapping[date, Signal], start: date, end: date,
     sizing: Sizing, execution: Execution, *, fills: list[Fill] | None = None,
+    session_index: Mapping[date, int] | None = None,
 ) -> Summary:
     """Start flat. Credit dividends to overnight holders on the ex-date."""
     if start > end:
         raise ValueError("start must not be after end")
     cash = nav = peak = execution.capital
     shares = orders = 0
+    sessions = 0
     drawdown = 0.0
     first = last = None
     initial_adjusted_open = previous_adjusted = 0.0
@@ -77,7 +79,10 @@ def backtest(
             first = day
             initial_adjusted_open = bar.open * bar.adjusted_close / bar.close
             previous_adjusted = initial_adjusted_open
+        # A return spanning a missing mark is not a one-session observation.
+        consecutive = last is None or session_index is None or session_index[day] == session_index[last] + 1
         last = day
+        sessions += 1
         cash += shares * bar.dividend
         side = signals.get(day)
         quantity = 0
@@ -102,8 +107,9 @@ def backtest(
                 fills.append(Fill(day, side, quantity, price))
 
         equity = cash + shares * bar.close
-        returns.append(equity / nav - 1)
-        benchmark.append(bar.adjusted_close / previous_adjusted - 1)
+        if consecutive:
+            returns.append(equity / nav - 1)
+            benchmark.append(bar.adjusted_close / previous_adjusted - 1)
         previous_adjusted = bar.adjusted_close
         nav = equity
         peak = max(peak, nav)
@@ -124,6 +130,6 @@ def backtest(
         if market_variance:
             beta = covariance(returns, benchmark) / market_variance
             alpha = 252 * (average - beta * fmean(benchmark))
-    return Summary(first, last, len(returns), nav, shares, total_return,
+    return Summary(first, last, sessions, nav, shares, total_return,
                    previous_adjusted / initial_adjusted_open - 1, cagr, drawdown,
                    sharpe, alpha, beta, orders)
