@@ -8,6 +8,10 @@ The [research index](pages/index.html) links to the [S&P 500 TD9 report](pages/r
 
 GitHub Pages is not enabled. If you publish this research later, deploy only the `pages/` directory and check the site’s visibility first.
 
+## Engineering spikes
+
+- [TradingView and quant library reuse](docs/spikes/tradingview-reuse.md) — what to keep, what to borrow, and how to compare TD9 signals and fills against Pine.
+
 ## Run locally
 
 Requires Python 3.10+. Run these commands from the repository root:
