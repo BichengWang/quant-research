@@ -29,6 +29,23 @@ Defaults: $100,000 per ticker, $1 per filled order, and $0.01 adverse slippage p
 
 The weekly optimizer searches 25 buy/sell pairs, maximizing the lower of the two tickers' training Calmar ratios on QQQ and SPY. It freezes the winner before running the later holdout from cash. Change the split with `optimize --help`; the default trains April 2015–December 2022 and holds out January 2023–December 2026. The previously tested 100% buy / 10% sell pair is a backtest setting, not a risk recommendation.
 
+## Screen a dated universe
+
+Supply a roster CSV with `security_id,symbol,price_symbol`. `price_symbol` is optional; use it when the price filename uses a different ticker (for example `084670702,BRK.B,BRK-B`). Use one row per security, not per issuer. Use a trusted US-session CSV with a `day` column to check prices across the full available horizon (a complete SPY price CSV also works if it covers every tested date).
+
+```sh
+snapshot=$(python3 -m strategy_backtesting snapshot --roster data/roster.csv \
+  --as-of 2026-12-02 --universe-source "dated constituent export" \
+  --price-source "authorized historical export" --calendar data/sessions.csv \
+  --data-dir data/prices --end 2026-12-02)
+python3 -m strategy_backtesting batch "$snapshot" --output-dir data/reports/weekly \
+  --period weekly --buy-pct 100 --sell-pct 10
+```
+
+`snapshot` prints the path to the frozen input. `batch` has no network access and writes `report.html`, `metrics.csv`, `coverage.csv`, `fills.csv` and `manifest.json` into a new directory. Each roster member starts flat with its own capital and its first usable bar. Late listings run on their shorter histories; early last bars are flagged. Missing, invalid or incomplete inputs stay in the report, with blank metrics for unscored names. With `--allow-gaps`, replays break the TD9 count across missing sessions, skip partial initial weeks and never invent a fill. Returns spanning missing marks are excluded from Sharpe, alpha and beta; drawdown uses only observed marks.
+
+Reports benchmark against buy-and-hold of the same security on the same available history. Replaying current constituents back through time is a survivorship-biased screen, not a point-in-time index backtest or a shared-cash portfolio. Use prices and ex-date dividends expressed on a consistent split basis. Do not supply total-return-adjusted execution prices together with cash dividends.
+
 ## Moomoo Algo
 
 Paste a script from `moomoo/` into a new **Python code strategy**. The platform supplies the API names; these files are not standalone Python programs.
