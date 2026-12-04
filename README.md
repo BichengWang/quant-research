@@ -2,6 +2,12 @@
 
 TD9 Setup strategies for Moomoo Algo and an offline Python backtester. No brokerage credentials or live order routing are used by the Python CLI.
 
+## Research pages
+
+The [research index](pages/index.html) links to the [S&P 500 TD9 report](pages/research/sp500-td9/index.html) and its per-ticker CSV. To preview the site, run `python3 -m http.server --bind 127.0.0.1 --directory pages 8000` and open `http://127.0.0.1:8000/`.
+
+GitHub Pages is not enabled. If you publish this research later, deploy only the `pages/` directory and check the site’s visibility first.
+
 ## Run locally
 
 Requires Python 3.10+. Run these commands from the repository root:
