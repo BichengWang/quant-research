@@ -12,8 +12,8 @@ from numpy.lib.stride_tricks import sliding_window_view
 OHLCV = ["open", "high", "low", "close", "adj_close", "volume"]
 
 
-def read_trades(path, filters, excluded):
-    bars = pd.read_parquet(path, columns=["date", "ticker", *OHLCV], filters=filters)
+def read_trades(path, filters, excluded, extra_columns=()):
+    bars = pd.read_parquet(path, columns=["date", "ticker", *OHLCV, *extra_columns], filters=filters)
     if bars.duplicated(["ticker", "date"]).any():
         raise ValueError("duplicate price observations")
     usable = bars[["open", "close", "volume"]]
