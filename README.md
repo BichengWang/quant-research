@@ -12,6 +12,7 @@ GitHub Pages is not enabled. If you publish this research later, deploy only the
 
 ## Engineering spikes
 
+- [QQQ transfer backtest](docs/spikes/qqq-backtest.md) reports forecast quality, actual simulated fills, costs and buy-and-hold returns for both horizons.
 - [Hourly and daily candle prediction](docs/spikes/market-state.md) compares market-conditioned LightGBM and logistic forecasts with a simpler model for the probability of leaving a neutral band.
 - [Quant experimentation platform](docs/spikes/quant-experimentation.md) — experiment design, reusable GitHub projects, and a worked TradingView validation plan.
 - [Weekly stock ranking with LightGBM](docs/spikes/multi-indicator-ranking.md) — proposed architecture for testing TD9, RSI, and Altair indicators across historical constituents.
