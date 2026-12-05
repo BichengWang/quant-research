@@ -12,6 +12,7 @@ GitHub Pages is not enabled. If you publish this research later, deploy only the
 
 ## Engineering spikes
 
+- [Hourly and daily candle prediction](docs/spikes/market-state.md) compares market-conditioned LightGBM and logistic forecasts with a simpler model for the probability of leaving a neutral band.
 - [Quant experimentation platform](docs/spikes/quant-experimentation.md) — experiment design, reusable GitHub projects, and a worked TradingView validation plan.
 
 ## Run locally
