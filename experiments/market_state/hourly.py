@@ -1,4 +1,4 @@
-"""Prepare SPY next-hour examples from the pinned public LEAN sample."""
+"""Prepare next-hour examples from pinned SPY or QQQ intraday bars."""
 import argparse
 import hashlib
 import json
@@ -18,15 +18,22 @@ SOURCES = {
     "equity/usa/hour/ibm.zip": "9f68237e53e6b6d589afed4652a34de952294eef53055552c9bf55e822c60933",
     "market-hours/market-hours-database.json": "7d205c2c7024386d4ec80afcbb4d3ead74ecc89a9205378a3cc01547c119eaa2",
 }
+QQQ_SOURCE = ("https://raw.githubusercontent.com/alb3rtl/ORB-analysis/"
+              "6ebb17fb4c67bca5ea419018ad89b5390e63c4cd/QQQ_1min.csv")
+QQQ_SHA256 = "a48cbb92cd6cfc58c94e22f0700faa4d77692c295443648027a8aa50bef4792a"
 HOUR = pd.Timedelta(hours=1)
 ZONE = "America/New_York"
 
 
-def check_sources(directory, fetch):
-    for remote, expected in SOURCES.items():
+def check_sources(directory, fetch, symbol="SPY"):
+    sources = {f"{SOURCE}/{path}": digest for path, digest in SOURCES.items()
+               if symbol == "SPY" or not path.endswith("/spy.zip")}
+    if symbol == "QQQ":
+        sources[QQQ_SOURCE] = QQQ_SHA256
+    for remote, expected in sources.items():
         path = directory / Path(remote).name
         if fetch and not path.exists():
-            with urlopen(f"{SOURCE}/{remote}", timeout=60) as response:
+            with urlopen(remote, timeout=60) as response:
                 data = response.read()
             if hashlib.sha256(data).hexdigest() != expected:
                 raise ValueError(f"Unexpected downloaded checksum for {remote}")
@@ -70,22 +77,59 @@ def regular_slots(directory, first, last):
     return full_index[full_index.hour < cutoff].tz_localize(ZONE)
 
 
-def make_panel(directory):
-    raw = read_bars(directory / "spy.zip")
+def aggregate_minutes(minutes, slots):
+    """Keep slots with observed trades in both the opening and closing minute."""
+    hour = minutes.index.floor("h")
+    regular = minutes.loc[hour.isin(slots) & (minutes.index.hour * 60 + minutes.index.minute >= 570)
+                          & (minutes.volume > 0)]
+    by_hour = regular.groupby(regular.index.floor("h"))
+    bars = by_hour.agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
+    bars["observed_minutes"] = by_hour.size()
+    stamps = regular.index.to_series().groupby(regular.index.floor("h"))
+    first = bars.index + pd.to_timedelta(np.where(bars.index.hour == 9, 30, 0), unit="m")
+    last = bars.index + pd.Timedelta(minutes=59)
+    return bars.loc[(stamps.first() == first) & (stamps.last() == last)]
+
+
+def read_qqq(directory):
+    minutes = pd.read_csv(directory / Path(QQQ_SOURCE).name)
+    minutes.index = pd.to_datetime(minutes.pop("datetime"), utc=True).dt.tz_convert(ZONE)
+    if (not minutes.index.is_unique or not minutes.index.is_monotonic_increasing
+            or not np.isfinite(minutes.to_numpy()).all() or (minutes.volume < 0).any()
+            or (minutes.low <= 0).any() or (minutes[["open", "close"]].max(axis=1) > minutes.high).any()
+            or (minutes[["open", "close"]].min(axis=1) < minutes.low).any()):
+        raise ValueError("Invalid QQQ minute bars")
+    # Model context and the comparison with the original SPY run end here.
+    minutes = minutes.loc[:"2021-03-31"]
+    slots = regular_slots(directory, minutes.index.min(), minutes.index.max())
+    return aggregate_minutes(minutes, slots)
+
+
+def execution_bars(bars):
+    frame = bars.copy()
+    frame["session"] = frame.index.strftime("%Y-%m-%d")
+    frame["target_open_time"] = frame.index + pd.to_timedelta(np.where(frame.index.hour == 9, 30, 0), unit="m")
+    frame["target_close_time"] = frame.index + HOUR
+    return frame.reset_index(drop=True)
+
+
+def make_panel(directory, raw=None, symbol="SPY"):
+    if raw is None:
+        raw = read_qqq(directory) if symbol == "QQQ" else read_bars(directory / "spy.zip")
     slots = regular_slots(directory, raw.index.min(), raw.index.max())
-    spy = raw.reindex(slots)
+    asset = raw.reindex(slots)
     day = slots.normalize()
     # The 09 label holds the 09:30-10:00 stub. Include it in session aggregates.
-    typical = (spy.high + spy.low + spy.close) / 3
-    dollar_volume = (typical * spy.volume).groupby(day).cumsum()
-    session_vwap_proxy = dollar_volume / spy.volume.groupby(day).cumsum()
-    complete_through_bar = spy.close.notna().groupby(day).cummin()
+    typical = (asset.high + asset.low + asset.close) / 3
+    dollar_volume = (typical * asset.volume).groupby(day).cumsum()
+    session_vwap_proxy = dollar_volume / asset.volume.groupby(day).cumsum()
+    complete_through_bar = asset.close.notna().groupby(day).cummin()
     session_vwap_proxy = session_vwap_proxy.where(complete_through_bar)
-    session_open = spy.open.groupby(day).transform("first").where(complete_through_bar)
+    session_open = asset.open.groupby(day).transform("first").where(complete_through_bar)
 
-    intrabar = np.log(spy.close / spy.open)
-    daily = np.log(spy.close.groupby(day).last() / spy.open.groupby(day).first())
-    valid_session = spy.close.notna().groupby(day).all()
+    intrabar = np.log(asset.close / asset.open)
+    daily = np.log(asset.close.groupby(day).last() / asset.open.groupby(day).first())
+    valid_session = asset.close.notna().groupby(day).all()
     daily = daily.where(valid_session)
     previous = pd.DataFrame({
         "ctx_prior_day_return": daily.shift(),
@@ -93,7 +137,7 @@ def make_panel(directory):
         "ctx_prior_20d_intraday_vol": daily.rolling(20).std().shift(),
     })
 
-    full = spy.loc[slots.hour >= 10]
+    full = asset.loc[slots.hour >= 10]
     returns = intrabar.loc[full.index]
     sigma = returns.rolling(20).std()
     slot = full.index.hour
@@ -118,9 +162,9 @@ def make_panel(directory):
         features[name] = previous[name].reindex(full.index.normalize()).to_numpy()
 
     peers = {}
-    for symbol in ("aapl", "bac", "ibm"):
-        bars = read_bars(directory / f"{symbol}.zip").reindex(full.index)
-        peers[symbol] = np.log(bars.close / bars.open)
+    for peer in ("aapl", "bac", "ibm"):
+        bars = read_bars(directory / f"{peer}.zip").reindex(full.index)
+        peers[peer] = np.log(bars.close / bars.open)
     peer_returns = pd.DataFrame(peers)
     features["ctx_peer_mean_return"] = peer_returns.mean(axis=1, skipna=False)
     features["ctx_peer_return_dispersion"] = peer_returns.std(axis=1, skipna=False)
@@ -141,7 +185,7 @@ def make_panel(directory):
     panel["hist_keep"] = (60 - up - down + 1) / 63
     panel["hist_up"] = (up + 1) / 63
     panel["y"] = np.select([panel.bar_return < -panel.delta, panel.bar_return > panel.delta], [0, 2], 1)
-    panel["symbol"] = "SPY"
+    panel["symbol"] = symbol
     panel["session"] = panel.index.strftime("%Y-%m-%d")
     panel = panel.loc[history_ready].dropna().reset_index(drop=True)
     return panel
@@ -150,18 +194,30 @@ def make_panel(directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-dir", type=Path, default=Path("data/market-state/hourly-source"))
-    parser.add_argument("--output", type=Path, default=Path("data/market-state/hourly.parquet"))
+    parser.add_argument("--symbol", choices=("SPY", "QQQ"), default="SPY")
+    parser.add_argument("--output", type=Path, help="prepared panel parquet path")
+    parser.add_argument("--bars-output", type=Path, help="write observed regular-session execution bars")
     parser.add_argument("--last-year", type=int, default=2020, choices=range(2010, 2022),
                         help="last target year (sample ends March 31, 2021)")
-    parser.add_argument("--fetch", action="store_true", help="download missing pinned public LEAN files")
+    parser.add_argument("--fetch", action="store_true", help="download missing pinned source files")
     args = parser.parse_args()
-    check_sources(args.source_dir, args.fetch)
-    panel = make_panel(args.source_dir)
+    check_sources(args.source_dir, args.fetch, args.symbol)
+    raw = read_qqq(args.source_dir) if args.symbol == "QQQ" else read_bars(args.source_dir / "spy.zip")
+    panel = make_panel(args.source_dir, raw, args.symbol)
+    if args.output is None:
+        filename = "hourly.parquet" if args.symbol == "SPY" else "qqq-hourly.parquet"
+        args.output = Path("data/market-state") / filename
     panel = panel[panel.session.between("2010-01-01", f"{args.last_year}-12-31")]
     if panel.empty:
         raise ValueError("No complete hourly examples")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     panel.to_parquet(args.output, index=False)
+    if args.bars_output is not None:
+        raw = raw.loc["2010":str(args.last_year)]
+        slots = regular_slots(args.source_dir, raw.index.min(), raw.index.max())
+        observed = execution_bars(raw.loc[raw.index.isin(slots)])
+        args.bars_output.parent.mkdir(parents=True, exist_ok=True)
+        observed.to_parquet(args.bars_output, index=False)
     print(f"{args.output}: {len(panel):,} examples from {panel.session.min()} to {panel.session.max()}")
 
 

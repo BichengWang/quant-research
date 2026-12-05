@@ -7,10 +7,25 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from experiments.market_state.hourly import HOUR, ZONE, make_panel, regular_slots
+from experiments.market_state.hourly import HOUR, ZONE, aggregate_minutes, execution_bars, make_panel, regular_slots
 
 
 class HourlyPanelTest(unittest.TestCase):
+    def test_execution_requires_both_boundary_minutes(self):
+        # A half-day with a late opening print for 10:00 and zero volume at 12:59.
+        slots = pd.date_range("2020-11-27 09:00", periods=4, freq="h", tz=ZONE)
+        ticks = pd.date_range("2020-11-27 09:00", "2020-11-27 13:30", freq="min", tz=ZONE)
+        minutes = pd.DataFrame({"open": 15.0, "high": 16.0, "low": 14.0,
+                                "close": 15.5, "volume": 100}, index=ticks)
+        minutes.loc[slots[0], "open"] = 14.0
+        minutes.loc[slots[3] + pd.Timedelta(minutes=59), "volume"] = 0
+        bars = execution_bars(aggregate_minutes(minutes.drop(slots[1]), slots))
+        self.assertEqual(bars.target_open_time.to_list(), [slots[0] + HOUR / 2, slots[2]])
+        self.assertEqual(bars.target_close_time.to_list(), [slots[1], slots[3]])
+        self.assertEqual(bars.observed_minutes.to_list(), [30, 60])
+        self.assertEqual(bars.volume.to_list(), [3000, 6000])
+        self.assertEqual(bars.open.iloc[0], 15.0)
+
     def test_target_edits_preserve_forecast_and_early_close_ends_session(self):
         with TemporaryDirectory() as location:
             folder = Path(location)

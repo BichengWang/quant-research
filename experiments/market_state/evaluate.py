@@ -109,11 +109,14 @@ def split_move(p_move, up_share):
     return np.column_stack([p_move * (1 - up_share), 1 - p_move, p_move * up_share])
 
 
-def forecast_year(frame, year):
+def forecast_year(frame, year, *, targets=None):
+    """Fit and calibrate on the source panel, optionally scoring a separate target asset."""
     years = frame.session.dt.year
     train = frame[years < year - 1]
     valid = frame[years == year - 1]
-    test = frame[years == year]
+    test = frame[years == year] if targets is None else targets
+    if not test.empty and test.session.dt.year.min() < year:
+        raise ValueError("target dates precede the model's test year")
     if train.empty or valid.empty or test.empty:
         raise ValueError(f"missing training, calibration or test data for {year}")
     # Purge a whole exchange session at both boundaries, across all symbols and hours.
@@ -126,7 +129,7 @@ def forecast_year(frame, year):
         out = test[["session", "bar_time", "symbol", "y", "bar_return"]].copy()
         out[CLASSES] = prob
         out["model"] = name
-        out["test_year"] = year
+        out["test_year"] = test.session.dt.year
         out["temperature"] = temperature if temperature is not None else np.nan
         out["expected_return"] = (prob @ class_size.loc[[0, 1, 2]].to_numpy()) * test.delta
         rows.append(out)
@@ -152,22 +155,28 @@ def metrics(rows):
     }
 
 
-def paired_differences(rows):
-    """Paired row-mean log-loss differences, resampling session blocks within test years."""
-    table = rows[["session", "test_year", "model"]].copy()
-    table["loss"] = observed_loss(rows[CLASSES].to_numpy(), rows.y.to_numpy())
-    totals = table.groupby(["test_year", "session", "model"]).loss.sum().unstack()
-    counts = table[table.model == "prior"].groupby(["test_year", "session"]).size()
+def model_comparisons(models):
     pairs = [("boost_context", ref) for ref in (
         "prior", "history", "boost_own", "logistic_context", "boost_fixed_side"
     )] + [("logistic_context", ref) for ref in ("logistic_own", "logistic_fixed_side", "prior")]
     for name in ("logistic", "boost"):
         pairs.extend((f"{name}_move", ref) for ref in ("prior", "boost_context", "logistic_context"))
-    if "boost_clock" in totals:
+    if "boost_clock" in models:
         pairs.extend([("boost_clock", "boost_own"), ("boost_clock_daily", "boost_clock"),
                       ("boost_context", "boost_clock_daily"), ("boost_move", "clock_prior")])
-    if "logistic_market" in totals:
+    if "logistic_market" in models:
         pairs.append(("logistic_context", "logistic_market"))
+    return pairs
+
+
+def paired_differences(rows, pairs=None):
+    """Paired row-mean log-loss differences, resampling session blocks within test years."""
+    table = rows[["session", "test_year", "model"]].copy()
+    table["loss"] = observed_loss(rows[CLASSES].to_numpy(), rows.y.to_numpy())
+    totals = table.groupby(["test_year", "session", "model"]).loss.sum().unstack()
+    counts = table[table.model == "prior"].groupby(["test_year", "session"]).size()
+    if pairs is None:
+        pairs = model_comparisons(totals)
     differences = np.column_stack([(totals[a] - totals[b]).to_numpy() for a, b in pairs])
     value = differences.sum(axis=0) / counts.sum()
     rng = np.random.default_rng(41)
