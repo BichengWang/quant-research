@@ -13,6 +13,7 @@ GitHub Pages is not enabled. If you publish this research later, deploy only the
 ## Engineering spikes
 
 - [Quant experimentation platform](docs/spikes/quant-experimentation.md) — experiment design, reusable GitHub projects, and a worked TradingView validation plan.
+- [Weekly stock ranking with LightGBM](docs/spikes/multi-indicator-ranking.md) — proposed architecture for testing TD9, RSI, and Altair indicators across historical constituents.
 
 ## Run locally
 
