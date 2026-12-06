@@ -1,4 +1,4 @@
-# Spike: quantitative experimentation platform
+# Quantitative experimentation platform
 
 **Decision:** Keep this repository as the place to run reproducible quantitative experiments. Own the input snapshots, execution assumptions, and evidence; reuse external tools where they improve a specific experiment. TD9 is the first strategy, not the scope of the platform. No framework migration or new runtime dependency is proposed by this spike.
 

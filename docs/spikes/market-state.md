@@ -17,7 +17,7 @@ We first compared logistic regression and LightGBM on the five development years
 | Daily equities, 2021–2025 | 37,650 / 1,255 | 1.0863 | 1.0836 | **1.0797** |
 | Daily equities, Jan 2–Dec 2 2026 final | 6,930 / 231 | 1.0908 | 1.0938 | **1.0892** |
 
-Entries are mean three-class log loss in natural-log units. Lower is better. All models within a row predict identical candles. The hourly and daily studies differ in universe and calendar. The [score file](market-state-scores.csv) includes each model's annual log loss, multiclass Brier score, balanced accuracy, macro F1, and move and conditional-sign scores.
+Entries are mean three-class log loss in natural-log units. Lower is better. All models within a row predict identical candles. The hourly and daily studies differ in universe and calendar. The [score file](../../pages/research/market-state/market-state-scores.csv) includes each model's annual log loss, multiclass Brier score, balanced accuracy, macro F1, and move and conditional-sign scores.
 
 **Hourly.** The selected binary model beat the pooled training frequencies in all five development years. On the final quarter, its paired log-loss difference against those frequencies was −0.0459 (95% block interval −0.0708 to −0.0220). Against the three-class LightGBM it was −0.0087 (−0.0161 to −0.0004). As an additional seasonal control, quoting the training frequencies for the same clock hour scored 1.0488 in the final quarter. At 61 sessions, the estimate depends on a short span of market conditions.
 
@@ -30,7 +30,7 @@ Entries are mean three-class log loss in natural-log units. Lower is better. All
 - **Market sensitivity.** On daily development data, logistic regression scored 1.0802 with own features, 1.0792 after adding SPY, and 1.0787 after including 60-session market beta, beta times the observed market return, and the residual. On the final dates, own features alone scored 1.0935 and the full model scored 1.0953. This is weak support for making beta central to a directional model. No signed order flow, order-book depth, vintage fundamentals or timestamped news enter this experiment.
 - **Calibration.** The daily model gave 943 final forecasts a mean Keep probability of 53.7%. Only 45.3% stayed inside the band. The hourly 40–50% bin was close to calibrated (44.6% forecast, 44.7% observed, 94 bars). Treat higher-confidence hourly bins cautiously given their sample sizes.
 
-![Observed versus forecast probability of Keep on the two final samples, with counts for each bin.](market-state-calibration.png)
+![Observed versus forecast probability of Keep on the two final samples, with counts for each bin.](../../pages/research/market-state/market-state-calibration.png)
 
 **Trading check.** A long/cash illustration enters only when the expected candle return exceeds the assumed round-trip cost. It estimates mean simple returns in each class in units of the decision-time band, using training data only, and weights them by the forecast probabilities. Each daily name has one of 30 equal capital slots. SPY gets one sequential slot. Each position closes at the end of its bar. At 5 bp per round trip, the selected hourly model made zero trades in both samples. The selected daily model made 315 entries in the final period for a cumulative **−0.09%**, with a 6.94% maximum drawdown measured at session closes. At 10 bp it took no trades. The hourly illustration assumes immediate execution at the bar boundary. Actual spreads, latency, market impact, fractional-position implementation and cash yield are outside this calculation.
 
@@ -62,7 +62,7 @@ uv pip install --python .venv/bin/python -r experiments/market_state/requirement
 source .venv/bin/activate
 
 # Point this at the archived directory containing the three daily source files.
-daily_source="$HOME/my-code/strategy-backtesting/data/sp500-source"
+daily_source=data/sp500-source
 run_dir=data/market-state
 
 python -m experiments.market_state.daily --source "$daily_source" --last-year 2026 \

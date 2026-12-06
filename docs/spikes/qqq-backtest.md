@@ -19,9 +19,9 @@ Each account starts with $100,000. Returns are cumulative after costs. Drawdown 
 
 The selected daily model bought 220 shares on April 10, 2025 at $453.56 and sold at $446.18, paying $49.49 in total fees. Its estimated return before entry was 5.33 bp, just above the 5 bp hurdle. A Sharpe ratio estimated from that one position is uninformative. For the three-class model, raising round-trip costs from 0 to 5 to 10 bp changed the hourly return from +2.20% to −1.95% to −5.94%, and the daily return from +5.40% to −7.43% to −18.78%. All three runs use the same entry signals.
 
-![Session-closing value of the two candidate models and continuous QQQ ownership at the five-basis-point cost.](qqq-equity.png)
+![Session-closing value of the two candidate models and continuous QQQ ownership at the five-basis-point cost.](../../pages/research/qqq-backtest/qqq-equity.png)
 
-With fresh capital for **January–March 2021** hourly, the selected model made zero trades, the direct model made eight and returned +0.17%, and QQQ ownership returned +1.35%. For **January–December 2, 2026** daily, the selected model stayed in cash, the direct model made 54 trades and returned −12.15%, and ownership returned +7.76%. Buy-and-hold uses the full daily price and cash-distribution tape across each replay window. The always-enter comparison isolates exposure to the same eligible candles. [Returns, fees, exposure and risk metrics at each cost](qqq-performance.csv)
+With fresh capital for **January–March 2021** hourly, the selected model made zero trades, the direct model made eight and returned +0.17%, and QQQ ownership returned +1.35%. For **January–December 2, 2026** daily, the selected model stayed in cash, the direct model made 54 trades and returned −12.15%, and ownership returned +7.76%. Buy-and-hold uses the full daily price and cash-distribution tape across each replay window. The always-enter comparison isolates exposure to the same eligible candles. [Returns, fees, exposure and risk metrics at each cost](../../pages/research/qqq-backtest/qqq-performance.csv)
 
 ## Forecast performance
 
@@ -32,7 +32,7 @@ Applying the earlier study's features, neutral band, model choices and annual tr
 | Hourly | 2,171 | 1.0705 | 1.0552 | 1.0532 | 44.4% | 45.7% |
 | Daily | 1,486 | 1.0906 | 1.0848 | 1.0871 | 39.7% | 40.2% |
 
-¹ Baseline probabilities are the source training class frequencies. Lower log loss is better. The paired selected-minus-baseline difference was −0.0153 hourly (95% block interval −0.0214 to −0.0082) and −0.0057 daily (−0.0136 to +0.0016). Resampling keeps observations from the same scored session together in 20-session blocks within each year. The selected hourly result also beat training frequencies conditioned on the target clock hour (1.0701). On the small final hourly sample of 135 forecasts, the selected model scored 1.0661 versus 1.0609 for the pooled baseline. On the 231 final daily forecasts it scored 1.0977 versus 1.0931. [Forecast scores by year and model](qqq-forecast-scores.csv)
+¹ Baseline probabilities are the source training class frequencies. Lower log loss is better. The paired selected-minus-baseline difference was −0.0153 hourly (95% block interval −0.0214 to −0.0082) and −0.0057 daily (−0.0136 to +0.0016). Resampling keeps observations from the same scored session together in 20-session blocks within each year. The selected hourly result also beat training frequencies conditioned on the target clock hour (1.0701). On the small final hourly sample of 135 forecasts, the selected model scored 1.0661 versus 1.0609 for the pooled baseline. On the 231 final daily forecasts it scored 1.0977 versus 1.0931. [Forecast scores by year and model](../../pages/research/qqq-backtest/qqq-forecast-scores.csv)
 
 ## Data and execution
 
@@ -48,7 +48,7 @@ Use the study's Python 3.13 environment with the updated requirements. The origi
 uv pip install --python .venv/bin/python -r experiments/market_state/requirements.txt
 source .venv/bin/activate
 run_dir=data/market-state
-daily_source="$HOME/my-code/strategy-backtesting/data/sp500-source"
+daily_source=data/sp500-source
 
 python -m experiments.market_state.qqq_daily --source "$daily_source"
 python -m experiments.market_state.hourly --symbol QQQ --fetch --last-year 2021 \

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 580" width="420" height="580" role="img" aria-labelledby="title">
+  <title id="title">Walk-forward stock ranking pipeline</title>
+  <style>
+    svg { background: #f5f7fa; color: #18253d; }
+    rect { fill: #e4edf9; stroke: #164d94; }
+    text { fill: currentColor; font: 14px system-ui, sans-serif; text-anchor: middle; }
+    .edges { fill: none; stroke: currentColor; }
+    @media (prefers-color-scheme: dark) {
+      svg { background: #152137; color: #eaf0fb; }
+      rect { fill: #213451; stroke: #a2caff; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <g class="edges" marker-end="url(#arrow)">
+    <path d="M210 62v22H105v26"/>
+    <path d="M210 62v22h105v26"/>
+    <path d="M105 164v33"/>
+    <path d="M315 164v33"/>
+    <path d="M195 218h29"/>
+    <path d="M315 242v33"/>
+    <path d="M105 242v114h14"/>
+    <path d="M315 320v36h-14"/>
+    <path d="M210 390v33"/>
+    <path d="M210 468v33"/>
+  </g>
+  <g>
+    <rect x="85" y="18" width="250" height="44" rx="5"/>
+    <rect x="15" y="112" width="180" height="52" rx="5"/>
+    <rect x="225" y="112" width="180" height="52" rx="5"/>
+    <rect x="15" y="198" width="180" height="44" rx="5"/>
+    <rect x="225" y="198" width="180" height="44" rx="5"/>
+    <rect x="225" y="276" width="180" height="44" rx="5"/>
+    <rect x="120" y="346" width="180" height="44" rx="5"/>
+    <rect x="97" y="424" width="226" height="44" rx="5"/>
+    <rect x="97" y="502" width="226" height="44" rx="5"/>
+  </g>
+  <text x="210" y="45">Frozen market data and membership</text>
+  <text x="105" y="143">Daily numeric features</text>
+  <text x="315" y="133">Weekly open-to-open<tspan x="315" dy="18">return labels</tspan></text>
+  <text x="105" y="225">Weekly decision rows</text>
+  <text x="315" y="225">Walk-forward training</text>
+  <text x="315" y="303">Model from earlier weeks</text>
+  <text x="210" y="373">Score eligible stocks</text>
+  <text x="210" y="451">Rank stocks and assign weights</text>
+  <text x="210" y="529">Replay one shared portfolio</text>
+</svg>
