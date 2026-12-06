@@ -1,0 +1,315 @@
+<!doctype html>
+<!-- Generated from docs/spikes/macro-regime.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which MarketMemo macro indicators help time SPY and QQQ? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Which MarketMemo macro indicators help time SPY and QQQ?</h1>
+      </header>
+<p><strong>None of them gave a timing edge that held up after 2020. A simple credit-spread rule picked before 2020 doubled the Sharpe edge over buy-and-hold for 2005–2019, then fell behind buy-and-hold in 2020–2026. Combining all 47 macro, sentiment, breadth and technical features in a model did worse than that rule before 2020.</strong> The <a href="https://themarketmemo.com/posts/tou-zi-mei-gu-he-90488403">MarketMemo post</a> lists 20 MacroMicro charts without testing them. This study rebuilds them from free, point-in-time sources and tests them as weekly long-or-cash signals for SPY and QQQ, trading at the next open with 2 bp per side.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#result">Result</a></li>
+          <li><a href="#why-the-credit-rule-failed-after-2020">Why the credit rule failed after 2020</a></li>
+          <li><a href="#which-factors-carry-information">Which factors carry information</a></li>
+          <li><a href="#data">Data</a></li>
+          <li><a href="#method">Method</a></li>
+          <li><a href="#reproduce">Reproduce</a></li>
+        </ul>
+      </nav>
+<h2 id="result">Result</h2>
+<p>Selection used 2005–2019 walk-forward predictions only. The 2020–Dec 4, 2026 holdout was scored once, after the configuration was frozen. Sharpe is net of costs and in excess of the Fed funds rate. Cash earns the Fed funds rate.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Strategy</th>
+<th style="text-align:right" scope="col">SPY Sharpe 2005–19</th>
+<th style="text-align:right" scope="col">SPY max DD 2005–19</th>
+<th style="text-align:right" scope="col">SPY Sharpe 2020–26</th>
+<th style="text-align:right" scope="col">SPY max DD 2020–26</th>
+<th style="text-align:right" scope="col">QQQ Sharpe 2005–19</th>
+<th style="text-align:right" scope="col">QQQ Sharpe 2020–26</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buy and hold</td>
+<td style="text-align:right">0.49</td>
+<td style="text-align:right">−55.4%</td>
+<td style="text-align:right">0.64</td>
+<td style="text-align:right">−32.1%</td>
+<td style="text-align:right">0.64</td>
+<td style="text-align:right">0.70</td>
+</tr>
+<tr>
+<td><strong>Credit rule (frozen)</strong></td>
+<td style="text-align:right"><strong>0.77</strong></td>
+<td style="text-align:right">−31.2%</td>
+<td style="text-align:right">0.42</td>
+<td style="text-align:right">−33.6%</td>
+<td style="text-align:right"><strong>0.91</strong></td>
+<td style="text-align:right">0.51</td>
+</tr>
+<tr>
+<td>Growth-trend rule</td>
+<td style="text-align:right">0.75</td>
+<td style="text-align:right">−20.2%</td>
+<td style="text-align:right">0.44</td>
+<td style="text-align:right">−32.1%</td>
+<td style="text-align:right">0.84</td>
+<td style="text-align:right">0.65</td>
+</tr>
+<tr>
+<td>10-month SMA</td>
+<td style="text-align:right">0.41</td>
+<td style="text-align:right">−21.5%</td>
+<td style="text-align:right">0.72</td>
+<td style="text-align:right">−14.5%</td>
+<td style="text-align:right">0.57</td>
+<td style="text-align:right">0.74</td>
+</tr>
+<tr>
+<td>Logistic, all 47 features</td>
+<td style="text-align:right">0.32</td>
+<td style="text-align:right">−43.8%</td>
+<td style="text-align:right">0.86</td>
+<td style="text-align:right">−18.9%</td>
+<td style="text-align:right">0.44</td>
+<td style="text-align:right">1.15</td>
+</tr>
+<tr>
+<td>LightGBM, all 47 features</td>
+<td style="text-align:right">0.31</td>
+<td style="text-align:right">−52.2%</td>
+<td style="text-align:right">0.74</td>
+<td style="text-align:right">−32.1%</td>
+<td style="text-align:right">0.49</td>
+<td style="text-align:right">0.40</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><img src="macro-equity.png" alt="Growth of $1 for buy-and-hold, the frozen credit rule, the 10-month SMA and the all-feature logistic model. The dashed line marks the start of the holdout." /></p>
+<p>The search tried 39 configurations: four rules fixed in advance, logistic and LightGBM variants, 4- and 13-week labels, two exposure maps, and forward selection over feature groups. The objective was the mean of the SPY and QQQ Sharpe ratios for 2005–2019, with average exposure of at least 50%. The <strong>credit rule</strong> won: hold cash when the Moody's Baa–10-year spread has widened by more than 0.5 percentage points over 13 weeks, otherwise hold the index. It scored 0.84 against 0.55 for the best learned model. Its deflated Sharpe ratio was 0.995. That figure tests the rule's Sharpe against zero after accounting for the 39 trials. It does not test the rule against buy-and-hold. <a href="macro-trials.csv" download="">All trials</a> · <a href="macro-performance.csv" download="">Performance by period</a></p>
+<p>The all-feature logistic model led the holdout on both tickers. Before 2020 it had the worst Sharpe ratio and an AUC of 0.42, worse than a coin flip. A model that changes from worst to best between periods is responding to a change in regime. It is not an edge to pick after seeing the holdout.</p>
+<h2 id="why-the-credit-rule-failed-after-2020">Why the credit rule failed after 2020</h2>
+<p>The rule exits after spreads have already widened. In 2008, spreads widened for months before the low, so going to cash on September 15, 2008 avoided most of the decline. The holdout's sell-offs moved faster:</p>
+<ul>
+<li><strong>2020.</strong> The rule exited on March 16, 2020, near the low, and returned on June 8, after most of the rebound.</li>
+<li><strong>2022.</strong> The bear market was driven by interest rates. Spreads widened only briefly, so the rule made three one-week exits, starting February 28, March 14 and July 11, and held through most of the decline.</li>
+<li><strong>2025.</strong> The tariff sell-off triggered a one-week exit on April 14, again close to the low.</li>
+</ul>
+<p>The growth-trend rule and the VIX &gt; 30 rule failed the same way. They work as crash detectors when stress builds slowly. When markets recover in a V shape, they sell near the low.</p>
+<h2 id="which-factors-carry-information">Which factors carry information</h2>
+<p>Information coefficients (ICs) are Spearman rank correlations with the forward 4- or 13-week excess return. Confidence intervals use a 13-week circular block bootstrap, because overlapping labels make naive t-statistics too narrow. A result counts as robust when it has the same sign in both periods, its interval excludes zero, and it holds in both tickers.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Group</th>
+<th style="text-align:right" scope="col">13w IC 2005–19</th>
+<th style="text-align:right" scope="col">13w IC 2020–26</th>
+<th scope="col">Robust</th>
+<th scope="col">What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Volatility (VIX, VIX/VIX3M)</td>
+<td style="text-align:right">+0.18</td>
+<td style="text-align:right">+0.33</td>
+<td>Yes, both horizons</td>
+<td>High fear comes before higher returns</td>
+</tr>
+<tr>
+<td>Inflation and rates (CPI, PPI, curve)</td>
+<td style="text-align:right">−0.11</td>
+<td style="text-align:right">−0.32</td>
+<td>Yes at 13 weeks</td>
+<td>High inflation comes before lower returns</td>
+</tr>
+<tr>
+<td>Technical (52-week drawdown, RSI, TD setup)</td>
+<td style="text-align:right">−0.19</td>
+<td style="text-align:right">−0.08</td>
+<td>Drawdown and RSI only</td>
+<td>Index returns mean-revert over 4–13 weeks</td>
+</tr>
+<tr>
+<td>Labor</td>
+<td style="text-align:right">+0.04</td>
+<td style="text-align:right">+0.36</td>
+<td>No</td>
+<td>Holdout only</td>
+</tr>
+<tr>
+<td>Credit (Baa spread level)</td>
+<td style="text-align:right">−0.03</td>
+<td style="text-align:right">+0.30</td>
+<td>No</td>
+<td>Holdout only</td>
+</tr>
+<tr>
+<td>Activity, housing, breadth, sector, sentiment</td>
+<td style="text-align:right">within ±0.15</td>
+<td style="text-align:right">flips sign</td>
+<td>No</td>
+<td>No stable signal</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Two principles run through the evidence:</p>
+<ol>
+<li><strong>Stress levels predict returns contrarily, but threshold rules on the same indicators only cut drawdowns.</strong> A high VIX, a deep 52-week drawdown and a wide Baa spread each came before <em>higher</em> average returns. The rules that go to cash on spread widening, VIX &gt; 30, a copper/gold drop or an oil/gold drop reduced maximum drawdown before 2020 from −54% to between −21% and −28%. Their returns over the following 26 weeks were lower than average, though. Their value came from avoiding drawdowns, and they cost return as soon as recoveries became fast.</li>
+<li><strong>Inflation was the one macro group that predicted returns in both periods.</strong> CPI and PPI growth had 13-week ICs of −0.31 and −0.27 on SPY before 2020, and −0.43 and −0.37 after. They kept the same sign in only 40–67% of years, so the signal reflects a few inflation regimes (2008, 2021–23) rather than a dependable year-by-year timer. A CPI &gt; 4% cash rule was the only filter to beat buy-and-hold in both periods, on four episodes before 2020 and three after. That rule was not fixed in advance, so treat it as a lead to test, not a result.</li>
+</ol>
+<p>Inside LightGBM, technical features had the largest SHAP share at 18.7%, followed by inflation at 16.2% and activity at 14.0%. Volatility had only 5.1% despite the strongest univariate IC, because the drawdown and realized-volatility features already capture it. In the ablations, a logistic model using any single group beat the all-feature logistic model before 2020: breadth alone scored 0.68 and activity alone 0.61, against 0.38 for all features. Adding more indicators mostly added noise. <a href="macro-group-ic-summary.csv" download="">Group ICs</a> · <a href="macro-feature-ic-summary.csv" download="">Feature ICs</a> · <a href="macro-shap-group.csv" download="">SHAP by group</a> · <a href="macro-ablations.csv" download="">Ablations</a></p>
+<h3>The article's indicators as single rules</h3>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Indicator and trigger</th>
+<th style="text-align:right" scope="col">Episodes before / after 2020</th>
+<th style="text-align:right" scope="col">Filter Sharpe 2005–19</th>
+<th style="text-align:right" scope="col">Filter Sharpe 2020–26</th>
+<th scope="col">Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baa spread +0.5pp in 13 weeks</td>
+<td style="text-align:right">5 / 4</td>
+<td style="text-align:right">0.82</td>
+<td style="text-align:right">0.46</td>
+<td>Drawdown hedge before 2020 only</td>
+</tr>
+<tr>
+<td>Copper/gold 13-week change &lt; −10%</td>
+<td style="text-align:right">15 / 6</td>
+<td style="text-align:right">0.81</td>
+<td style="text-align:right">0.47</td>
+<td>Drawdown hedge before 2020 only</td>
+</tr>
+<tr>
+<td>Oil/gold 13-week change &lt; −10%</td>
+<td style="text-align:right">18 / 7</td>
+<td style="text-align:right">0.83</td>
+<td style="text-align:right">0.50</td>
+<td>Drawdown hedge before 2020 only</td>
+</tr>
+<tr>
+<td>VIX &gt; 30</td>
+<td style="text-align:right">5 / 5</td>
+<td style="text-align:right">0.65</td>
+<td style="text-align:right">0.35</td>
+<td>Sells near lows</td>
+</tr>
+<tr>
+<td>Unemployment above its 12-month mean</td>
+<td style="text-align:right">4 / 2</td>
+<td style="text-align:right">0.79</td>
+<td style="text-align:right">0.02</td>
+<td>Failed after 2020</td>
+</tr>
+<tr>
+<td>Sahm rule ≥ 0.5</td>
+<td style="text-align:right">1 / 2</td>
+<td style="text-align:right">0.76</td>
+<td style="text-align:right">0.41</td>
+<td>Too few episodes</td>
+</tr>
+<tr>
+<td>Sector breadth ≤ 20% (washout)</td>
+<td style="text-align:right">6 / 3</td>
+<td style="text-align:right">0.61</td>
+<td style="text-align:right">0.42</td>
+<td>No edge</td>
+</tr>
+<tr>
+<td>VIX/VIX3M &gt; 1 (backwardation)</td>
+<td style="text-align:right">19 / 7</td>
+<td style="text-align:right">0.55</td>
+<td style="text-align:right">0.49</td>
+<td>No edge</td>
+</tr>
+<tr>
+<td>T10Y3M &lt; 0 (curve inverted)</td>
+<td style="text-align:right">3 / 2</td>
+<td style="text-align:right">0.47</td>
+<td style="text-align:right">0.33</td>
+<td>No edge</td>
+</tr>
+<tr>
+<td>COT net/open interest z &lt; −2</td>
+<td style="text-align:right">5 / 3</td>
+<td style="text-align:right">0.47</td>
+<td style="text-align:right">0.64</td>
+<td>No edge</td>
+</tr>
+<tr>
+<td>Permits year over year &lt; −10%</td>
+<td style="text-align:right">3 / 3</td>
+<td style="text-align:right">0.68</td>
+<td style="text-align:right">0.53</td>
+<td>No edge</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Buy-and-hold averaged 0.57 for 2005–2019 and 0.67 for 2020–2026 across the two tickers. Each figure is the mean Sharpe ratio over SPY and QQQ for a long-or-cash filter that is in cash while the trigger is active. A new episode needs 13 weeks without a trigger. <a href="macro-rule-filters.csv" download="">Rule filters</a> · <a href="macro-event-summary.csv" download="">Event studies with bootstrap intervals</a></p>
+<h2 id="data">Data</h2>
+<p>The data gate in <code>experiments/macro_regime/gate.py</code> checks and updates 55 sources. Fifty-four are cached and one, AAII, is unavailable. Each source declares how fresh it should be. The gate fails only when a required source is down or stale: SPY, QQQ, Baa–10y, VIX, Fed funds, T10Y3M, unemployment or initial claims.</p>
+<ul>
+<li><strong>Macro.</strong> From the FRED API. Revised monthly and weekly series (unemployment, claims, permits, starts, CPI, PPI, retail sales, industrial production) use ALFRED first-release vintages, so each value enters on its real release date. The 2025 government shutdown delays appear as release lags of up to 130 days. Daily FRED series become available the next business day. Series without vintages use a fixed lag of 7 days for weekly data and 40 days for monthly data.</li>
+<li><strong>Positioning and sentiment.</strong> CFTC legacy futures-only COT for the E-mini S&amp;P 500 (<code>13874A</code>) and E-mini Nasdaq-100 (<code>209742</code>), used the Monday after each Tuesday report. Cboe equity put/call. NAAIM exposure.</li>
+<li><strong>Prices.</strong> Yahoo daily OHLCV for SPY, QQQ, RSP, IWM, HYG, IEF, LQD, TLT, GLD, the 11 sector SPDRs, ^VIX, ^VIX3M, and copper, gold and crude futures.</li>
+<li><strong>Gaps.</strong> FRED serves only about three years of the ICE BofA high-yield spread, so it starts in December 2023 and the Baa–10y spread is the long credit series. Cboe's free put/call history ends on October 4, 2019, so the feature is masked after it goes stale. NAAIM's free table is three months behind its members' feed and starts in 2024. AAII refuses anonymous downloads. ISM PMI is not free, so industrial production stands in for it. Breadth is measured across the 11 sector ETFs because constituent-level history is not free. The <code>sentiment</code> group therefore has almost no holdout data.</li>
+</ul>
+<p>The cache is in <code>data/training/macro_regime/</code>, which git ignores. Each series is a CSV of <code>date,value,available</code>. Updates refetch an overlap window: 10 days for daily, 6 weeks for weekly and 6 months for monthly data. They append only new dates. When a source reports a different value for a date already stored, the change goes to <code>revisions.csv</code> and the first value seen stays. As the cache grows, it therefore records what was knowable on each date. When a dividend or split changes an adjusted price inside the overlap, the gate rewrites that ticker's full history.</p>
+<h2 id="method">Method</h2>
+<ul>
+<li><strong>Features.</strong> 47 weekly features at the Friday close, in ten groups that follow the post's chart categories: credit, labor, housing, activity, inflation and rates, volatility, sentiment, breadth, sector and ticker technicals. Macro values come from the latest observation available by that close.</li>
+<li><strong>Label and fills.</strong> The forward 20-session log return from the next open, minus cash. Trades fill at the next session's open at 2 bp per side.</li>
+<li><strong>Walk-forward.</strong> Expanding window, refit every January from 2005 with at least five years of training data. The four label weeks before each test year are dropped. Feature groups need eight years of coverage in a fold before a learned model uses them.</li>
+<li><strong>Calibration.</strong> Fitted inside each fold on the last three training years: isotonic with at least 150 rows, otherwise Platt. On SPY before 2020, it cut the best learned model's Brier score from 0.283 to 0.236 and its expected calibration error (ECE) from 0.236 to 0.157. AUC did not improve, so calibration improved the probabilities without improving the ranking.</li>
+<li><strong>Frozen configuration.</strong> <code>experiments/macro_regime/models/frozen.json</code> records the parameters, objective, trial count, deflated Sharpe ratio and code commit.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<pre><code class="language-sh">uv venv --python 3.13 .venv
+uv pip install --python .venv/bin/python -r experiments/macro_regime/requirements.txt
+export FRED_API_KEY=...   # free key from fred.stlouisfed.org
+.venv/bin/python -m experiments.macro_regime.gate update     # backfill, then forward-append
+.venv/bin/python -m experiments.macro_regime.gate probe      # connectivity and freshness gate
+.venv/bin/python -m experiments.macro_regime.run --tickers SPY QQQ
+.venv/bin/python -m experiments.macro_regime.tune
+.venv/bin/python -m experiments.macro_regime.run --config experiments/macro_regime/models/frozen.json \
+  --tickers SPY QQQ --out data/macro-regime/results/frozen
+.venv/bin/python -m experiments.macro_regime.factors
+.venv/bin/python -m experiments.macro_regime.report
+.venv/bin/python -m unittest discover -s experiments/macro_regime
+</code></pre>
+<p>The data runs through December 4, 2026. A new download will add later rows and may differ where vendors have restated history.</p>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/macro-regime.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

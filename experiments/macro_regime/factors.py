@@ -26,6 +26,7 @@ SEED = 1729
 BOOT = 300            # block-bootstrap draws for IC intervals
 BLOCK_IC = 13         # weeks; covers the 13-week label overlap
 EVENT_BOOT = 1000
+EVENT_BLOCK = 2   # adjacent de-clustered episodes; 26w forward windows can still overlap
 EVENT_GAP = 13        # weeks without a trigger before a new episode counts
 DEFAULT_OUT = Path("data/macro-regime/results/factors")
 HORIZONS = {4: "fwd_4w_excess", 13: "fwd_13w_excess", 26: None}  # 26w built from prices
@@ -174,15 +175,15 @@ def decluster(trigger, gap=EVENT_GAP):
     return events
 
 
-def _delta_ci(event_values, unconditional, block=BLOCK_IC, n_boot=EVENT_BOOT, seed=SEED):
+def _delta_ci(event_values, unconditional, block=BLOCK_IC, n_boot=EVENT_BOOT, seed=SEED,
+              event_block=EVENT_BLOCK):
     ev = np.asarray(event_values, dtype=float)
     ev = ev[np.isfinite(ev)]
     un = np.asarray(unconditional, dtype=float)
     un = un[np.isfinite(un)]
     if len(ev) < 3 or len(un) < 10:
         return np.nan, np.nan
-    rng = np.random.default_rng(seed)
-    eidx = rng.integers(0, len(ev), size=(n_boot, len(ev)))
+    eidx = block_bootstrap_indices(len(ev), min(event_block, len(ev)), n_boot, seed)
     uidx = block_bootstrap_indices(len(un), min(block, len(un)), n_boot, seed + 1)
     draws = ev[eidx].mean(axis=1) - un[uidx].mean(axis=1)
     lo, hi = np.nanpercentile(draws, [2.5, 97.5])
@@ -582,7 +583,7 @@ def event_studies(panel, ticker, book, coverage):
                 uncond = uncond[np.isfinite(uncond)]
                 if len(event_values):
                     mean = float(event_values.mean())
-                    lo, hi = block_bootstrap_ci(event_values, block=1,
+                    lo, hi = block_bootstrap_ci(event_values, block=EVENT_BLOCK,
                                                 n_boot=EVENT_BOOT, seed=SEED)
                     hit = float((event_values > 0).mean())
                 else:
@@ -704,7 +705,7 @@ def _write_markdown(out, feature_summary, group_summary, shap_group, perm_import
         "Walk-forward OOS from 2005. The pre-holdout window (2005-2019) is the selection set; "
         "2020+ is the holdout and is reported here but no choice depends on it. "
         "Intervals are 95% circular block-bootstrap CIs (13-week blocks) because 4w/13w labels "
-        "overlap; event CIs bootstrap de-clustered episodes. `robust` means: same IC sign in both "
+        "overlap; event CIs bootstrap de-clustered episodes in 2-episode blocks. `robust` means: same IC sign in both "
         "periods **and** in both VIX regimes **and** in both drawdown regimes, at least one "
         "period CI excluding zero, |IC| >= 0.03 in both periods, and not a late-starting feature.")
     blocks.append("")
