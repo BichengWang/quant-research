@@ -1,67 +1,118 @@
 <!doctype html>
+<!-- Generated from docs/spikes/sp500-td9.md by scripts/build_spike_pages.py. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Daily and weekly TD9 tested independently across 503 securities in the December 2026 S&amp;P 500 roster.">
-  <title>TD9 on S&amp;P 500 stocks · Strategy Backtesting</title>
+  <title>Does TD9 beat buy-and-hold on S&amp;P 500 stocks? · Quant Research</title>
   <link rel="stylesheet" href="../../style.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-bar wrap">
     <a class="wordmark" href="../../index.html">Research index</a>
-    <a href="https://github.com/BichengWang/strategy-backtesting">Repository</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
   </header>
   <main id="main" class="wrap">
-    <article>
-      <header class="report-head">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
         <h1>Does TD9 beat buy-and-hold on S&amp;P 500 stocks?</h1>
-        <p class="meta">503 securities · Data through <time datetime="2026-12-02">December 2, 2026</time></p>
-        <p class="lead">Not for most stocks in this screen. Daily TD9 with a 100% buy and a 10% trim had the highest median Sharpe of the five variants (0.52), but beat the same stock’s buy-and-hold in only 77 of 503 cases.</p>
-        <a class="download" href="metrics.csv" download>Download per-ticker metrics (CSV)</a>
       </header>
-      <section aria-labelledby="results">
-        <h2 id="results">Results across tickers</h2>
-        <p id="results-note" class="meta">Risk and return columns show cross-sectional medians.<span class="table-hint"> Scroll the table for more columns.</span></p>
-        <div class="table-scroll" role="region" aria-labelledby="results" tabindex="0">
-          <table aria-labelledby="results" aria-describedby="results-note">
-            <thead>
-              <tr><th scope="col">Strategy</th><th scope="col">CAGR</th><th scope="col">Sharpe</th><th scope="col">Alpha</th><th scope="col">Beta</th><th scope="col">Max drawdown</th><th scope="col">Beat buy-and-hold</th></tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row">Daily 100% / 10%</th><td>11.13%</td><td>0.52</td><td>−0.39%</td><td>0.89</td><td>68.30%</td><td>77 / 503</td></tr>
-              <tr><th scope="row">Weekly 100% / 10%</th><td>9.17%</td><td>0.47</td><td>−0.46%</td><td>0.78</td><td>64.71%</td><td>66 / 502</td></tr>
-              <tr><th scope="row">Weekly 75% / 25%</th><td>7.26%</td><td>0.45</td><td>−0.39%</td><td>0.57</td><td>55.87%</td><td>41 / 502</td></tr>
-              <tr><th scope="row">Weekly 50% / 50%</th><td>4.42%</td><td>0.40</td><td>−0.17%</td><td>0.32</td><td>40.42%</td><td>25 / 502</td></tr>
-              <tr><th scope="row">Weekly fixed 100 shares</th><td>0.17%</td><td>0.20</td><td>−0.03%</td><td>0.01</td><td>4.23%</td><td>10 / 502</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>Smaller weekly buys and larger trims reduced median beta and drawdown, but also lowered median growth and Sharpe. The small drawdown for fixed shares came with very low exposure and is not a like-for-like comparison with the ratio strategies.</p>
-      </section>
-      <section aria-labelledby="method">
-        <h2 id="method">How the test worked</h2>
-        <p>A TD9 setup compares each adjusted close with the close four periods earlier. Nine consecutive lower closes signal a buy; nine higher closes signal a sell. The simulator fills at the next period’s first session open, not at the close that confirmed the signal. Ratio buys use a percentage of available cash; ratio sells trim a percentage of shares held. The fixed-share variant enters only when flat and exits the whole position.</p>
-        <p>Each stock started flat with $100,000 and used its own available history. The earliest starts were in January 1995. Fills include a $1 fee and $0.01 adverse slippage per split-adjusted share. Sharpe assumes a 0% risk-free rate. Alpha is annualized; alpha and beta use the same stock’s total-return buy-and-hold as the benchmark, not SPY.</p>
-      </section>
-      <section aria-labelledby="coverage">
-        <h2 id="coverage">Coverage and limits</h2>
+<p><strong>Not for most stocks in this screen.</strong> Daily TD9 with a 100% buy and a 10% trim had the highest median Sharpe of the five variants (0.52), but beat the same stock’s buy-and-hold in only 77 of 503 cases. The screen covers 503 securities with data through December 2, 2026.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
         <ul>
-          <li><strong>74 securities had gaps.</strong> The engine reset TD9 counts across gaps and excluded returns spanning missing closes from daily risk estimates. Drawdown uses only observed marks.</li>
-          <li><strong>VYLR</strong> had insufficient history for weekly TD9 and no daily fills. <strong>TECH</strong> was marked at its last traded close on December 1; the merger cashflow was not booked.</li>
-          <li>This replays a single dated roster backward. It excludes former constituents, uses unequal horizons, and does not simulate shared cash. The ratios were compared on the same sample, not selected or validated out of sample.</li>
+          <li><a href="#results-across-tickers">Results across tickers</a></li>
+          <li><a href="#how-the-test-worked">How the test worked</a></li>
+          <li><a href="#coverage-and-limits">Coverage and limits</a></li>
+          <li><a href="#sources">Sources</a></li>
         </ul>
-        <p>The CSV has one row per security. Rates are decimals (0.10 means 10%); blank values indicate metrics that could not be computed.</p>
-      </section>
-      <section aria-labelledby="sources">
-        <h2 id="sources">Sources</h2>
-        <ul class="sources">
-          <li><a href="https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy">State Street SPY holdings</a> and <a href="https://press.spglobal.com/2026-12-01-Rocket-Companies-Set-to-Join-S-P-500">S&amp;P DJI’s TECH effective-date notice</a> for the roster</li>
-          <li><a href="https://github.com/Johnbrick123/sp500-data/releases/tag/data">S&amp;P 500 historical dataset release</a> for price history and the SPY session calendar</li>
-          <li><a href="https://github.com/BichengWang/strategy-backtesting/pull/3">TD9 batch implementation and verification</a></li>
-        </ul>
-      </section>
+      </nav>
+<h2 id="results-across-tickers">Results across tickers</h2>
+<p>Risk and return columns show cross-sectional medians. <a href="metrics.csv" download="">Download per-ticker metrics (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Strategy</th>
+<th style="text-align:right" scope="col">CAGR</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Alpha</th>
+<th style="text-align:right" scope="col">Beta</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Beat buy-and-hold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Daily 100% / 10%</td>
+<td style="text-align:right">11.13%</td>
+<td style="text-align:right">0.52</td>
+<td style="text-align:right">−0.39%</td>
+<td style="text-align:right">0.89</td>
+<td style="text-align:right">68.30%</td>
+<td style="text-align:right">77 / 503</td>
+</tr>
+<tr>
+<td>Weekly 100% / 10%</td>
+<td style="text-align:right">9.17%</td>
+<td style="text-align:right">0.47</td>
+<td style="text-align:right">−0.46%</td>
+<td style="text-align:right">0.78</td>
+<td style="text-align:right">64.71%</td>
+<td style="text-align:right">66 / 502</td>
+</tr>
+<tr>
+<td>Weekly 75% / 25%</td>
+<td style="text-align:right">7.26%</td>
+<td style="text-align:right">0.45</td>
+<td style="text-align:right">−0.39%</td>
+<td style="text-align:right">0.57</td>
+<td style="text-align:right">55.87%</td>
+<td style="text-align:right">41 / 502</td>
+</tr>
+<tr>
+<td>Weekly 50% / 50%</td>
+<td style="text-align:right">4.42%</td>
+<td style="text-align:right">0.40</td>
+<td style="text-align:right">−0.17%</td>
+<td style="text-align:right">0.32</td>
+<td style="text-align:right">40.42%</td>
+<td style="text-align:right">25 / 502</td>
+</tr>
+<tr>
+<td>Weekly fixed 100 shares</td>
+<td style="text-align:right">0.17%</td>
+<td style="text-align:right">0.20</td>
+<td style="text-align:right">−0.03%</td>
+<td style="text-align:right">0.01</td>
+<td style="text-align:right">4.23%</td>
+<td style="text-align:right">10 / 502</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Smaller weekly buys and larger trims reduced median beta and drawdown, but also lowered median growth and Sharpe. The small drawdown for fixed shares came with very low exposure and is not a like-for-like comparison with the ratio strategies.</p>
+<h2 id="how-the-test-worked">How the test worked</h2>
+<p>A TD9 setup compares each adjusted close with the close four periods earlier. Nine consecutive lower closes signal a buy; nine higher closes signal a sell. The simulator fills at the next period’s first session open, not at the close that confirmed the signal. Ratio buys use a percentage of available cash; ratio sells trim a percentage of shares held. The fixed-share variant enters only when flat and exits the whole position.</p>
+<p>Each stock started flat with $100,000 and used its own available history. The earliest starts were in January 1995. Fills include a $1 fee and $0.01 adverse slippage per split-adjusted share. Sharpe assumes a 0% risk-free rate. Alpha is annualized; alpha and beta use the same stock’s total-return buy-and-hold as the benchmark, not SPY.</p>
+<h2 id="coverage-and-limits">Coverage and limits</h2>
+<ul>
+<li><strong>74 securities had gaps.</strong> The engine reset TD9 counts across gaps and excluded returns spanning missing closes from daily risk estimates. Drawdown uses only observed marks.</li>
+<li><strong>VYLR</strong> had insufficient history for weekly TD9 and no daily fills. <strong>TECH</strong> was marked at its last traded close on December 1; the merger cashflow was not booked.</li>
+<li>This replays a single dated roster backward. It excludes former constituents, uses unequal horizons, and does not simulate shared cash. The ratios were compared on the same sample, not selected or validated out of sample.</li>
+</ul>
+<p>The CSV has one row per security. Rates are decimals (0.10 means 10%); blank values indicate metrics that could not be computed.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy">State Street SPY holdings</a> and <a href="https://press.spglobal.com/2026-12-01-Rocket-Companies-Set-to-Join-S-P-500">S&amp;P DJI’s TECH effective-date notice</a> for the roster</li>
+<li><a href="https://github.com/Johnbrick123/sp500-data/releases/tag/data">S&amp;P 500 historical dataset release</a> for price history and the SPY session calendar</li>
+<li><a href="https://github.com/BichengWang/quant-research/pull/3">TD9 batch implementation and verification</a></li>
+</ul>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/sp500-td9.md">Markdown source</a></p>
+      </footer>
     </article>
   </main>
 </body>

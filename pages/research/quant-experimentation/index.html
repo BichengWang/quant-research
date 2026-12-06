@@ -4,19 +4,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quantitative experimentation platform · Strategy Backtesting</title>
+  <title>Quantitative experimentation platform · Quant Research</title>
   <link rel="stylesheet" href="../../style.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-bar wrap">
     <a class="wordmark" href="../../index.html">Research index</a>
-    <a href="https://github.com/BichengWang/strategy-backtesting">Repository</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
   </header>
   <main id="main" class="wrap">
     <article class="spike">
       <header>
-        <p class="kicker">Research spike</p>
+        <p class="kicker">Study</p>
         <h1>Quantitative experimentation platform</h1>
       </header>
 <p><strong>Decision:</strong> Keep this repository as the place to run reproducible quantitative experiments. Own the input snapshots, execution assumptions, and evidence; reuse external tools where they improve a specific experiment. TD9 is the first strategy, not the scope of the platform. No framework migration or new runtime dependency is proposed by this spike.</p>
@@ -31,9 +31,9 @@
 <h2 id="the-experiment-loop">The experiment loop</h2>
 <ol>
 <li><strong>Define the hypothesis and control.</strong> Choose the universe, signal, benchmark, cost model, and evaluation windows before looking at the holdout. Start with daily and weekly US equities and ETFs.</li>
-<li><strong>Freeze the inputs.</strong> <a href="https://github.com/BichengWang/strategy-backtesting/blob/main/strategy_backtesting/snapshot.py"><code>snapshot.py</code></a> freezes a dated roster, price files, and session calendar. Preserve price provenance and corporate-action conventions. If the study claims to represent a changing index, it needs historical membership and delistings; replaying today’s roster is a different experiment.</li>
-<li><strong>Replay with the same rules.</strong> <a href="https://github.com/BichengWang/strategy-backtesting/blob/main/strategy_backtesting/engine.py"><code>engine.py</code></a> accepts a date-to-signal map and handles whole shares, next-open execution, fees, slippage, and dividends. New signals can use that input without replacing the simulator. <a href="https://github.com/BichengWang/strategy-backtesting/blob/main/strategy_backtesting/optimize.py"><code>optimize.py</code></a> already supports a chronological train/holdout split for TD9 sizing.</li>
-<li><strong>Keep enough evidence to rerun the result.</strong> <a href="https://github.com/BichengWang/strategy-backtesting/blob/main/strategy_backtesting/batch.py"><code>batch.py</code></a> writes a manifest, fills, metrics, coverage, and an HTML report. Keep the snapshot identity, settings, and code revision with the result. Publish only selected findings in <a href="../../index.html"><code>pages/</code></a>, not raw licensed data or vendor exports.</li>
+<li><strong>Freeze the inputs.</strong> <a href="https://github.com/BichengWang/quant-research/blob/main/quant_research/snapshot.py"><code>snapshot.py</code></a> freezes a dated roster, price files, and session calendar. Preserve price provenance and corporate-action conventions. If the study claims to represent a changing index, it needs historical membership and delistings; replaying today’s roster is a different experiment.</li>
+<li><strong>Replay with the same rules.</strong> <a href="https://github.com/BichengWang/quant-research/blob/main/quant_research/engine.py"><code>engine.py</code></a> accepts a date-to-signal map and handles whole shares, next-open execution, fees, slippage, and dividends. New signals can use that input without replacing the simulator. <a href="https://github.com/BichengWang/quant-research/blob/main/quant_research/optimize.py"><code>optimize.py</code></a> already supports a chronological train/holdout split for TD9 sizing.</li>
+<li><strong>Keep enough evidence to rerun the result.</strong> <a href="https://github.com/BichengWang/quant-research/blob/main/quant_research/batch.py"><code>batch.py</code></a> writes a manifest, fills, metrics, coverage, and an HTML report. Keep the snapshot identity, settings, and code revision with the result. Publish only selected findings in <a href="../../index.html"><code>pages/</code></a>, not raw licensed data or vendor exports.</li>
 </ol>
 <p><strong>Research priority:</strong> The <a href="../sp500-td9/index.html">S&amp;P 500 screen</a> found that the highest-median-Sharpe TD9 variant beat same-stock buy-and-hold in only <strong>77 of 503</strong> cases. It used one dated roster and independent capital per name. Before adding complexity, compare a frozen TD9 rule, a simple trend rule, and buy-and-hold on the same dates and execution assumptions. Report turnover and exposure alongside returns so lower drawdown from sitting in cash is visible. Repeat on untouched windows before drawing a general conclusion.</p>
 <h2 id="github-projects-worth-reusing">GitHub projects worth reusing</h2>
@@ -93,18 +93,18 @@
 </div>
 <p><strong>Adoption test:</strong> Name the experiment a tool enables, run it on the same frozen inputs as a local baseline, and keep it only if it adds useful evidence or solves a measured bottleneck. Check licenses and data rights before distributing a dependency or publishing results.</p>
 <h2 id="worked-example-tradingview-parity-for-td9">Worked example: TradingView parity for TD9</h2>
-<p>Port only the rules in <a href="https://github.com/BichengWang/strategy-backtesting/blob/main/strategy_backtesting/td9.py"><code>td9.py</code></a> to native <a href="https://www.tradingview.com/pine-script-docs/concepts/strategies/">Pine v6</a>: nine qualifying comparisons with the adjusted close four bars back, with equality breaking the count. This is Setup, not the full Sequential Countdown. The spike does not implement or run the Pine port.</p>
+<p>Port only the rules in <a href="https://github.com/BichengWang/quant-research/blob/main/quant_research/td9.py"><code>td9.py</code></a> to native <a href="https://www.tradingview.com/pine-script-docs/concepts/strategies/">Pine v6</a>: nine qualifying comparisons with the adjusted close four bars back, with equality breaking the count. This is Setup, not the full Sequential Countdown. The spike does not implement or run the Pine port.</p>
 <p>Use standard daily or weekly candles and the native Strategy Report. <a href="https://www.tradingview.com/support/solutions/43000666265-how-deep-backtesting-works/">Deep Backtesting</a> is available on <strong>Premium and higher</strong>; other plans can use the chart-loaded history. Where the plan permits, <a href="https://www.tradingview.com/support/solutions/43000537255-how-to-export-chart-data/">chart CSV</a> includes indicator plots and <a href="https://www.tradingview.com/support/solutions/43000613680-how-can-i-export-strategy-data/">Strategy Report CSV</a> exports the List of Trades separately. Use these as manual comparison references. Membership <a href="https://www.tradingview.com/support/solutions/43000474413-i-need-access-to-your-api-in-order-to-get-data-or-indicator-values/">does not provide a market-data or indicator API</a>; don’t add session scraping or make TradingView the bulk backtest data source.</p>
 <h3>Validation sequence</h3>
 <p>Freeze the strategy settings for parity; do not retune them across platforms.</p>
 <ol>
-<li>Compare one fixed-share setup on <strong>STX daily</strong>, then the frozen <strong>QQQ and SPY weekly 100% buy / 10% trim</strong> variant. Match the listing, regular session, available warm-up, and date range. Include the <a href="https://github.com/BichengWang/strategy-backtesting/blob/main/tests/test_td9.py#L10">holiday-shortened-week case</a> and verify a nine-count triggers only once.</li>
+<li>Compare one fixed-share setup on <strong>STX daily</strong>, then the frozen <strong>QQQ and SPY weekly 100% buy / 10% trim</strong> variant. Match the listing, regular session, available warm-up, and date range. Include the <a href="https://github.com/BichengWang/quant-research/blob/main/tests/test_td9.py#L10">holiday-shortened-week case</a> and verify a nine-count triggers only once.</li>
 <li>Compare <strong>setup dates and directions first</strong>. Calculate only on confirmed bars. Match the <a href="https://www.tradingview.com/support/solutions/43000590597-how-to-adjust-data-for-dividends/">dividend-adjustment convention</a> for the signal; do not assume a dividend-adjusted chart also supplies the raw opens the Python replay uses for fills.</li>
 <li>Then compare <strong>fill date, side, whole-share quantity, and price</strong> where the inputs match. Leave Pine’s same-close fill option off so a close-confirmed market order goes to the next open. Weekly fills should land on the first actual session. Compare P&amp;L only after accounting for sizing, dividends, and fees; the local ratio rule sizes buys at the execution open, so an order sized at Pine’s signal close can legitimately differ on a gap.</li>
 </ol>
 <p><strong>Pass criterion:</strong> With matching inputs, setup dates and scheduled next-open fill dates agree. Explain actual fill, size, price, and equity differences with a specific data or emulator assumption before relying on the comparison. Keep raw chart downloads and account details out of <code>pages/</code>.</p>
       <footer>
-        <p class="meta"><a href="https://github.com/BichengWang/strategy-backtesting/blob/main/docs/spikes/quant-experimentation.md">Markdown source</a></p>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/quant-experimentation.md">Markdown source</a></p>
       </footer>
     </article>
   </main>

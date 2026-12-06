@@ -1,39 +1,53 @@
-# strategy-backtesting
+# quant-research
 
-An offline quantitative experimentation platform. Freeze market data and a dated universe, replay a strategy with explicit execution assumptions, and inspect its fills, coverage, and benchmark-relative results.
+Reproducible quantitative research on US stocks and ETFs. Studies freeze their market data and universe, replay a strategy with explicit execution assumptions, and publish the results with the files needed to check them. The repo also holds the backtest engine they share.
 
-TD9 Setup is the first implemented strategy. The current workflow covers daily and weekly US stocks and ETFs, both as single-ticker backtests and as independent per-security screens. It does not simulate pooled capital or route live orders.
+## Studies
 
-## Research
+The [research index](https://bichengwang.github.io/quant-research/) publishes every study with its figures and result files.
 
-The [GitHub Pages research index](https://bichengwang.github.io/strategy-backtesting/) contains the S&P 500 TD9 report and the spike articles, with their figures and result CSVs.
+| Study | Status | Finding | Source | Code |
+|---|---|---|---|---|
+| [Does TD9 beat buy-and-hold on S&P 500 stocks?](https://bichengwang.github.io/quant-research/research/sp500-td9/) | Result | Not for most. The variant with the highest median Sharpe beat the same stock's buy-and-hold in 77 of 503 cases. | [`sp500-td9.md`](docs/spikes/sp500-td9.md) | [`quant_research/`](quant_research/) |
+| [Do the candle models transfer to QQQ?](https://bichengwang.github.io/quant-research/research/qqq-backtest/) | Result | Neither the hourly nor the daily model produced a positive full-period return at a 5 bp round-trip cost. | [`qqq-backtest.md`](docs/spikes/qqq-backtest.md) | [`experiments/market_state/`](experiments/market_state/) |
+| [Can market context predict the next candle?](https://bichengwang.github.io/quant-research/research/market-state/) | Result | An hourly model of whether SPY's next candle leaves its neutral band improved three-class log loss. A learned direction did not beat historical sign frequencies. | [`market-state.md`](docs/spikes/market-state.md) | [`experiments/market_state/`](experiments/market_state/) |
+| [Quantitative experimentation platform](https://bichengwang.github.io/quant-research/research/quant-experimentation/) | Design | The experiment loop this repo follows, a shortlist of external tools, and a TradingView parity plan for TD9. | [`quant-experimentation.md`](docs/spikes/quant-experimentation.md) | — |
+| [Weekly stock ranking with LightGBM](https://bichengwang.github.io/quant-research/research/multi-indicator-ranking/) | Design | A proposed test of whether Altair indicators improve weekly stock selection beyond TD9 and RSI after costs. Not run yet. | [`multi-indicator-ranking.md`](docs/spikes/multi-indicator-ranking.md) | — |
 
-| Path | What belongs there |
+## Layout
+
+Every study uses one slug in the same places:
+
+| Path | Contents |
 |---|---|
-| [`docs/spikes/`](docs/spikes/) | Markdown sources for the research articles |
-| [`pages/research/`](pages/research/) | Published HTML, figures, and aggregate results, grouped by study |
-| [`experiments/`](experiments/) | Reproduction code and research dependencies |
-| [`strategy_backtesting/`](strategy_backtesting/) | Backtest engine and CLI |
+| `docs/spikes/<slug>.md` | The article: question, result, method, and how to reproduce it |
+| `pages/research/<slug>/` | The published page, generated from the article, with its figures and result files |
+| [`experiments/`](experiments/) | Study code that needs research dependencies, with its tests and pinned requirements |
+| [`quant_research/`](quant_research/) | The standard-library backtest engine and CLI that studies share |
 | [`moomoo/`](moomoo/) | Broker-specific strategy scripts |
 
-After editing a spike, run `uv run scripts/build_spike_pages.py` and commit the generated HTML. For a new spike, also link it from [`pages/index.html`](pages/index.html). To preview, run `python3 -m http.server --bind 127.0.0.1 --directory pages 8000` and open `http://127.0.0.1:8000/`. GitHub Actions deploys only `pages/` from `main`; raw market data and vendor exports stay out of it.
+To add or edit a study, write `docs/spikes/<slug>.md`, run `uv run scripts/build_spike_pages.py`, and commit the generated HTML. For a new study, also link it from [`pages/index.html`](pages/index.html) and the table above. To preview, run `python3 -m http.server --bind 127.0.0.1 --directory pages 8000` and open `http://127.0.0.1:8000/`. GitHub Actions deploys only `pages/` from `main`; raw market data and vendor exports stay out of it.
 
-## Run locally
+## Backtest engine
+
+[`quant_research/`](quant_research/) is a standard-library engine and CLI. TD9 Setup is the first implemented strategy. The current workflow covers daily and weekly US stocks and ETFs, both as single-ticker backtests and as independent per-security screens. It does not simulate pooled capital or route live orders.
+
+### Run locally
 
 Requires Python 3.10+. Run these commands from the repository root:
 
 ```sh
 # Skip fetch if data/QQQ.csv and data/SPY.csv already exist.
-python3 -m strategy_backtesting fetch QQQ SPY --start 2014-10-01 --end 2026-12-03
-python3 -m strategy_backtesting optimize QQQ SPY
+python3 -m quant_research fetch QQQ SPY --start 2014-10-01 --end 2026-12-03
+python3 -m quant_research optimize QQQ SPY
 
 # Backtest one sizing pair and emit metrics and fills as JSON.
-python3 -m strategy_backtesting run QQQ SPY --period weekly --start 2023-01-03 \
+python3 -m quant_research run QQQ SPY --period weekly --start 2023-01-03 \
   --end 2026-12-03 --buy-pct 100 --sell-pct 10 --json
 
 # Daily fixed-size variant, with price history to warm up the count.
-python3 -m strategy_backtesting fetch STX --start 2026-07-01 --end 2026-12-02
-python3 -m strategy_backtesting run STX --period daily --fixed-shares 100 \
+python3 -m quant_research fetch STX --start 2026-07-01 --end 2026-12-02
+python3 -m quant_research run STX --period daily --fixed-shares 100 \
   --start 2026-09-03 --end 2026-12-02
 ```
 
@@ -45,16 +59,16 @@ Defaults: $100,000 per ticker, $1 per filled order, and $0.01 adverse slippage p
 
 The weekly optimizer searches 25 buy/sell pairs, maximizing the lower of the two tickers' training Calmar ratios on QQQ and SPY. It freezes the winner before running the later holdout from cash. Change the split with `optimize --help`; the default trains April 2015–December 2022 and holds out January 2023–December 2026. The previously tested 100% buy / 10% sell pair is a backtest setting, not a risk recommendation.
 
-## Screen a dated universe
+### Screen a dated universe
 
 Supply a roster CSV with `security_id,symbol,price_symbol`. `price_symbol` is optional; use it when the price filename uses a different ticker (for example `084670702,BRK.B,BRK-B`). Use one row per security, not per issuer. Use a trusted US-session CSV with a `day` column to check prices across the full available horizon (a complete SPY price CSV also works if it covers every tested date).
 
 ```sh
-snapshot=$(python3 -m strategy_backtesting snapshot --roster data/roster.csv \
+snapshot=$(python3 -m quant_research snapshot --roster data/roster.csv \
   --as-of 2026-12-02 --universe-source "dated constituent export" \
   --price-source "authorized historical export" --calendar data/sessions.csv \
   --data-dir data/prices --end 2026-12-02)
-python3 -m strategy_backtesting batch "$snapshot" --output-dir data/reports/weekly \
+python3 -m quant_research batch "$snapshot" --output-dir data/reports/weekly \
   --period weekly --buy-pct 100 --sell-pct 10
 ```
 
