@@ -24,6 +24,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -157,7 +158,16 @@ def _series_frame(dates, values, available) -> pd.DataFrame:
 def _fred_key() -> str:
     key = os.environ.get("FRED_API_KEY", "").strip()
     if not key:
-        raise FetchError("FRED_API_KEY is not set")
+        # Fall back to the repo's gitignored .env; cache the value in the environment.
+        env_file = Path(__file__).resolve().parents[2] / ".env"
+        if env_file.is_file():
+            for line in env_file.read_text().splitlines():
+                name, sep, value = line.partition("=")
+                if sep and name.strip() == "FRED_API_KEY":
+                    key = value.strip().strip("'\"")
+                    os.environ["FRED_API_KEY"] = key
+    if not key:
+        raise FetchError("FRED_API_KEY is not set (export it or add it to .env)")
     return key
 
 
