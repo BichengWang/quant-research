@@ -4,11 +4,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from strategy_backtesting.batch import replay
-from strategy_backtesting.engine import Execution
-from strategy_backtesting.market import Bar, save_csv
-from strategy_backtesting.snapshot import freeze, read_roster
-from strategy_backtesting.td9 import Sizing
+from quant_research.batch import replay
+from quant_research.engine import Execution
+from quant_research.market import Bar, save_csv
+from quant_research.snapshot import freeze, read_roster
+from quant_research.td9 import Sizing
 
 
 def by_symbol(path):

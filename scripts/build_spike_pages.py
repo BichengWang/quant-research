@@ -16,7 +16,7 @@ from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ROOT / "pages"
-REPOSITORY = "https://github.com/BichengWang/strategy-backtesting"
+REPOSITORY = "https://github.com/BichengWang/quant-research"
 MARKDOWN = MarkdownIt("commonmark", {"html": False}).enable("table")
 
 
@@ -91,7 +91,7 @@ def article_html(source, target, articles):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{title} · Strategy Backtesting</title>
+  <title>{title} · Quant Research</title>
   <link rel="stylesheet" href="../../style.css">
 </head>
 <body>
@@ -103,7 +103,7 @@ def article_html(source, target, articles):
   <main id="main" class="wrap">
     <article class="spike">
       <header>
-        <p class="kicker">Research spike</p>
+        <p class="kicker">Study</p>
         <h1>{title}</h1>
       </header>
 {prose}      <footer>

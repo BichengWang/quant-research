@@ -7,7 +7,7 @@ import pandas as pd
 
 from experiments.market_state.qqq_daily import build
 from experiments.market_state.test_daily import candles
-from strategy_backtesting.market import load_csv
+from quant_research.market import load_csv
 
 
 class QqqTransferPanelTest(unittest.TestCase):

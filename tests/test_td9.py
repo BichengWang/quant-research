@@ -1,9 +1,9 @@
 from datetime import date, timedelta
 from unittest import TestCase
 
-from strategy_backtesting.engine import Execution, backtest
-from strategy_backtesting.market import Bar
-from strategy_backtesting.td9 import Sizing, signals_at_open
+from quant_research.engine import Execution, backtest
+from quant_research.market import Bar
+from quant_research.td9 import Sizing, signals_at_open
 
 
 class TD9Tests(TestCase):
