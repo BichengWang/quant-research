@@ -1,4 +1,4 @@
-"""Download daily bars, run TD9, or reproduce the weekly sizing study."""
+"""Download daily bars, run TD9, or replay a frozen universe. Tuning lives in `python3 -m optimizer`."""
 
 import argparse
 import csv
@@ -10,7 +10,6 @@ from pathlib import Path
 from .batch import replay
 from .engine import Execution, Summary, backtest
 from .market import fetch_yahoo, load_csv, save_csv, ticker
-from .optimize import optimize
 from .snapshot import freeze
 from .td9 import Sizing, signals_at_open
 
@@ -101,15 +100,6 @@ def main():
     sizing_args(batch)
     execution_args(batch, json_output=False)
 
-    tune = commands.add_parser("optimize", help="rank 25 weekly sizing pairs on training data only")
-    inputs(tune)
-    execution_args(tune)
-    for flag, fallback in (
-        ("train-start", "2015-04-16"), ("train-end", "2022-12-30"),
-        ("holdout-start", "2023-01-03"), ("holdout-end", "2026-12-03"),
-    ):
-        tune.add_argument(f"--{flag}", type=iso_date, default=date.fromisoformat(fallback))
-
     args = parser.parse_args()
     try:
         if args.command == "snapshot":
@@ -150,27 +140,6 @@ def main():
                     print_summary(symbol, summary)
             if args.json:
                 print(json.dumps(result, default=str, indent=2))
-            return
-
-        chosen, ranks, holdout = optimize(markets, args.train_start, args.train_end,
-                                         args.holdout_start, args.holdout_end, execution)
-        if args.json:
-            print(json.dumps({
-                "selected": asdict(chosen),
-                "training": [{"sizing": asdict(s), "worst_calmar": score,
-                              "metrics": {t: asdict(m) for t, m in results.items()}}
-                             for score, _, _, s, results in ranks],
-                "holdout": [{"sizing": asdict(s), "metrics": {t: asdict(m) for t, m in results.items()}}
-                            for s, results in holdout],
-            }, default=str, indent=2))
-        else:
-            print(f"Training {args.train_start} to {args.train_end}: "
-                  f"{chosen.buy:.0%} buy / {chosen.sell:.0%} sell; worst Calmar {ranks[0][0]:.3f}")
-            for sizing, results in holdout:
-                print(f"\nHoldout — {sizing.buy:.0%} buy / {sizing.sell:.0%} sell")
-                print_header()
-                for symbol, summary in results.items():
-                    print_summary(symbol, summary)
     except (ValueError, OSError, csv.Error) as exc:
         parser.error(str(exc))
 

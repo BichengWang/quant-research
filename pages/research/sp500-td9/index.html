@@ -19,11 +19,12 @@
         <p class="kicker">Study</p>
         <h1>Does TD9 beat buy-and-hold on S&amp;P 500 stocks?</h1>
       </header>
-<p><strong>Not for most stocks in this screen.</strong> Daily TD9 with a 100% buy and a 10% trim had the highest median Sharpe of the five variants (0.52), but beat the same stock’s buy-and-hold in only 77 of 503 cases. The screen covers 503 securities with data through December 2, 2026.</p>
+<p><strong>Not for most stocks in this screen, and tuning did not change that.</strong> Daily TD9 with a 100% buy and a 10% trim had the highest median Sharpe of the five variants (0.52), but beat the same stock’s buy-and-hold in only 77 of 503 cases. The screen covers 503 securities with data through December 2, 2026. A search over 7,700 setup and sizing combinations, chosen on 1995–2018 and checked on 2019–2026, found no setting whose median CAGR or Sharpe matched buy-and-hold. The search preferred never selling on a sell setup.</p>
       <nav aria-label="On this page">
         <strong>On this page</strong>
         <ul>
           <li><a href="#results-across-tickers">Results across tickers</a></li>
+          <li><a href="#tuning-the-setup-and-the-buy-and-sell-percentages">Tuning the setup and the buy and sell percentages</a></li>
           <li><a href="#how-the-test-worked">How the test worked</a></li>
           <li><a href="#coverage-and-limits">Coverage and limits</a></li>
           <li><a href="#sources">Sources</a></li>
@@ -94,6 +95,231 @@
 </table>
 </div>
 <p>Smaller weekly buys and larger trims reduced median beta and drawdown, but also lowered median growth and Sharpe. The small drawdown for fixed shares came with very low exposure and is not a like-for-like comparison with the ratio strategies.</p>
+<h2 id="tuning-the-setup-and-the-buy-and-sell-percentages">Tuning the setup and the buy and sell percentages</h2>
+<p>The five variants above were fixed by hand. A second run treated every choice as a parameter and searched all combinations:</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Parameter</th>
+<th scope="col">Values searched</th>
+<th scope="col">TD9</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bar period</td>
+<td>daily, weekly</td>
+<td>both</td>
+</tr>
+<tr>
+<td>Setup lag (closes compared with the close this many bars back)</td>
+<td>2–6</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Setup count (consecutive closes needed)</td>
+<td>7–13</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Buy percent of affordable shares on each buy setup</td>
+<td>10–100% in steps of 10</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>Sell percent of held shares on each sell setup</td>
+<td>0–100% in steps of 10</td>
+<td>10%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each of the 7,700 settings replayed every stock from cash through December 31, 2018, with the same fills, costs and gap handling as the screen (472 stocks had at least a year of history there). Settings were ranked by the median across stocks of CAGR, Sharpe, alpha, Calmar ratio and the share of stocks that beat their own buy-and-hold. The winners, the best sizing for standard TD9 on each period, and the published 100% / 10% settings were then replayed from cash from January 2, 2019 to December 2, 2026 (500 stocks). The holdout returns played no part in the choice.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Setting</th>
+<th scope="col">Chosen as</th>
+<th style="text-align:right" scope="col">Train CAGR</th>
+<th style="text-align:right" scope="col">Train Sharpe</th>
+<th style="text-align:right" scope="col">Holdout CAGR</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Alpha</th>
+<th style="text-align:right" scope="col">Beta</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Beat buy-and-hold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buy-and-hold</td>
+<td>Benchmark</td>
+<td style="text-align:right">12.36%</td>
+<td style="text-align:right">0.54</td>
+<td style="text-align:right">13.27%</td>
+<td style="text-align:right">0.56</td>
+<td style="text-align:right">0.00%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">52.45%</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>Daily, lag 6, count 7, 100% / 0%</td>
+<td>Best Sharpe, Calmar and beat share</td>
+<td style="text-align:right">11.83%</td>
+<td style="text-align:right">0.53</td>
+<td style="text-align:right">11.13%</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">−1.59%</td>
+<td style="text-align:right">0.98</td>
+<td style="text-align:right">52.01%</td>
+<td style="text-align:right">11%</td>
+</tr>
+<tr>
+<td>Daily, lag 4, count 7, 100% / 0%</td>
+<td>Best CAGR</td>
+<td style="text-align:right">11.84%</td>
+<td style="text-align:right">0.52</td>
+<td style="text-align:right">10.80%</td>
+<td style="text-align:right">0.49</td>
+<td style="text-align:right">−1.75%</td>
+<td style="text-align:right">0.98</td>
+<td style="text-align:right">51.86%</td>
+<td style="text-align:right">9%</td>
+</tr>
+<tr>
+<td>Daily, lag 2, count 12, 100% / 100%</td>
+<td>Best alpha</td>
+<td style="text-align:right">2.97%</td>
+<td style="text-align:right">0.29</td>
+<td style="text-align:right">0.52%</td>
+<td style="text-align:right">0.12</td>
+<td style="text-align:right">0.00%</td>
+<td style="text-align:right">0.14</td>
+<td style="text-align:right">21.88%</td>
+<td style="text-align:right">16%</td>
+</tr>
+<tr>
+<td>Daily TD9, 100% / 0%</td>
+<td>TD9 daily best CAGR, Sharpe and beat share</td>
+<td style="text-align:right">11.24%</td>
+<td style="text-align:right">0.52</td>
+<td style="text-align:right">10.61%</td>
+<td style="text-align:right">0.48</td>
+<td style="text-align:right">−1.58%</td>
+<td style="text-align:right">0.96</td>
+<td style="text-align:right">51.10%</td>
+<td style="text-align:right">13%</td>
+</tr>
+<tr>
+<td>Daily TD9, 90% / 0%</td>
+<td>TD9 daily best Calmar</td>
+<td style="text-align:right">11.13%</td>
+<td style="text-align:right">0.51</td>
+<td style="text-align:right">10.60%</td>
+<td style="text-align:right">0.48</td>
+<td style="text-align:right">−1.45%</td>
+<td style="text-align:right">0.96</td>
+<td style="text-align:right">50.54%</td>
+<td style="text-align:right">12%</td>
+</tr>
+<tr>
+<td>Daily TD9, 10% / 90%</td>
+<td>TD9 daily best alpha</td>
+<td style="text-align:right">1.12%</td>
+<td style="text-align:right">0.31</td>
+<td style="text-align:right">1.29%</td>
+<td style="text-align:right">0.43</td>
+<td style="text-align:right">+0.17%</td>
+<td style="text-align:right">0.07</td>
+<td style="text-align:right">6.95%</td>
+<td style="text-align:right">8%</td>
+</tr>
+<tr>
+<td>Weekly TD9, 90% / 0%</td>
+<td>TD9 weekly best CAGR</td>
+<td style="text-align:right">9.47%</td>
+<td style="text-align:right">0.47</td>
+<td style="text-align:right">6.85%</td>
+<td style="text-align:right">0.42</td>
+<td style="text-align:right">0.00%</td>
+<td style="text-align:right">0.60</td>
+<td style="text-align:right">41.35%</td>
+<td style="text-align:right">21%</td>
+</tr>
+<tr>
+<td>Weekly TD9, 80% / 0%</td>
+<td>TD9 weekly best Sharpe and beat share</td>
+<td style="text-align:right">9.37%</td>
+<td style="text-align:right">0.47</td>
+<td style="text-align:right">6.57%</td>
+<td style="text-align:right">0.41</td>
+<td style="text-align:right">0.00%</td>
+<td style="text-align:right">0.58</td>
+<td style="text-align:right">40.03%</td>
+<td style="text-align:right">19%</td>
+</tr>
+<tr>
+<td>Weekly TD9, 50% / 0%</td>
+<td>TD9 weekly best Calmar</td>
+<td style="text-align:right">8.66%</td>
+<td style="text-align:right">0.47</td>
+<td style="text-align:right">5.33%</td>
+<td style="text-align:right">0.42</td>
+<td style="text-align:right">0.00%</td>
+<td style="text-align:right">0.47</td>
+<td style="text-align:right">33.71%</td>
+<td style="text-align:right">12%</td>
+</tr>
+<tr>
+<td>Weekly TD9, 10% / 100%</td>
+<td>TD9 weekly best alpha</td>
+<td style="text-align:right">0.60%</td>
+<td style="text-align:right">0.27</td>
+<td style="text-align:right">0.59%</td>
+<td style="text-align:right">0.36</td>
+<td style="text-align:right">+0.14%</td>
+<td style="text-align:right">0.03</td>
+<td style="text-align:right">4.28%</td>
+<td style="text-align:right">8%</td>
+</tr>
+<tr>
+<td>Daily TD9, 100% / 10%</td>
+<td>Published setting</td>
+<td style="text-align:right">10.53%</td>
+<td style="text-align:right">0.51</td>
+<td style="text-align:right">10.20%</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">−1.19%</td>
+<td style="text-align:right">0.87</td>
+<td style="text-align:right">47.30%</td>
+<td style="text-align:right">16%</td>
+</tr>
+<tr>
+<td>Weekly TD9, 100% / 10%</td>
+<td>Published setting</td>
+<td style="text-align:right">8.54%</td>
+<td style="text-align:right">0.45</td>
+<td style="text-align:right">6.84%</td>
+<td style="text-align:right">0.42</td>
+<td style="text-align:right">+0.29%</td>
+<td style="text-align:right">0.57</td>
+<td style="text-align:right">39.46%</td>
+<td style="text-align:right">21%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All columns are medians across stocks except the beat share. Three patterns held:</p>
+<ul>
+<li><strong>Selling on a sell setup cost return.</strong> For daily TD9 with a 100% buy, training median Sharpe fell at every step from a 0% sell (0.52) to a 100% sell (0.32), and CAGR fell from 11.24% to 4.83%. Weekly TD9 showed the same order. Most best settings sell nothing, so they amount to buy-and-hold that starts at the first buy setup.</li>
+<li><strong>Lag and count barely mattered.</strong> The top settings differed in training median Sharpe by less than 0.01, and none reached buy-and-hold’s 0.54.</li>
+<li><strong>Positive median alpha came only from settings that stayed mostly in cash.</strong> Their betas were 0.03–0.14 and their CAGRs under 1.3%.</li>
+</ul>
+<p>On the holdout, the tuned daily settings were within 0.01 of the published daily 100% / 10% setting on median Sharpe (0.48–0.50 against 0.50) and had larger drawdowns. A search this wide on one sample would favor lucky settings; that the winners still trailed buy-and-hold is the robust part of the result. <a href="train_grid.csv" download="">Download every training setting (CSV)</a> · <a href="best_by_setup.csv" download="">Best sizing for each setup (CSV)</a> · <a href="holdout.csv" download="">Holdout summary (CSV)</a></p>
+<p>To reproduce, run <code>python3 -m optimizer td9 &lt;snapshot&gt; --output-dir &lt;dir&gt;</code> from the repository root (<a href="https://github.com/BichengWang/quant-research/blob/main/optimizer"><code>optimizer/</code></a>).</p>
 <h2 id="how-the-test-worked">How the test worked</h2>
 <p>A TD9 setup compares each adjusted close with the close four periods earlier. Nine consecutive lower closes signal a buy; nine higher closes signal a sell. The simulator fills at the next period’s first session open, not at the close that confirmed the signal. Ratio buys use a percentage of available cash; ratio sells trim a percentage of shares held. The fixed-share variant enters only when flat and exits the whole position.</p>
 <p>Each stock started flat with $100,000 and used its own available history. The earliest starts were in January 1995. Fills include a $1 fee and $0.01 adverse slippage per split-adjusted share. Sharpe assumes a 0% risk-free rate. Alpha is annualized; alpha and beta use the same stock’s total-return buy-and-hold as the benchmark, not SPY.</p>
@@ -101,9 +327,8 @@
 <ul>
 <li><strong>74 securities had gaps.</strong> The engine reset TD9 counts across gaps and excluded returns spanning missing closes from daily risk estimates. Drawdown uses only observed marks.</li>
 <li><strong>VYLR</strong> had insufficient history for weekly TD9 and no daily fills. <strong>TECH</strong> was marked at its last traded close on December 1; the merger cashflow was not booked.</li>
-<li>This replays a single dated roster backward. It excludes former constituents, uses unequal horizons, and does not simulate shared cash. The ratios were compared on the same sample, not selected or validated out of sample.</li>
+<li>This replays a single dated roster backward. It excludes former constituents, uses unequal horizons, and does not simulate shared cash. The five variants were compared on the same sample; the tuned settings were chosen on 1995–2018 only.</li>
 </ul>
-<p>The CSV has one row per security. Rates are decimals (0.10 means 10%); blank values indicate metrics that could not be computed.</p>
 <h2 id="sources">Sources</h2>
 <ul>
 <li><a href="https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy">State Street SPY holdings</a> and <a href="https://press.spglobal.com/2026-12-01-Rocket-Companies-Set-to-Join-S-P-500">S&amp;P DJI’s TECH effective-date notice</a> for the roster</li>

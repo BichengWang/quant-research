@@ -24,6 +24,7 @@ Every study uses one slug in the same places:
 | `pages/research/<slug>/` | The published page, generated from the article, with its figures and result files |
 | [`experiments/`](experiments/) | Study code that needs research dependencies, with its tests and pinned requirements |
 | [`quant_research/`](quant_research/) | The standard-library backtest engine and CLI that studies share |
+| [`optimizer/`](optimizer/) | Hyperparameter search: train/holdout splits, search spaces and objectives for engine strategies |
 | [`moomoo/`](moomoo/) | Broker-specific strategy scripts |
 
 To add or edit a study, write `docs/spikes/<slug>.md`, run `uv run scripts/build_spike_pages.py`, and commit the generated HTML. For a new study, also link it from [`pages/index.html`](pages/index.html) and the table above. To preview, run `python3 -m http.server --bind 127.0.0.1 --directory pages 8000` and open `http://127.0.0.1:8000/`. GitHub Actions deploys only `pages/` from `main`; raw market data and vendor exports stay out of it.
@@ -39,7 +40,7 @@ Requires Python 3.10+. Run these commands from the repository root:
 ```sh
 # Skip fetch if data/QQQ.csv and data/SPY.csv already exist.
 python3 -m quant_research fetch QQQ SPY --start 2014-10-01 --end 2026-12-03
-python3 -m quant_research optimize QQQ SPY
+python3 -m optimizer pairs QQQ SPY
 
 # Backtest one sizing pair and emit metrics and fills as JSON.
 python3 -m quant_research run QQQ SPY --period weekly --start 2023-01-03 \
@@ -57,7 +58,7 @@ The count compares each adjusted close with the close four periods back. Nine co
 
 Defaults: $100,000 per ticker, $1 per filled order, and $0.01 adverse slippage per share. Fills and equity use the input open/close prices and explicit dividends; the benchmark uses the adjusted close series. Sharpe and alpha use 252 sessions and a 0% risk-free rate. Alpha and beta are relative to passive ownership of the same ticker. Market data revisions, corporate actions, and broker execution rules can produce results different from Moomoo.
 
-The weekly optimizer searches 25 buy/sell pairs, maximizing the lower of the two tickers' training Calmar ratios on QQQ and SPY. It freezes the winner before running the later holdout from cash. Change the split with `optimize --help`; the default trains April 2015–December 2022 and holds out January 2023–December 2026. The previously tested 100% buy / 10% sell pair is a backtest setting, not a risk recommendation.
+`python3 -m optimizer pairs` searches 25 weekly buy/sell pairs, maximizing the lower of the two tickers' training Calmar ratios on QQQ and SPY. It freezes the winner before running the later holdout from cash. Change the split with `pairs --help`; the default trains April 2015–December 2022 and holds out January 2023–December 2026. The previously tested 100% buy / 10% sell pair is a backtest setting, not a risk recommendation.
 
 ### Screen a dated universe
 
@@ -76,6 +77,21 @@ python3 -m quant_research batch "$snapshot" --output-dir data/reports/weekly \
 
 Reports benchmark against buy-and-hold of the same security on the same available history. Replaying current constituents back through time is a survivorship-biased screen, not a point-in-time index backtest or a shared-cash portfolio. Use prices and ex-date dividends expressed on a consistent split basis. Do not supply total-return-adjusted execution prices together with cash dividends.
 
+## Tune hyperparameters
+
+[`optimizer/`](optimizer/) holds every tuning job, kept apart from the engine because it needs NumPy (`pip install -r optimizer/requirements.txt`). `optimizer/fast.py` replays ratio sizing with the engine's fill arithmetic in a few hundred microseconds per run; its tests check it against `engine.backtest`.
+
+`python3 -m optimizer td9` searches a frozen universe over five hyperparameters: bar period, setup lag (TD9: 4), setup count (TD9: 9), the percent of affordable shares bought on each buy setup, and the percent of held shares sold on each sell setup. Each flag takes a comma-separated list:
+
+```sh
+python3 -m optimizer td9 "$snapshot" --output-dir data/reports/td9-tuning \
+  --periods daily,weekly --lags 2,3,4,5,6 --counts 7,8,9,10,11,12,13 \
+  --buy-pcts 10,20,30,40,50,60,70,80,90,100 --sell-pcts 0,10,20,30,40,50,60,70,80,90,100 \
+  --train-end 2018-12-31 --holdout-start 2019-01-02
+```
+
+Every setting replays each name from cash over the training window, and settings are ranked by cross-sectional medians of CAGR, Sharpe, alpha, Calmar and the share of names that beat their own buy-and-hold. The winners for each objective, the best sizing for standard TD9 on each period, and the published 100% / 10% baselines are then replayed from cash on the holdout. The output directory has `train_grid.csv` (every setting, training only), `best_by_setup.csv`, `holdout.csv`, `holdout_metrics.csv` (per name) and `manifest.json`.
+
 ## Moomoo Algo
 
 Paste a script from `moomoo/` into a new **Python code strategy**. The platform supplies the API names; these files are not standalone Python programs.
@@ -91,4 +107,5 @@ Use **Backtest**, not **Live Trade**. Compare the available history in Moomoo's 
 
 ```sh
 python3 -m unittest discover -s tests
+python3 -m unittest discover -s optimizer -t .
 ```

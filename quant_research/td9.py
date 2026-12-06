@@ -13,8 +13,14 @@ Period = Literal["daily", "weekly"]
 Signal = Literal["buy", "sell"]
 
 
-def signals_at_open(bars: Sequence[Bar], period: Period) -> dict[date, Signal]:
-    """Map completed 9-Down/9-Up setups to the following period's opening date."""
+def signals_at_open(bars: Sequence[Bar], period: Period, lag: int = 4, count: int = 9) -> dict[date, Signal]:
+    """Map completed setups to the following period's opening date.
+
+    A setup is ``count`` consecutive closes below (buy) or above (sell) the close ``lag``
+    periods earlier; TD9 is lag 4, count 9.
+    """
+    if lag < 1 or count < 1:
+        raise ValueError("setup lag and count must be positive")
     if period not in ("daily", "weekly"):
         raise ValueError(f"unsupported TD9 period: {period}")
 
@@ -24,7 +30,7 @@ def signals_at_open(bars: Sequence[Bar], period: Period) -> dict[date, Signal]:
         return bar.day - timedelta(days=bar.day.weekday())
 
     out: dict[date, Signal] = {}
-    closes: deque[float] = deque(maxlen=4)
+    closes: deque[float] = deque(maxlen=lag)
     pending: Signal | None = None
     up = down = 0
     for _, group in groupby(bars, key=period_start):
@@ -35,13 +41,13 @@ def signals_at_open(bars: Sequence[Bar], period: Period) -> dict[date, Signal]:
         for bar in group:
             last = bar
         close = last.adjusted_close
-        if len(closes) == 4:
-            lag = closes[0]
-            up = up + 1 if close > lag else 0
-            down = down + 1 if close < lag else 0
-            if down == 9:
+        if len(closes) == lag:
+            lag_close = closes[0]
+            up = up + 1 if close > lag_close else 0
+            down = down + 1 if close < lag_close else 0
+            if down == count:
                 pending = "buy"
-            elif up == 9:
+            elif up == count:
                 pending = "sell"
         closes.append(close)
     return out
