@@ -11,12 +11,13 @@ from . import features
 from .backtest import PERIODS, metrics, simulate, walk_forward
 from .models.baselines import BASELINES
 from .models.learned import LgbmModel, LogitModel
+from .models.spec import exposure_kwargs, frozen_predictions, load_config
 
 LEARNED = {"logit": LogitModel, "lightgbm": LgbmModel}
 OOS_START = pd.Timestamp("2005-01-01")
 
 
-def predictions(panel):
+def predictions(panel, config=None):
     columns = features.feature_columns()
     out = {}
     for name, factory in BASELINES.items():
@@ -25,22 +26,30 @@ def predictions(panel):
                               index=panel.index, name=name)
     for name, factory in LEARNED.items():
         out[name] = walk_forward(panel, factory)
+    if config is not None:
+        out["frozen"] = frozen_predictions(panel, config)
     return {name: p[p.index >= OOS_START] for name, p in out.items()}
 
 
-def evaluate(ticker, panel, book):
+def evaluate(ticker, panel, book, config=None):
     prices = book.price(ticker)
     dff = book.series("DFF")
     rows, pred_rows, equity_rows = [], [], []
-    for name, p in predictions(panel).items():
-        variants = ("binary", "prop") if name in LEARNED else ("binary",)
+    for name, p in predictions(panel, config).items():
+        if name == "frozen":
+            variants = ("config",)
+        else:
+            variants = ("binary", "prop") if name in LEARNED else ("binary",)
         for stamp in p.dropna().index:
             pred_rows.append({"date": stamp, "ticker": ticker, "model": name,
                               "p": float(p.loc[stamp]),
                               "label": panel.at[stamp, "label"],
                               "fwd_4w_excess": panel.at[stamp, "fwd_4w_excess"]})
         for variant in variants:
-            sim = simulate(prices, p, dff, variant=variant)
+            if variant == "config":
+                sim = simulate(prices, p, dff, **exposure_kwargs(config))
+            else:
+                sim = simulate(prices, p, dff, variant=variant)
             label = panel["label"]
             for period, start, end in PERIODS:
                 rows.append({"ticker": ticker, "model": name, "variant": variant,
@@ -117,14 +126,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tickers", nargs="+", default=["SPY", "QQQ"])
     parser.add_argument("--out", type=Path, default=Path("data/macro-regime/results"))
+    parser.add_argument("--config", type=Path, default=None,
+                        help="frozen.json config; adds the calibrated frozen model")
     args = parser.parse_args()
+    config = load_config(args.config) if args.config else None
 
     book = features.Book()
     rows, pred_rows, equity_rows, coverage = [], [], [], {}
     for ticker in args.tickers:
         panel = features.build_features(ticker, book)
         coverage[ticker] = features.coverage(panel)
-        ticker_rows, ticker_preds, ticker_equity = evaluate(ticker, panel, book)
+        ticker_rows, ticker_preds, ticker_equity = evaluate(ticker, panel, book, config)
         rows.extend(ticker_rows)
         pred_rows.extend(ticker_preds)
         equity_rows.extend(ticker_equity)

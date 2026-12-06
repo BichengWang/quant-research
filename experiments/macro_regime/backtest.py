@@ -52,12 +52,12 @@ def walk_forward(panel, factory, start_year=START_YEAR):
     return out
 
 
-def exposures(p, variant="binary"):
+def exposures(p, variant="binary", threshold=0.5, low=0.4, high=0.6):
     p = pd.Series(p).dropna()
     if variant == "binary":
-        return (p > 0.5).astype(float)
+        return (p > threshold).astype(float)
     if variant == "prop":
-        return ((p - 0.4) / 0.2).clip(0.0, 1.0)
+        return ((p - low) / (high - low)).clip(0.0, 1.0)
     raise ValueError(f"unknown variant {variant}")
 
 
@@ -68,11 +68,11 @@ def _cash_daily(dff, sessions):
     return level.reindex(sessions, method="ffill").fillna(0.0) / (100.0 * 252.0)
 
 
-def simulate(prices, p, dff=None, variant="binary", cost_bps=COST_BPS):
+def simulate(prices, p, dff=None, variant="binary", cost_bps=COST_BPS, **exposure_kwargs):
     """Signal at close, fill next open, 2 bp per side; cash earns DFF. Marks at each open."""
     sessions = pd.DatetimeIndex(prices.index)
     n = len(sessions)
-    expo = exposures(p, variant)
+    expo = exposures(p, variant, **exposure_kwargs)
     found = sessions.get_indexer(expo.index)
     target = {}
     for j, value in zip(found, expo.to_numpy()):
