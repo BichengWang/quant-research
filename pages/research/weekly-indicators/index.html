@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- Generated from docs/spikes/weekly-indicators.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do pullbacks improve weekly stock selection? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Do pullbacks improve weekly stock selection?</h1>
+      </header>
+<p><strong>Keep 12–1 momentum as the baseline.</strong> Among historical S&amp;P 500 constituents, picking recent pullbacks from the strongest momentum names lagged plain momentum by <strong>9.60 basis points per week</strong> in the locked 2022–2026 sample. The paired 95% interval (−25.55 to +5.20 bp) includes zero, so this does not establish that pullbacks hurt. The challenger also turned over more and failed the advancement rule.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#what-the-comparison-found">What the comparison found</a></li>
+          <li><a href="#what-the-indicators-added">What the indicators added</a></li>
+          <li><a href="#how-the-study-worked">How the study worked</a></li>
+          <li><a href="#reproduce">Reproduce</a></li>
+        </ul>
+      </nav>
+<h2 id="what-the-comparison-found">What the comparison found</h2>
+<p>Every figure compares equal-weight selections on the same weeks. Differences are the pullback-within-momentum rule minus plain momentum. These are adjusted-close marks, not realized trades. <a href="weekly.csv" download="">Download weekly results and coverage (CSV)</a>.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Measure</th>
+<th style="text-align:right" scope="col">Development: 2010–2021</th>
+<th style="text-align:right" scope="col">Locked evaluation: 2022–2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paired weeks with complete selected marks</td>
+<td style="text-align:right">580 / 624</td>
+<td style="text-align:right">248 / 255</td>
+</tr>
+<tr>
+<td>Mean weekly gross difference</td>
+<td style="text-align:right">+3.68 bp</td>
+<td style="text-align:right">−9.60 bp</td>
+</tr>
+<tr>
+<td>Paired 95% block interval</td>
+<td style="text-align:right">−1.87 to +9.92 bp</td>
+<td style="text-align:right">−25.55 to +5.20 bp</td>
+</tr>
+<tr>
+<td>Difference with unresolved marks set to −100%</td>
+<td style="text-align:right">+5.60 bp</td>
+<td style="text-align:right">−10.71 bp</td>
+</tr>
+<tr>
+<td>Gross difference on the weeks with turnover data</td>
+<td style="text-align:right">+3.58 bp</td>
+<td style="text-align:right">−8.66 bp</td>
+</tr>
+<tr>
+<td>Difference after 2.5 bp per side of target turnover</td>
+<td style="text-align:right">+1.54 bp</td>
+<td style="text-align:right">−10.74 bp</td>
+</tr>
+<tr>
+<td>Difference after 5 bp per side of target turnover</td>
+<td style="text-align:right">−0.49 bp</td>
+<td style="text-align:right">−12.83 bp</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>On the 248 paired final weeks, plain momentum averaged <strong>34.36 bp</strong> and the challenger <strong>24.76 bp</strong> gross. Mean final target-weight turnover was <strong>26.44%</strong> for momentum, <strong>109.51%</strong> for the challenger and <strong>171.14%</strong> for ranking on pullbacks alone; a full switch counts as 200% (a sale and a purchase). That is why the development advantage disappeared at 5 bp per side. Measured turnover is the change in target weights, ignoring drift in held weights. The cost figures do not include real fills, market impact or spread estimates.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Final decision year</th>
+<th style="text-align:right" scope="col">Paired weeks</th>
+<th style="text-align:right" scope="col">Gross difference per week</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2022</td>
+<td style="text-align:right">48 / 52</td>
+<td style="text-align:right">−2.60 bp</td>
+</tr>
+<tr>
+<td>2023</td>
+<td style="text-align:right">52 / 52</td>
+<td style="text-align:right">+12.41 bp</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align:right">50 / 52</td>
+<td style="text-align:right">−11.88 bp</td>
+</tr>
+<tr>
+<td>2025</td>
+<td style="text-align:right">51 / 52</td>
+<td style="text-align:right">−27.75 bp</td>
+</tr>
+<tr>
+<td>2026 through November 20</td>
+<td style="text-align:right">47 / 47</td>
+<td style="text-align:right">−18.99 bp</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="what-the-indicators-added">What the indicators added</h2>
+<ul>
+<li><strong>12–1 momentum was the more useful ranking baseline in the locked sample.</strong> Its mean weekly Spearman correlation with forward returns was +0.0184, versus +0.0013 for the five-session pullback score on the same observed labels. Against equal weight, momentum averaged +12.78 bp/week on the 219 final weeks with every eligible outcome observed, but −2.18 bp on the corresponding 525 development weeks. These are descriptive comparisons and do not establish portfolio alpha.</li>
+<li><strong>The pullback score did not improve selection inside the momentum leaders.</strong> Its mean within-cohort rank correlation changed from +0.0135 in development to −0.0079 in the locked sample. It may distinguish different market episodes, but the fixed rule did not carry across periods. The report does not identify why prices fell or test alternate windows after seeing the result.</li>
+<li><strong>Nothing advances to execution.</strong> Final paired coverage cleared the 95% gate; the interval, the missing-mark scenario and the 5 bp cost comparison did not support advancing the challenger. The next test would need a fresh sample or a separately motivated indicator with timestamped inputs, not another search over these weeks.</li>
+</ul>
+<h2 id="how-the-study-worked">How the study worked</h2>
+<p>The <a href="https://github.com/BichengWang/quant-research/blob/main/docs/weekly-indicators-protocol.md">frozen protocol</a> specifies one primary comparison and was committed before the archive run. Each week used the last historical roster snapshot available by the final observed SPY session close. The common universe required 253 consecutive usable adjusted closes. Plain momentum ranked the ratio of the closes 21 and 252 sessions back. The challenger ranked the negative trailing five-session return among the top momentum quintile. All arms selected the same top-decile count; ties used the provider ticker label. Neither rule was fitted. <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_mom_factor.html">Prior 2–12 momentum construction</a> · <a href="https://www.newyorkfed.org/research/staff_reports/sr513.html">Short-term reversal research</a>.</p>
+<p>Forward returns run from the first session <strong>close</strong> of the next week to the first close of the week after it. The last mark was November 30, 2026. Holidays shift the marks; missing or vendor-marked no-trade bars never become prices. Decisions were fixed before those marks entered the calculation. 4,000 paired circular 13-week bootstrap draws use weeks, not individual securities, as observations. The 2022–2026 window was set aside for this question in a retrospective archive, not a prospective experiment.</p>
+<p>The final weeks averaged 501.16 eligible names from rosters averaging 503.16. There were 40 unresolved labels among eligible names; four were selected by momentum and five by the challenger. Seven weeks had at least one unresolved selection in the paired comparison. The primary estimate leaves those weeks out but counts them in coverage; the −100% scenario preserves their original selection weights. That scenario is not a bound on the difference. The revised historical <a href="https://github.com/Johnbrick123/sp500-data/releases/tag/data">release</a> uses vendor ticker aliases and lacks guaranteed stable identifiers, point-in-time data vintages and complete terminal proceeds for this study. The analysis does not simulate a shared cash book or claim trading returns.</p>
+<h2 id="reproduce">Reproduce</h2>
+<p>Use Python 3.13 and the existing pinned research dependencies. <code>--source</code> must point to the same three archived files as the <a href="../market-state/index.html#reproduce-the-spike">candle study</a>; the command rejects a hash mismatch. The public upstream release rolls forward and may not match the archived bytes.</p>
+<pre><code class="language-sh">uv run --no-project --python 3.13 \
+  --with-requirements experiments/market_state/requirements.txt \
+  python -m experiments.weekly_indicators.study \
+  --source data/sp500-source --output data/weekly-indicators
+
+uv run --no-project --python 3.13 \
+  --with-requirements experiments/market_state/requirements.txt \
+  python -m unittest discover -s experiments/weekly_indicators
+</code></pre>
+<p>The command writes <code>weekly.csv</code> and <code>summary.json</code>. The CSV has one row per week; returns are decimals, and blank marks are unavailable. The three return columns refer to their respective selections, <code>paired_delta</code> is the primary difference, and <code>delta_loss_scenario</code> uses the missing-mark sensitivity. The two <code>delta_at_…bp_per_side</code> columns are cost diagnostics, not portfolio P&amp;L.</p>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/weekly-indicators.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
