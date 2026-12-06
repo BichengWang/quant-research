@@ -16,11 +16,12 @@ LEARNED = {"logit": LogitModel, "lightgbm": LgbmModel}
 OOS_START = pd.Timestamp("2005-01-01")
 
 
-def predictions(panel, book):
+def predictions(panel):
+    columns = features.feature_columns()
     out = {}
     for name, factory in BASELINES.items():
-        model = factory().fit(panel[features.feature_columns()], panel["label"])
-        out[name] = pd.Series(model.predict_proba(panel[features.feature_columns()]),
+        model = factory().fit(panel[columns], panel["label"])
+        out[name] = pd.Series(model.predict_proba(panel[columns]),
                               index=panel.index, name=name)
     for name, factory in LEARNED.items():
         out[name] = walk_forward(panel, factory)
@@ -31,19 +32,19 @@ def evaluate(ticker, panel, book):
     prices = book.price(ticker)
     dff = book.series("DFF")
     rows, pred_rows, equity_rows = [], [], []
-    for name, p in predictions(panel, book).items():
+    for name, p in predictions(panel).items():
         variants = ("binary", "prop") if name in LEARNED else ("binary",)
+        for stamp in p.dropna().index:
+            pred_rows.append({"date": stamp, "ticker": ticker, "model": name,
+                              "p": float(p.loc[stamp]),
+                              "label": panel.at[stamp, "label"],
+                              "fwd_4w_excess": panel.at[stamp, "fwd_4w_excess"]})
         for variant in variants:
             sim = simulate(prices, p, dff, variant=variant)
             label = panel["label"]
             for period, start, end in PERIODS:
                 rows.append({"ticker": ticker, "model": name, "variant": variant,
                              "period": period, **metrics(sim, p, label, start, end)})
-            for stamp in p.dropna().index:
-                pred_rows.append({"date": stamp, "ticker": ticker, "model": name,
-                                  "p": float(p.loc[stamp]),
-                                  "label": panel.at[stamp, "label"],
-                                  "fwd_4w_excess": panel.at[stamp, "fwd_4w_excess"]})
             if not sim.empty:
                 frame = sim.reset_index().rename(columns={"index": "date"})
                 frame.insert(1, "ticker", ticker)

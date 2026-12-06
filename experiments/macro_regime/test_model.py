@@ -85,6 +85,15 @@ class FixtureTest(unittest.TestCase):
         self.assertEqual(panel.loc[pd.Timestamp("2020-02-14"), "sahm"], 0.0)
         self.assertEqual(panel.loc[pd.Timestamp("2020-03-06"), "sahm"], 1.0)
 
+    def test_stale_daily_series_is_not_carried_across_a_gap(self):
+        path = self.root / "series" / "PUTCALL_EQUITY.csv"
+        path.unlink()
+        days = pd.bdate_range("2019-01-02", "2020-01-31")
+        store.append_series("PUTCALL_EQUITY", _series(days, np.linspace(0.6, 0.8, len(days)), 1))
+        panel = features.build_features("SPY")
+        self.assertTrue(np.isfinite(panel.loc[pd.Timestamp("2020-01-17"), "putcall_10d"]))
+        self.assertTrue(np.isnan(panel.loc[pd.Timestamp("2020-06-05"), "putcall_10d"]))
+
     def test_appending_the_future_leaves_past_features_unchanged(self):
         panel = features.build_features("SPY")
         last_series = store.read_series("BAA10Y").date.iloc[-1]
@@ -111,8 +120,29 @@ class FoldsTest(unittest.TestCase):
             self.assertGreaterEqual(gap, pd.Timedelta(weeks=4))
             self.assertEqual(train_idx.max(), test_idx.min() - backtest.PURGE_WEEKS - 1)
             self.assertGreaterEqual((dates[train_idx.max()] - dates[0]).days, 5 * 365)
-        # the last label of a training row ends at most 20 sessions after the row's week
-        self.assertEqual(len({fold[0] for fold in folds}), len(folds))
+
+    def test_walk_forward_fits_before_the_purged_gap(self):
+        dates = pd.date_range("1998-01-02", "2021-12-31", freq="W-FRI")
+        panel = pd.DataFrame(0.0, index=dates, columns=features.feature_columns())
+        panel["label"] = np.arange(len(dates)) % 2
+        seen = []
+
+        class Recorder:
+            def fit(self, X, y):
+                seen.append(X.index.max())
+                self.p = float(np.mean(y))
+                return self
+
+            def predict_proba(self, X):
+                return np.full(len(X), self.p)
+
+        predictions = backtest.walk_forward(panel, Recorder)
+        folds = list(backtest.folds(dates))
+        self.assertEqual(len(seen), len(folds))
+        for fitted_through, (_, _, test_idx) in zip(seen, folds):
+            self.assertLessEqual(fitted_through, dates[test_idx.min()] - pd.Timedelta(weeks=4))
+        self.assertGreater(predictions.notna().sum(), 100)
+        self.assertTrue(predictions.loc["2005-01-01":].notna().all())
 
 
 class BacktestTest(unittest.TestCase):

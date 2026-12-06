@@ -85,13 +85,30 @@ class Book:
         frame["value"] = fn(frame["value"])
         return _asof(frame.dropna(subset=["value"]), pd.DatetimeIndex(index))
 
+    def observed_at(self, source_id, index):
+        """Observation date of the latest value known at each timestamp."""
+        frame = self.series(source_id)
+        out = pd.Series(pd.NaT, index=index, dtype="datetime64[ns]")
+        if frame.empty:
+            return out
+        frontier = _frontier(frame)
+        known = pd.merge_asof(pd.DataFrame({"t": pd.DatetimeIndex(index)}),
+                              frontier[["available", "date"]].sort_values("available"),
+                              left_on="t", right_on="available", direction="backward")
+        out[:] = known.date.to_numpy()
+        return out
+
+
+def _frontier(frame):
+    frame = frame.sort_values(["available", "date"])
+    return frame[frame.date >= frame.date.cummax()].drop_duplicates("available", keep="last")
+
 
 def _asof(frame, index):
     out = pd.Series(np.nan, index=index, name="value", dtype=float)
     if frame.empty:
         return out
-    frame = frame.sort_values(["available", "date"])
-    frontier = frame[frame.date >= frame.date.cummax()].drop_duplicates("available", keep="last")
+    frontier = _frontier(frame)
     known = pd.merge_asof(pd.DataFrame({"t": index}), frontier[["available", "value"]],
                           left_on="t", right_on="available", direction="backward")
     out[:] = known.value.to_numpy()
@@ -201,8 +218,9 @@ def build_features(ticker, book=None):
     prices = {symbol: book.price(symbol) for symbol in
               [ticker, "SPY", "RSP", "IWM", "HYG", "IEF", "HG=F", "GC=F", "CL=F", "^VIX",
                "^VIX3M", *SECTOR_ETFS]}
-    if prices[ticker].empty:
-        raise ValueError(f"no price history for {ticker}")
+    missing = [symbol for symbol, frame in prices.items() if frame.empty]
+    if missing:
+        raise ValueError(f"missing price history for {', '.join(missing)}")
     weekly = weekly_index(prices[ticker].index)
     panel = pd.DataFrame(index=weekly)
 
@@ -251,6 +269,11 @@ def build_features(ticker, book=None):
     panel["naaim_chg_4w"] = naaim.diff(4)
     panel["putcall_10d"] = book.derived(
         "PUTCALL_EQUITY", lambda v: v.rolling(10).mean(), weekly)
+    # The Cboe history ends in 2019 and the next snapshot is 2026: carrying a frozen 10-day mean
+    # across that gap would shift every holdout probability, so treat it as missing when stale.
+    observed = book.observed_at("PUTCALL_EQUITY", weekly)
+    age = (pd.Series(pd.DatetimeIndex(weekly), index=weekly) - observed).dt.days
+    panel["putcall_10d"] = panel["putcall_10d"].where(age <= 30)
     panel["putcall_z_3y"] = _zscore(panel["putcall_10d"])
     cot = "ES" if ticker == "SPY" else "NQ"
     net = book.asof(f"COT_{cot}_NONCOMM_NET", weekly)

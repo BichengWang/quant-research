@@ -133,7 +133,7 @@ def metrics(sim, p, label, start="2005-01-01", end=None):
     """Performance and probability metrics over ``[start, end)``."""
     stop = p.index < pd.Timestamp(end) if end is not None else np.ones(len(p), bool)
     mask = (p.index >= pd.Timestamp(start)) & stop
-    classification = _classification(p[mask], label[mask])
+    classification = _classification(p[mask], label.reindex(p.index)[mask])
     empty = {"cagr": np.nan, "vol": np.nan, "sharpe": np.nan, "sortino": np.nan,
              "max_dd": np.nan, "calmar": np.nan, "avg_exposure": np.nan, "turnover": np.nan,
              "switches": np.nan, "days": 0}
@@ -145,7 +145,7 @@ def metrics(sim, p, label, start="2005-01-01", end=None):
     if len(sub) < 2:
         return {**empty, **classification}
     rets = sub.equity.pct_change().dropna()
-    cash = sub.cash.iloc[1:].to_numpy()
+    cash = sub.cash.iloc[:-1].to_numpy()  # return at d earns session d-1's cash rate
     excess = rets.to_numpy() - cash
     years = len(rets) / 252.0
     total = sub.equity.iloc[-1] / sub.equity.iloc[0]
