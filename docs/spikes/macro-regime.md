@@ -93,7 +93,7 @@ The cache is in `data/training/macro_regime/`, which git ignores. Each series is
 ```sh
 uv venv --python 3.13 .venv
 uv pip install --python .venv/bin/python -r experiments/macro_regime/requirements.txt
-export FRED_API_KEY=...   # free key from fred.stlouisfed.org
+export FRED_API_KEY=...   # free key from fred.stlouisfed.org, or put FRED_API_KEY=... in .env
 .venv/bin/python -m experiments.macro_regime.gate update     # backfill, then forward-append
 .venv/bin/python -m experiments.macro_regime.gate probe      # connectivity and freshness gate
 .venv/bin/python -m experiments.macro_regime.run --tickers SPY QQQ
