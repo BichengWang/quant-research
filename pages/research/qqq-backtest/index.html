@@ -1,0 +1,200 @@
+<!doctype html>
+<!-- Generated from docs/spikes/qqq-backtest.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do the candle models transfer to QQQ? · Strategy Backtesting</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/strategy-backtesting">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Research spike</p>
+        <h1>Do the candle models transfer to QQQ?</h1>
+      </header>
+<p><strong>The hourly forecast recognized some quiet bars on QQQ. Neither horizon produced a positive full-period trading return at a five-basis-point round-trip cost.</strong> The previously selected hourly model stayed in cash. The selected daily model made one trade. The original three-class LightGBM traded more often and its modest gross gains disappeared after costs on both horizons.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#funded-replay">Funded replay</a></li>
+          <li><a href="#forecast-performance">Forecast performance</a></li>
+          <li><a href="#data-and-execution">Data and execution</a></li>
+          <li><a href="#reproduce">Reproduce</a></li>
+        </ul>
+      </nav>
+<h2 id="funded-replay">Funded replay</h2>
+<p>Each account starts with $100,000. Returns are cumulative after costs. Drawdown uses session-closing equity including idle cash. An entry is one completed round trip. The passive account holds overnight and collects cash dividends.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Test period</th>
+<th scope="col">Policy</th>
+<th style="text-align:right" scope="col">Entries</th>
+<th style="text-align:right" scope="col">Return</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Daily Sharpe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hourly, Jan 2018–Mar 2021</td>
+<td>Selected binary LightGBM</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.00%</td>
+<td style="text-align:right">0.00%</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td></td>
+<td>Three-class LightGBM</td>
+<td style="text-align:right">83</td>
+<td style="text-align:right">−1.95%</td>
+<td style="text-align:right">6.31%</td>
+<td style="text-align:right">−0.17</td>
+</tr>
+<tr>
+<td></td>
+<td>Enter every scored candle</td>
+<td style="text-align:right">2,171</td>
+<td style="text-align:right">−72.38%</td>
+<td style="text-align:right">72.64%</td>
+<td style="text-align:right">−3.40</td>
+</tr>
+<tr>
+<td></td>
+<td>Continuous buy-and-hold</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">+106.66%</td>
+<td style="text-align:right">28.19%</td>
+<td style="text-align:right">1.00</td>
+</tr>
+<tr>
+<td>Daily, Jan 2021–Dec 2 2026</td>
+<td>Selected binary logistic</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">−1.67%</td>
+<td style="text-align:right">1.67%</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td></td>
+<td>Three-class LightGBM</td>
+<td style="text-align:right">261</td>
+<td style="text-align:right">−7.43%</td>
+<td style="text-align:right">21.35%</td>
+<td style="text-align:right">−0.07</td>
+</tr>
+<tr>
+<td></td>
+<td>Enter every scored candle</td>
+<td style="text-align:right">1,486</td>
+<td style="text-align:right">−42.26%</td>
+<td style="text-align:right">46.14%</td>
+<td style="text-align:right">−0.41</td>
+</tr>
+<tr>
+<td></td>
+<td>Continuous buy-and-hold</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">+115.77%</td>
+<td style="text-align:right">34.91%</td>
+<td style="text-align:right">0.69</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The selected daily model bought 220 shares on April 10, 2025 at $453.56 and sold at $446.18, paying $49.49 in total fees. Its estimated return before entry was 5.33 bp, just above the 5 bp hurdle. A Sharpe ratio estimated from that one position is uninformative. For the three-class model, raising round-trip costs from 0 to 5 to 10 bp changed the hourly return from +2.20% to −1.95% to −5.94%, and the daily return from +5.40% to −7.43% to −18.78%. All three runs use the same entry signals.</p>
+<p><img src="qqq-equity.png" alt="Session-closing value of the two candidate models and continuous QQQ ownership at the five-basis-point cost." /></p>
+<p>With fresh capital for <strong>January–March 2021</strong> hourly, the selected model made zero trades, the direct model made eight and returned +0.17%, and QQQ ownership returned +1.35%. For <strong>January–December 2, 2026</strong> daily, the selected model stayed in cash, the direct model made 54 trades and returned −12.15%, and ownership returned +7.76%. Buy-and-hold uses the full daily price and cash-distribution tape across each replay window. The always-enter comparison isolates exposure to the same eligible candles. <a href="qqq-performance.csv" download="">Returns, fees, exposure and risk metrics at each cost</a></p>
+<h2 id="forecast-performance">Forecast performance</h2>
+<p>Applying the earlier study's features, neutral band, model choices and annual training procedure keeps this a test of transfer. All hourly fitting and calibration used SPY. All daily fitting and calibration used the original annual 30-stock cohorts. QQQ supplied only the decision-time inputs, historical-candle baseline and realized outcomes. The sign of a move in the selected model comes from the source training frequency.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Horizon</th>
+<th style="text-align:right" scope="col">Scored candles</th>
+<th style="text-align:right" scope="col">Baseline log loss¹</th>
+<th style="text-align:right" scope="col">Selected log loss</th>
+<th style="text-align:right" scope="col">Direct log loss</th>
+<th style="text-align:right" scope="col">Selected three-class accuracy</th>
+<th style="text-align:right" scope="col">Direct three-class accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hourly</td>
+<td style="text-align:right">2,171</td>
+<td style="text-align:right">1.0705</td>
+<td style="text-align:right">1.0552</td>
+<td style="text-align:right">1.0532</td>
+<td style="text-align:right">44.4%</td>
+<td style="text-align:right">45.7%</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td style="text-align:right">1,486</td>
+<td style="text-align:right">1.0906</td>
+<td style="text-align:right">1.0848</td>
+<td style="text-align:right">1.0871</td>
+<td style="text-align:right">39.7%</td>
+<td style="text-align:right">40.2%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>¹ Baseline probabilities are the source training class frequencies. Lower log loss is better. The paired selected-minus-baseline difference was −0.0153 hourly (95% block interval −0.0214 to −0.0082) and −0.0057 daily (−0.0136 to +0.0016). Resampling keeps observations from the same scored session together in 20-session blocks within each year. The selected hourly result also beat training frequencies conditioned on the target clock hour (1.0701). On the small final hourly sample of 135 forecasts, the selected model scored 1.0661 versus 1.0609 for the pooled baseline. On the 231 final daily forecasts it scored 1.0977 versus 1.0931. <a href="qqq-forecast-scores.csv" download="">Forecast scores by year and model</a></p>
+<h2 id="data-and-execution">Data and execution</h2>
+<ul>
+<li><strong>Daily.</strong> The archived equity release contained every one of the 1,486 QQQ sessions. The target is next-session log(close/open). The panel retains actual OHLCV and explicit ex-date cash distributions for execution. QQQ had 24 distributions and zero splits in this window. The passive ledger buys whole shares once, holds dividends as cash and liquidates at the final close. Open, close and dividend matched a second archived Yahoo export on all 3,061 common sessions. The original daily data hashes and model settings are in the <a href="../market-state/index.html">candle study</a>.</li>
+<li><strong>Hourly.</strong> Aggregate the pinned QQQ minute archive into New York regular-session bars. The short opening slot begins at 09:30. Require trades in the first and last minute of each execution bar. Use the existing LEAN calendar and AAPL/BAC/IBM context through March 31, 2021. Sessions with missing opening observations can invalidate both current and trailing features. There were 5,551 usable execution bars over 817 sessions, including a complete opening slot on 748 sessions. The model scored <strong>2,171 of 4,061 scheduled forecast hours (53.5%)</strong>, spread over 483 sessions. Its final quarter covered 135 of 305 hours. The replay holds cash outside scored opportunities. Performance for excluded hours is unknown. The minute archive leaves its upstream venue unspecified. Among matched session-opening and closing bars, median absolute price differences from the daily feed were 1.90 and 1.88 bp. Continuous ownership on both horizons uses the independent daily open/close series. <a href="https://github.com/alb3rtl/ORB-analysis/tree/6ebb17fb4c67bca5ea419018ad89b5390e63c4cd">QQQ minute archive</a> · <a href="https://github.com/QuantConnect/Lean/tree/5871a1d2832b2e604d65060abce3ecd5d9a14c6a/Data">LEAN source and calendar</a></li>
+<li><strong>Fill mechanics.</strong> Backtrader 1.9.78.123 runs the orders locally. Each real candle supplies two price events, its observed open and close. The signal is fixed before entry. At the opening print, the broker sizes the largest affordable whole-share position after fees. Immediately after entry, the strategy queues the exit for the close. The hourly rule assumes zero processing latency at the boundary. The simulation charges half the stated cost on each leg, pays no interest on cash and models no further spread or market impact. An independent scalar ledger checks every order quantity, price, commission, cash distribution and closing equity mark. <a href="https://github.com/mementum/backtrader">Backtrader</a> · <a href="https://www.backtrader.com/docu/cerebro/cheat-on-open/cheat-on-open/">Opening-price sizing</a></li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<p>Use the study's Python 3.13 environment with the updated requirements. The original SPY and stock training panels must be present from the <a href="../market-state/index.html#reproduce-the-spike">study replay</a>. The inputs, forecasts, trade ledgers and equity series are local files.</p>
+<pre><code class="language-sh">uv pip install --python .venv/bin/python -r experiments/market_state/requirements.txt
+source .venv/bin/activate
+run_dir=data/market-state
+daily_source=data/sp500-source
+
+python -m experiments.market_state.qqq_daily --source &quot;$daily_source&quot;
+python -m experiments.market_state.hourly --symbol QQQ --fetch --last-year 2021 \
+  --bars-output &quot;$run_dir/qqq-hourly-bars.parquet&quot;
+python -m experiments.market_state.qqq_transfer --source &quot;$run_dir/daily-final.parquet&quot; \
+  --target &quot;$run_dir/qqq-daily.parquet&quot; --daily-bars &quot;$run_dir/qqq-bars.csv&quot; \
+  --first-year 2021 --end 2026-12-02 --output &quot;$run_dir/qqq-daily-fit&quot;
+python -m experiments.market_state.qqq_transfer --source &quot;$run_dir/hourly-final.parquet&quot; \
+  --target &quot;$run_dir/qqq-hourly.parquet&quot; --daily-bars &quot;$run_dir/qqq-bars.csv&quot; \
+  --hourly-bars &quot;$run_dir/qqq-hourly-bars.parquet&quot; --first-year 2018 --end 2021-03-31 \
+  --output &quot;$run_dir/qqq-hourly-fit&quot;
+
+for horizon in daily hourly; do
+  fit=&quot;$run_dir/qqq-$horizon-fit&quot;
+  if [ &quot;$horizon&quot; = hourly ]; then year=2021; else year=2026; fi
+  for model in selected direct; do
+    input=events.parquet
+    if [ &quot;$model&quot; = direct ]; then input=events-direct.parquet; fi
+    python -m experiments.market_state.qqq_backtest &quot;$fit/$input&quot; \
+      --passive-daily &quot;$run_dir/qqq-daily.parquet&quot; --output &quot;$fit/$model&quot;
+    python -m experiments.market_state.qqq_backtest &quot;$fit/$input&quot; --year &quot;$year&quot; \
+      --passive-daily &quot;$run_dir/qqq-daily.parquet&quot; --output &quot;$fit/$model-final&quot;
+  done
+done
+python -m experiments.market_state.qqq_report
+python -m unittest discover -s experiments/market_state
+</code></pre>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/strategy-backtesting/blob/main/docs/spikes/qqq-backtest.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

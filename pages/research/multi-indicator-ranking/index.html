@@ -1,0 +1,86 @@
+<!doctype html>
+<!-- Generated from docs/spikes/multi-indicator-ranking.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weekly stock ranking with LightGBM · Strategy Backtesting</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/strategy-backtesting">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Research spike</p>
+        <h1>Weekly stock ranking with LightGBM</h1>
+      </header>
+<p>Do Altair's price, breadth, and market indicators improve weekly stock selection beyond TD9 and RSI after trading costs? The proposed experiment fits one LightGBM regressor across all eligible securities and years in each training window. Start with historical S&amp;P 500 constituents. A broader US equity universe can use the same pipeline once its membership and delisting histories are available.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#historical-inputs">Historical inputs</a></li>
+          <li><a href="#daily-numeric-features">Daily numeric features</a></li>
+          <li><a href="#target-and-walk-forward-training">Target and walk-forward training</a></li>
+          <li><a href="#portfolio-comparison">Portfolio comparison</a></li>
+          <li><a href="#build-order-and-acceptance-checks">Build order and acceptance checks</a></li>
+        </ul>
+      </nav>
+<p><img src="ranking-pipeline.svg" alt="Frozen inputs feed daily features and weekly return labels. Decision rows and available labels train the walk-forward model. The fitted model scores eligible stocks from their decision rows, then the ranks set weights for one shared portfolio replay." /></p>
+<h2 id="historical-inputs">Historical inputs</h2>
+<p>Extend the existing snapshot with membership intervals, effective-dated ticker aliases, corporate actions, terminal proceeds for delistings, and publication times for market series. Use the stable security ID throughout. Include a security on each decision date when it was an eligible member, even if it later left the index. The current dated roster supports a prototype subject to survivorship bias. <a href="https://github.com/BichengWang/strategy-backtesting/blob/main/docs/sp500-td9-design.md">Snapshot design</a></p>
+<p>Set the weekly decision cutoff after the final exchange session closes and before the next open. Fix the exact cutoff in the run manifest. Join only observations available by that instant, using the data vintage then available for revised series. Carry indicator history from before a security joined the universe when prices are available. Record missing observations as nulls and report coverage by feature and year.</p>
+<h2 id="daily-numeric-features">Daily numeric features</h2>
+<p>Store one Parquet row per security and session. Version each feature's formula, units, price basis, warm-up, and gap rule. Compute market-wide series once per date and join them to each eligible stock. Their value to a ranking model comes from how ticker signals behave under different market conditions.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Scope</th>
+<th scope="col">Features</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ticker setup</td>
+<td>Signed daily and completed-weekly TD9 counts. A close below the close four periods earlier extends a negative count, a higher close extends a positive count, and equality resets it. Add flags for the first close at −9 and +9.</td>
+</tr>
+<tr>
+<td>Ticker momentum and risk</td>
+<td>Altair RSI(2), Wilder RSI(14), percentage distance from the 200-session average, 12-month return, drawdown from the 52-week high, and 20-session realized volatility divided by its one-year level.</td>
+</tr>
+<tr>
+<td>Index and market</td>
+<td>Index-specific implied volatility and variance risk premium, VIX divided by three-month VIX, Fear &amp; Greed, HYG/IEF relative to its 50-session average, and the 10-year minus 3-month Treasury yield spread.</td>
+</tr>
+<tr>
+<td>Breadth</td>
+<td>Share of eligible stocks above their own 20-session average and shares first reaching buy-9 or sell-9. Record the eligible and observed counts for each measure. For Altair's S&amp;P 500 sector aggregate, sum the 11 sector percentages using sector membership as of that date.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Check local values against Altair's published readings on matched dates. Its ticker factors use split-adjusted closes, while the current TD9 replay uses the input adjusted close. Make that convention explicit in each comparison. Compare the weekly feature only after the week closes. Rebuild historical breadth from the members on each date because Altair's published history uses current constituents. <a href="https://altairworld.com/indicators">Altair methodology</a> · <a href="https://altairworld.com/api/market/indicators">Indicator definitions</a> · <a href="https://github.com/BichengWang/strategy-backtesting/blob/main/strategy_backtesting/td9.py">Existing TD9 calculation</a></p>
+<h2 id="target-and-walk-forward-training">Target and walk-forward training</h2>
+<p>Sample the daily panel at the weekly cutoff. For each eligible stock, measure total return from the next session's open to the following weekly rebalance open, including dividends or terminal proceeds. Subtract the equal-weight return of that decision week's universe over the same interval. A Monday holiday moves the entry to Tuesday's open. Store the entry and exit timestamps alongside each label. If an outcome is unresolved, flag the affected benchmark week and report it explicitly. Dropping the security would silently change the benchmark.</p>
+<p>Keep all tickers for a given week in the same fold. Expand the training window over time and admit a training row only once its outcome is known before the next decision cutoff. Estimate the model on historical rows and save its score for every eligible stock in the next evaluation window. Use validation weeks to select tree size, minimum observations per leaf, and boosting rounds by mean weekly Spearman correlation between predictions and realized returns. Freeze the settings, feature list, and portfolio rule before evaluating the final chronological holdout. <a href="https://lightgbm.readthedocs.io/en/stable/Parameters.html">LightGBM parameters</a></p>
+<h2 id="portfolio-comparison">Portfolio comparison</h2>
+<p>At each rebalance, target equal weights in the top 10% by score. Resolve score ties by stable security ID. Execute at the next open using one cash ledger, sell before buying, and apply the existing whole-share, fee, slippage, and dividend conventions. Record skipped fills and uninvested cash. The existing batch allocates starting cash independently to each stock, so a shared-cash replay is a separate deliverable. <a href="https://github.com/BichengWang/strategy-backtesting/blob/main/docs/sp500-td9-design.md">Batch design</a></p>
+<p>Run four comparisons over identical dates and eligible names. The equal-weight universe is the benchmark. A 12-month momentum rank, LightGBM with TD9 and RSI, and LightGBM with the full feature set each use the same top-decile allocation. Report weekly rank correlation for the ranked strategies, plus net excess return, turnover, exposure, drawdown, and coverage by year for the portfolio comparison.</p>
+<h2 id="build-order-and-acceptance-checks">Build order and acceptance checks</h2>
+<ol>
+<li><strong>Historical panel.</strong> Freeze the inputs and materialize the daily features. Rebuilding from inputs truncated at a decision cutoff must reproduce that day's feature row. Check a holiday-shortened week, a membership change, a missing session, and a TD9 run that extends past nine.</li>
+<li><strong>Walk-forward scores.</strong> Materialize labels separately from features. Verify each fold's training outcomes were known at scoring time. Save fold boundaries, parameters, feature versions, snapshot hash, code revision, and out-of-sample predictions so the comparison can be rerun.</li>
+<li><strong>Shared portfolio.</strong> Replay all four strategies on the same snapshot and reconcile cash, holdings, fees, dividends, and terminal proceeds to daily equity. Use the untouched holdout to report what the additional indicators contributed after costs.</li>
+</ol>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/strategy-backtesting/blob/main/docs/spikes/multi-indicator-ranking.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

@@ -11,7 +11,7 @@ from matplotlib.ticker import PercentFormatter
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=Path, default=Path("data/market-state"))
-    parser.add_argument("--output", type=Path, default=Path("docs/spikes"))
+    parser.add_argument("--output", type=Path, default=Path("pages/research/market-state"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     tables = []

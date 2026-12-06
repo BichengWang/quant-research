@@ -1,0 +1,64 @@
+name: Research Pages
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &site_paths
+      - 'docs/spikes/**'
+      - 'pages/**'
+      - 'scripts/build_spike_pages.py'
+      - 'tests/test_pages.py'
+      - '.github/workflows/pages.yml'
+  push:
+    branches: [main]
+    paths: *site_paths
+  # Merges performed by the Auto Merge workflow's GITHUB_TOKEN do not emit push runs.
+  workflow_run:
+    workflows: [Auto Merge]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: research-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # On workflow_run, do not check out code or artifacts from the triggering PR.
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: astral-sh/setup-uv@v7
+      - name: Check generated articles and local links
+        run: |
+          uv run scripts/build_spike_pages.py --check
+          python -m unittest discover -s tests -p test_pages.py
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: pages
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

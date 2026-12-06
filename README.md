@@ -4,18 +4,19 @@ An offline quantitative experimentation platform. Freeze market data and a dated
 
 TD9 Setup is the first implemented strategy. The current workflow covers daily and weekly US stocks and ETFs, both as single-ticker backtests and as independent per-security screens. It does not simulate pooled capital or route live orders.
 
-## Research pages
+## Research
 
-The [research index](pages/index.html) links to the [S&P 500 TD9 report](pages/research/sp500-td9/index.html) and its per-ticker CSV. To preview the site, run `python3 -m http.server --bind 127.0.0.1 --directory pages 8000` and open `http://127.0.0.1:8000/`.
+The [GitHub Pages research index](https://bichengwang.github.io/strategy-backtesting/) contains the S&P 500 TD9 report and the spike articles, with their figures and result CSVs.
 
-GitHub Pages is not enabled. If you publish this research later, deploy only the `pages/` directory and check the site’s visibility first.
+| Path | What belongs there |
+|---|---|
+| [`docs/spikes/`](docs/spikes/) | Markdown sources for the research articles |
+| [`pages/research/`](pages/research/) | Published HTML, figures, and aggregate results, grouped by study |
+| [`experiments/`](experiments/) | Reproduction code and research dependencies |
+| [`strategy_backtesting/`](strategy_backtesting/) | Backtest engine and CLI |
+| [`moomoo/`](moomoo/) | Broker-specific strategy scripts |
 
-## Engineering spikes
-
-- [QQQ transfer backtest](docs/spikes/qqq-backtest.md) reports forecast quality, actual simulated fills, costs and buy-and-hold returns for both horizons.
-- [Hourly and daily candle prediction](docs/spikes/market-state.md) compares market-conditioned LightGBM and logistic forecasts with a simpler model for the probability of leaving a neutral band.
-- [Quant experimentation platform](docs/spikes/quant-experimentation.md) — experiment design, reusable GitHub projects, and a worked TradingView validation plan.
-- [Weekly stock ranking with LightGBM](docs/spikes/multi-indicator-ranking.md) — proposed architecture for testing TD9, RSI, and Altair indicators across historical constituents.
+After editing a spike, run `uv run scripts/build_spike_pages.py` and commit the generated HTML. For a new spike, also link it from [`pages/index.html`](pages/index.html). To preview, run `python3 -m http.server --bind 127.0.0.1 --directory pages 8000` and open `http://127.0.0.1:8000/`. GitHub Actions deploys only `pages/` from `main`; raw market data and vendor exports stay out of it.
 
 ## Run locally
 

@@ -2,19 +2,7 @@
 
 Do Altair's price, breadth, and market indicators improve weekly stock selection beyond TD9 and RSI after trading costs? The proposed experiment fits one LightGBM regressor across all eligible securities and years in each training window. Start with historical S&P 500 constituents. A broader US equity universe can use the same pipeline once its membership and delisting histories are available.
 
-```mermaid
-flowchart TD
-    A[Frozen market data and membership] --> B[Daily numeric features]
-    A --> C[Weekly open-to-open return labels]
-    B --> D[Weekly decision rows]
-    D --> E[Walk-forward training]
-    C --> E
-    E --> F[Model fitted on earlier weeks]
-    D --> G[Score each eligible stock]
-    F --> G
-    G --> H[Rank stocks and assign weights]
-    H --> I[Replay one shared portfolio]
-```
+![Frozen inputs feed daily features and weekly return labels. Decision rows and available labels train the walk-forward model. The fitted model scores eligible stocks from their decision rows, then the ranks set weights for one shared portfolio replay.](../../pages/research/multi-indicator-ranking/ranking-pipeline.svg)
 
 ## Historical inputs
 
