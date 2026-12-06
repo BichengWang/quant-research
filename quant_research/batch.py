@@ -50,6 +50,19 @@ def complete_start(bars, calendar, period, start, stop):
         yield bars[start:stop]
 
 
+def setup_signals(bars: list[Bar], calendar: Calendar, period: Period,
+                  lag: int = 4, count: int = 9) -> dict | None:
+    """Signals from every gap-free run long enough to complete a setup; None if no run is."""
+    signals = {}
+    eligible = False
+    for run in signal_runs(bars, calendar, period):
+        periods = len(run) if period == "daily" else 1 + sum(week(a.day) != week(b.day) for a, b in pairwise(run))
+        if periods >= lag + count + 1:  # lag bars, count comparisons, one execution open
+            eligible = True
+            signals.update(signals_at_open(run, period, lag, count))
+    return signals if eligible else None
+
+
 def score(member, bars: list[Bar], calendar: Calendar, end: date,
           period: Period, sizing: Sizing, execution: Execution, allow_gaps: bool):
     member = dict(member)
@@ -59,14 +72,8 @@ def score(member, bars: list[Bar], calendar: Calendar, end: date,
         return member, []
     stop = bisect_right(bars, end, key=lambda bar: bar.day)
     del bars[stop:]
-    signals = {}
-    eligible = False
-    for run in signal_runs(bars, calendar, period):
-        periods = len(run) if period == "daily" else 1 + sum(week(a.day) != week(b.day) for a, b in pairwise(run))
-        if periods >= 14:  # four lag bars, nine comparisons, one execution open
-            eligible = True
-            signals.update(signals_at_open(run, period))
-    if not eligible:
+    signals = setup_signals(bars, calendar, period)
+    if signals is None:
         member.update(outcome="unscored", detail=f"fewer than 14 consecutive {period} periods")
         return member, []
     fills: list[Fill] = []

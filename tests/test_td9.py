@@ -31,6 +31,13 @@ class TD9Tests(TestCase):
         prices[12] = prices[8]
         self.assertEqual(signals_at_open(bars(), "daily"), {})
 
+    def test_setup_lag_and_count_are_parameters(self):
+        start = date(2025, 1, 1)
+        bars = [Bar(start + timedelta(days=i), p, p, p) for i, p in enumerate(range(30, 14, -1))]
+        # Lag 2: the first comparison is bar 2, so three lower closes complete on bar 4.
+        self.assertEqual(signals_at_open(bars, "daily", lag=2, count=3), {start + timedelta(days=5): "buy"})
+        self.assertEqual(signals_at_open(bars, "daily", lag=4, count=13), {})
+
     def test_partial_exit_credits_dividend_to_the_overnight_position(self):
         first, second = date(2025, 1, 2), date(2025, 1, 3)
         bars = [Bar(first, 10, 10, 10), Bar(second, 11, 11, 11, 0.5)]

@@ -5,9 +5,9 @@ from itertools import product
 from statistics import fmean
 from typing import Mapping, Sequence
 
-from .engine import Execution, backtest
-from .market import Bar
-from .td9 import Sizing, signals_at_open
+from quant_research.engine import Execution, backtest
+from quant_research.market import Bar
+from quant_research.td9 import Sizing, signals_at_open
 
 BUY_GRID = (0.20, 0.40, 0.60, 0.80, 1.00)
 SELL_GRID = (0.10, 0.25, 0.50, 0.75, 1.00)
