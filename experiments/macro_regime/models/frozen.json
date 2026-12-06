@@ -1,0 +1,55 @@
+{
+  "name": "macro-regime-frozen-v1",
+  "family": "rule",
+  "params": {
+    "rule": "credit_rule"
+  },
+  "groups": [
+    "credit"
+  ],
+  "horizon_weeks": 4,
+  "label_col": "label",
+  "purge_weeks": 4,
+  "exposure": {
+    "threshold": 0.5,
+    "type": "binary"
+  },
+  "calibration": {
+    "method": "none",
+    "refit_full": true,
+    "years": 3
+  },
+  "min_coverage_years": 8.0,
+  "objective": "mean of SPY and QQQ pre-holdout net Sharpe; avg exposure >= 0.5; ties on lower log loss",
+  "selection_period": [
+    "2005-01-01",
+    "2019-12-31"
+  ],
+  "selection_metrics": {
+    "objective": 0.8399055454687869,
+    "sharpe_spy": 0.7730800556917466,
+    "sharpe_qqq": 0.9067310352458271,
+    "log_loss": 4.960782424279528,
+    "auc_spy": 0.5247098174729754,
+    "auc_qqq": 0.5112918892666343,
+    "brier_spy": 0.3423416576586576,
+    "brier_qqq": 0.37580362419662416,
+    "avg_exposure_spy": 0.9236074270557029,
+    "avg_exposure_qqq": 0.9236074270557029,
+    "max_dd_spy": -0.31216182019365757,
+    "max_dd_qqq": -0.23522096676528648
+  },
+  "trial_count": 39,
+  "dsr": {
+    "n_trials": 39,
+    "n_obs": 3769,
+    "dsr": 0.9947457671198545,
+    "sr_ann": 0.8676710573917914,
+    "sr_period": 0.05465813899207456,
+    "sr0_period": 0.012448756554040204,
+    "trial_sr_var": 3.262533493476472e-05,
+    "skew": -0.3642896774023713,
+    "kurtosis": 8.410791849180299
+  },
+  "code_sha": "bb51fdf9e8699132f69b6304ef8b2b574c34fb64"
+}
