@@ -17,7 +17,7 @@ from quant_research.__main__ import (
 from quant_research.engine import Execution
 from quant_research.market import load_csv
 
-from . import td9, timed, timed_report
+from . import td9, timed, timed_report, turtle_report
 from .pairs import optimize
 from .universe import Split
 
@@ -99,16 +99,40 @@ def main():
     execution_args(strat, json_output=False)
     strat.set_defaults(borrow_apr=0.05)
 
-    report = commands.add_parser("report", help="render the standard HTML report of a timed run directory")
+    report = commands.add_parser("report", help="render the standard HTML report of a timed or turtle run directory")
     report.add_argument("run", type=Path)
     report.add_argument("--output", type=Path, help="HTML file to write (default: <run>/report.html)")
     report.add_argument("--site-root", help="relative path from the report to the site root, e.g. ../../../")
 
+    turtle = commands.add_parser("turtle", help="search the parameterized Turtle system on 23 ETFs with Optuna")
+    turtle.add_argument("--raw", type=Path, default=Path("data/turtle/raw"),
+                        help="frozen bars from python -m experiments.turtle.study --fetch")
+    turtle.add_argument("--output-dir", type=Path, required=True)
+    turtle.add_argument("--maximize", choices=("sharpe", "sortino", "cagr", "calmar"), default="sharpe",
+                        help="training metric to maximize; Sharpe and Sortino are over the T-bill")
+    turtle.add_argument("--max-drawdown", type=float, default=0.35, help="largest training drawdown allowed")
+    turtle.add_argument("--trials", type=int, default=300)
+    turtle.add_argument("--seed", type=int, default=7)
+    turtle.add_argument("--cost-bp", type=float, default=5.0, help="cost per side, basis points of traded value")
+    turtle.add_argument("--train-start", type=iso_date, default=date(2008, 1, 2))
+    turtle.add_argument("--train-end", type=iso_date, default=date(2018, 12, 31))
+    turtle.add_argument("--holdout-start", type=iso_date, default=date(2019, 1, 2))
+
     args = parser.parse_args()
     if args.command == "report":
-        print(timed_report.build(args.run, args.output, args.site_root))
+        search = json.loads((args.run / "summary.json").read_text(encoding="utf-8")).get("search")
+        builder = turtle_report if search == "turtle" else timed_report
+        print(builder.build(args.run, args.output, args.site_root))
         return
     try:
+        if args.command == "turtle":
+            from . import turtle as turtle_search  # needs pandas; the other commands do not
+            result = turtle_search.run(
+                args.raw, args.output_dir, turtle_search.Objective(args.maximize, args.max_drawdown),
+                split=turtle_search.Split(args.train_start, args.train_end, args.holdout_start),
+                cost_bp=args.cost_bp, trials=args.trials, seed=args.seed)
+            print_turtle(result)
+            return
         execution = Execution(args.capital, args.fee, args.slippage, args.borrow_apr)
         if args.command == "timed":
             result = timed.run(
@@ -170,6 +194,17 @@ def print_timed(result):
         print(f"{row['setting'][:58]:58} {row['holdout_cagr']:7.2%} {row['holdout_sharpe']:6.2f} "
               f"{row['holdout_sortino']:7.2f} {row['holdout_alpha']:+7.2%} {row['holdout_beta']:5.2f} "
               f"{row['holdout_max_drawdown']:6.1%}  {row['role']}")
+
+
+def print_turtle(result):
+    winner = result["summary"]["winner"]
+    print(f"Winner (trial {winner['trial']}): {winner['label']}")
+    print(f"Deflated Sharpe probability: {winner['deflated_sharpe']['dsr']}")
+    print(f"{'Setting':58} {'CAGR':>7} {'Sharpe':>6} {'MaxDD':>6} {'Exposure':>8}  (holdout)")
+    for row in result["evaluation"]:
+        exposure = row["holdout_gross_exposure"]
+        print(f"{row['setting'][:58]:58} {row['holdout_cagr']:7.2%} {row['holdout_sharpe']:6.2f} "
+              f"{row['holdout_max_drawdown']:6.1%} {'' if exposure is None else f'{exposure:7.2f}x':>8}  {row['role']}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,52 @@
+{
+  "trial": 184,
+  "params": {
+    "entry": 59,
+    "exit_share": 0.9406783543800606,
+    "skip": 0,
+    "risk": 0.003,
+    "stop_n": 2.0,
+    "add_n": 1.5,
+    "max_units": 1,
+    "shorts": 0
+  },
+  "rules": {
+    "entry": 59,
+    "exit": 56,
+    "skip_after_winner": false,
+    "failsafe": 55,
+    "n_length": 20,
+    "risk": 0.003,
+    "stop_n": 2.0,
+    "add_n": 1.5,
+    "max_units": 1,
+    "shorts": false,
+    "max_sector": 6,
+    "max_complex": 10,
+    "max_direction": 12
+  },
+  "label": "59/56, 0.30% risk, stop 2N, 1 unit, long only",
+  "train_value": 0.5579501749809106,
+  "feasible": true,
+  "train_metrics": {
+    "cagr": 0.09946816296722183,
+    "sharpe": 0.5579501749809106,
+    "sortino": 0.7756486341601572,
+    "volatility": 0.19664803932419495,
+    "max_drawdown": 0.3402050873020943,
+    "calmar": 0.2923770592498412,
+    "gross_exposure": 2.6481820820422506,
+    "trades": 379,
+    "wiped": false,
+    "first_day": "2008-01-02",
+    "last_day": "2018-12-31"
+  },
+  "deflated_sharpe": {
+    "n_trials": 300,
+    "sharpe": 0.5579501749809106,
+    "skew": -0.4646431667258179,
+    "kurtosis": 5.79665260603358,
+    "dsr": 0.41917669615598513,
+    "expected_max_sharpe": 0.620048740320006
+  }
+}

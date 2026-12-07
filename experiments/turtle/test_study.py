@@ -1,6 +1,7 @@
 """Offline tests for the Turtle replay: N, fills, adds, the System 1 skip rule, limits and sizing."""
 
 import unittest
+from dataclasses import replace
 
 import numpy as np
 import pandas as pd
@@ -25,12 +26,46 @@ def trend(start, step, days):
     return rows
 
 
-def replay(rows_by_symbol, system, mode='stop', rate=0.0, risk=study.RISK):
+def replay(rows_by_symbol, system, mode='stop', rate=0.0, risk=study.RISK, end=None):
+    """Replay a named original system, or any `Rules`, with no costs from the first session."""
+    rules = study.SYSTEMS[system] if isinstance(system, str) else system
+    rules = replace(rules, risk=risk)
     bars = {symbol: frame(rows) for symbol, rows in rows_by_symbol.items()}
     calendar = next(iter(bars.values())).index
     rf = pd.Series(rate, index=calendar)
-    return study.simulate(study.prepare(bars, calendar), rf, system, mode, cost_bp=0.0, start=calendar[0],
-                          risk=risk)
+    return study.simulate(study.prepare(bars, calendar, rules.windows, rules.n_length), rf, rules, mode,
+                          cost_bp=0.0, start=calendar[0], end=end)
+
+
+class Parameters(unittest.TestCase):
+    GAP = [FLAT] * 70 + [(110, 111, 109, 110), (106, 107, 105, 106)] + [(106, 107, 105, 106)] * 5
+
+    def test_wider_add_and_stop_distances_change_the_trade(self):
+        # Adds wait for 110 + 1N = 112, above the session's high; the stop sits at 110 - 3N = 104,
+        # below the next session's low, so the gap that stopped System 2 out leaves this one in.
+        rules = study.Rules(entry=55, exit=20, add_n=1.0, stop_n=3.0)
+        _, trades, audit = replay({'SPY': self.GAP}, rules)
+        self.assertTrue(trades.empty)
+        self.assertEqual(audit['open_positions'], {'SPY': 1})
+
+    def test_long_only_rules_ignore_short_breakouts(self):
+        rows = [FLAT] * 70 + trend(100, -1, 30)
+        _, _, both = replay({'SPY': rows}, study.Rules(entry=55, exit=20))
+        book, trades, none = replay({'SPY': rows}, study.Rules(entry=55, exit=20, shorts=False))
+        self.assertEqual(both['open_positions'], {'SPY': -4})
+        self.assertEqual((book.short_units.max(), len(trades), none['open_positions']), (0, 0, {}))
+
+    def test_unit_cap_and_end_date(self):
+        rows = [FLAT] * 70 + [(100.5, 131, 100.5, 130)] + [(130, 131, 129, 130)] * 10
+        end = frame(rows).index[75]
+        book, _, audit = replay({'SPY': rows}, study.Rules(entry=55, exit=20, max_units=2), end=end)
+        self.assertEqual(audit['open_positions'], {'SPY': 2})
+        self.assertEqual(book.index[-1], end)
+
+    def test_skip_rule_needs_a_longer_failsafe(self):
+        with self.assertRaises(ValueError):
+            study.Rules(entry=55, exit=20, skip_after_winner=True, failsafe=55)
+        self.assertEqual(study.SYSTEMS['system1'].windows, (10, 20, 55))
 
 
 class Volatility(unittest.TestCase):

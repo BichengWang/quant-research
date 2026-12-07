@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turtle parameter search: Sharpe ratio objective</title>
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../../index.html">Research index</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike report">
+      <header>
+        <p class="kicker">Optimizer report</p>
+        <h1>Turtle parameter search: Sharpe ratio objective</h1>
+      </header>
+<p>Maximize the training Sharpe ratio with drawdown at most 35% and the account never wiped out.</p>
+<p>Frozen winner: trial 184, 59/56, 0.30% risk, stop 2N, 1 unit, long only.</p>
+<p>Deflated Sharpe probability 0.42: the chance its training Sharpe of 0.56 beats the best of 300 trials with no skill, expected near 0.62. The usual bar is 0.95.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#settings">Settings</a></li>
+          <li><a href="#frozen-winner">Frozen winner</a></li>
+          <li><a href="#holdout-results">Holdout results</a></li>
+          <li><a href="#training-results">Training results</a></li>
+          <li><a href="#neighbour-check">Neighbour check</a></li>
+          <li><a href="#best-trials">Best trials</a></li>
+          <li><a href="#downloads">Downloads</a></li>
+          <li><a href="#columns">Columns</a></li>
+        </ul>
+      </nav>
+<h2 id="settings">Settings</h2>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="A setting of this run">Item</th><th scope="col" title="Its value">Value</th></tr></thead>
+<tbody>
+<tr><td>Objective</td><td>Maximize the training Sharpe ratio with drawdown at most 35% and the account never wiped out.</td></tr>
+<tr><td>Trials</td><td>300 (seed 7), 239 within the limits; the first 4 are the original systems at 1% and 0.25% risk</td></tr>
+<tr><td>Training</td><td>2008-01-02 to 2018-12-31</td></tr>
+<tr><td>Holdout</td><td>2019-01-02 to the last session</td></tr>
+<tr><td>Entry channel</td><td>10–120 sessions</td></tr>
+<tr><td>Risk per unit</td><td>0.10%–1.00%</td></tr>
+<tr><td>Stop, add</td><td>0.5–4N, 0.25–2N</td></tr>
+<tr><td>Costs</td><td>5 bp of traded value per side; cash earns and borrowing pays the T-bill</td></tr>
+<tr><td>Run time</td><td>1.8 minutes</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="frozen-winner">Frozen winner</h2>
+<p>Written to winner.json before any check below was run. Training score 0.5580.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="A system parameter the search sets">Parameter</th><th scope="col" title="The winner&#x27;s value">Value</th><th scope="col" title="What the parameter controls">Meaning</th></tr></thead>
+<tbody>
+<tr><td>entry</td><td>59</td><td>Breakout channel that opens a trade, in sessions</td></tr>
+<tr><td>exit_share</td><td>0.940678</td><td>Exit channel as a share of the entry channel</td></tr>
+<tr><td>skip</td><td>0</td><td>1 skips a breakout after a winning one and enters on a breakout 2.75 times as long instead</td></tr>
+<tr><td>risk</td><td>0.003</td><td>Share of the sizing account one unit gains or loses per N</td></tr>
+<tr><td>stop_n</td><td>2</td><td>Stop distance behind the latest fill, in N</td></tr>
+<tr><td>add_n</td><td>1.5</td><td>Price move beyond the previous fill that adds a unit, in N</td></tr>
+<tr><td>max_units</td><td>1</td><td>Units per ETF</td></tr>
+<tr><td>shorts</td><td>0</td><td>1 takes short breakouts</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="holdout-results">Holdout results</h2>
+<p>2019-01-02 to the last session. The search never scored these years.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="The system in words: entry and exit channels in sessions, the skip rule, risk per unit, stop distance, units per ETF and whether it shorts">Setting</th><th scope="col" title="Why the row is here: the frozen winner, the next-best training trials, an original Turtle system, or a benchmark held without trading costs">Role</th><th scope="col" title="Compound annual growth rate: (ending value ÷ starting value) ^ (1 ÷ years) − 1, of one account trading all 23 ETFs, started from cash on the window&#x27;s first day">CAGR</th><th scope="col" title="Mean daily return over the 13-week T-bill ÷ its standard deviation × √252">Sharpe</th><th scope="col" title="Mean daily return over the T-bill ÷ the root mean square of those returns with gains counted as zero × √252">Sortino</th><th scope="col" title="Largest fall from a running peak, as a share of that peak, of one account trading all 23 ETFs, started from cash on the window&#x27;s first day">Max drawdown</th><th scope="col" title="Average value of all positions, long plus short, ÷ equity; 1.00× is fully invested">Exposure</th><th scope="col" title="Closed trades in the window">Trades</th></tr></thead>
+<tbody>
+<tr><td>59/56, 0.30% risk, stop 2N, 1 unit, long only</td><td>winner</td><td>4.33%</td><td>0.18</td><td>0.25</td><td>48.69%</td><td>2.83×</td><td>325</td></tr>
+<tr><td>61/60, 0.30% risk, stop 2N, 1 unit, long only</td><td>training rank 2</td><td>4.58%</td><td>0.19</td><td>0.26</td><td>50.95%</td><td>2.76×</td><td>309</td></tr>
+<tr><td>61/61, 0.25% risk, stop 2N, 1 unit, long only</td><td>training rank 3</td><td>5.06%</td><td>0.21</td><td>0.28</td><td>43.07%</td><td>2.39×</td><td>306</td></tr>
+<tr><td>61/59, 0.25% risk, stop 2N, 1 unit, long only</td><td>training rank 4</td><td>4.92%</td><td>0.20</td><td>0.27</td><td>43.05%</td><td>2.40×</td><td>311</td></tr>
+<tr><td>55/51, 0.35% risk, stop 2N, 1 unit, long only</td><td>training rank 5</td><td>5.84%</td><td>0.25</td><td>0.33</td><td>47.20%</td><td>3.21×</td><td>337</td></tr>
+<tr><td>59/58, 0.30% risk, stop 2N, 1 unit, long only</td><td>training rank 6</td><td>4.68%</td><td>0.20</td><td>0.26</td><td>47.79%</td><td>2.81×</td><td>316</td></tr>
+<tr><td>20/10, skip after winners (fallback 55), 1.00% risk, stop 2N, add 0.5N up to 4 units, long-short</td><td>System 1 (original, 1% risk)</td><td>−35.00%</td><td>0.18</td><td>0.27</td><td>99.66%</td><td>17.22×</td><td>1,112</td></tr>
+<tr><td>55/20, 1.00% risk, stop 2N, add 0.5N up to 4 units, long-short</td><td>System 2 (original, 1% risk)</td><td>−43.41%</td><td>0.09</td><td>0.13</td><td>99.85%</td><td>14.27×</td><td>711</td></tr>
+<tr><td>20/10, skip after winners (fallback 55), 0.25% risk, stop 2N, add 0.5N up to 4 units, long-short</td><td>System 1 at 0.25% risk</td><td>−4.39%</td><td>−0.07</td><td>−0.10</td><td>60.66%</td><td>4.64×</td><td>1,112</td></tr>
+<tr><td>55/20, 0.25% risk, stop 2N, add 0.5N up to 4 units, long-short</td><td>System 2 at 0.25% risk</td><td>−6.16%</td><td>−0.07</td><td>−0.10</td><td>69.53%</td><td>4.25×</td><td>711</td></tr>
+<tr><td>spy_buy_and_hold</td><td>benchmark</td><td>16.14%</td><td>0.73</td><td>1.03</td><td>33.72%</td><td>—</td><td>—</td></tr>
+<tr><td>equal_weight_basket</td><td>benchmark</td><td>6.71%</td><td>0.42</td><td>0.58</td><td>20.18%</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="training-results">Training results</h2>
+<p>2008-01-02 to 2018-12-31, the years the search scored.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="The system in words: entry and exit channels in sessions, the skip rule, risk per unit, stop distance, units per ETF and whether it shorts">Setting</th><th scope="col" title="Why the row is here: the frozen winner, the next-best training trials, an original Turtle system, or a benchmark held without trading costs">Role</th><th scope="col" title="Compound annual growth rate: (ending value ÷ starting value) ^ (1 ÷ years) − 1, of one account trading all 23 ETFs, started from cash on the window&#x27;s first day">CAGR</th><th scope="col" title="Mean daily return over the 13-week T-bill ÷ its standard deviation × √252">Sharpe</th><th scope="col" title="Mean daily return over the T-bill ÷ the root mean square of those returns with gains counted as zero × √252">Sortino</th><th scope="col" title="Largest fall from a running peak, as a share of that peak, of one account trading all 23 ETFs, started from cash on the window&#x27;s first day">Max drawdown</th><th scope="col" title="Average value of all positions, long plus short, ÷ equity; 1.00× is fully invested">Exposure</th><th scope="col" title="Closed trades in the window">Trades</th></tr></thead>
+<tbody>
+<tr><td>59/56, 0.30% risk, stop 2N, 1 unit, long only</td><td>winner</td><td>9.95%</td><td>0.56</td><td>0.78</td><td>34.02%</td><td>2.65×</td><td>379</td></tr>
+<tr><td>61/60, 0.30% risk, stop 2N, 1 unit, long only</td><td>training rank 2</td><td>9.82%</td><td>0.56</td><td>0.77</td><td>32.69%</td><td>2.66×</td><td>364</td></tr>
+<tr><td>61/61, 0.25% risk, stop 2N, 1 unit, long only</td><td>training rank 3</td><td>8.66%</td><td>0.55</td><td>0.77</td><td>28.75%</td><td>2.30×</td><td>360</td></tr>
+<tr><td>61/59, 0.25% risk, stop 2N, 1 unit, long only</td><td>training rank 4</td><td>8.69%</td><td>0.55</td><td>0.77</td><td>28.73%</td><td>2.28×</td><td>369</td></tr>
+<tr><td>55/51, 0.35% risk, stop 2N, 1 unit, long only</td><td>training rank 5</td><td>10.73%</td><td>0.55</td><td>0.77</td><td>34.84%</td><td>2.99×</td><td>414</td></tr>
+<tr><td>59/58, 0.30% risk, stop 2N, 1 unit, long only</td><td>training rank 6</td><td>9.74%</td><td>0.55</td><td>0.77</td><td>33.08%</td><td>2.67×</td><td>374</td></tr>
+<tr><td>20/10, skip after winners (fallback 55), 1.00% risk, stop 2N, add 0.5N up to 4 units, long-short</td><td>System 1 (original, 1% risk)</td><td>−18.96%</td><td>0.30</td><td>0.44</td><td>98.80%</td><td>14.78×</td><td>1,533</td></tr>
+<tr><td>55/20, 1.00% risk, stop 2N, add 0.5N up to 4 units, long-short</td><td>System 2 (original, 1% risk)</td><td>−2.63%</td><td>0.46</td><td>0.67</td><td>99.27%</td><td>12.51×</td><td>903</td></tr>
+<tr><td>20/10, skip after winners (fallback 55), 0.25% risk, stop 2N, add 0.5N up to 4 units, long-short</td><td>System 1 at 0.25% risk</td><td>1.32%</td><td>0.19</td><td>0.27</td><td>64.57%</td><td>4.45×</td><td>1,533</td></tr>
+<tr><td>55/20, 0.25% risk, stop 2N, add 0.5N up to 4 units, long-short</td><td>System 2 at 0.25% risk</td><td>8.41%</td><td>0.40</td><td>0.56</td><td>68.81%</td><td>4.04×</td><td>903</td></tr>
+<tr><td>spy_buy_and_hold</td><td>benchmark</td><td>7.20%</td><td>0.42</td><td>0.60</td><td>52.30%</td><td>—</td><td>—</td></tr>
+<tr><td>equal_weight_basket</td><td>benchmark</td><td>0.88%</td><td>0.09</td><td>0.13</td><td>35.06%</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="neighbour-check">Neighbour check</h2>
+<p>The winner with one parameter moved, scored on the training years. A winner on a spike loses most of its score here.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="The one-parameter change from the winner">Change</th><th scope="col" title="The system in words: entry and exit channels in sessions, the skip rule, risk per unit, stop distance, units per ETF and whether it shorts">Setting</th><th scope="col" title="Training Sharpe ratio">Score</th><th scope="col" title="Whether the setting met the drawdown limit and kept its account">Meets limits</th><th scope="col" title="Compound annual growth rate: (ending value ÷ starting value) ^ (1 ÷ years) − 1, of one account trading all 23 ETFs, started from cash on the window&#x27;s first day">CAGR</th><th scope="col" title="Largest fall from a running peak, as a share of that peak, of one account trading all 23 ETFs, started from cash on the window&#x27;s first day">Max drawdown</th></tr></thead>
+<tbody>
+<tr><td>entry -10</td><td>49/46, 0.30% risk, stop 2N, 1 unit, long only</td><td>0.47</td><td>yes</td><td>7.95%</td><td>31.54%</td></tr>
+<tr><td>entry -5</td><td>54/51, 0.30% risk, stop 2N, 1 unit, long only</td><td>0.55</td><td>yes</td><td>9.60%</td><td>32.00%</td></tr>
+<tr><td>entry +5</td><td>64/60, 0.30% risk, stop 2N, 1 unit, long only</td><td>0.53</td><td>yes</td><td>9.30%</td><td>32.89%</td></tr>
+<tr><td>entry +10</td><td>69/65, 0.30% risk, stop 2N, 1 unit, long only</td><td>0.47</td><td>yes</td><td>8.11%</td><td>33.11%</td></tr>
+<tr><td>exit_share -0.1</td><td>59/50, 0.30% risk, stop 2N, 1 unit, long only</td><td>0.54</td><td>yes</td><td>9.52%</td><td>32.72%</td></tr>
+<tr><td>risk -0.001</td><td>59/56, 0.20% risk, stop 2N, 1 unit, long only</td><td>0.54</td><td>yes</td><td>7.14%</td><td>25.21%</td></tr>
+<tr><td>risk +0.001</td><td>59/56, 0.40% risk, stop 2N, 1 unit, long only</td><td>0.58</td><td>no</td><td>12.39%</td><td>41.12%</td></tr>
+<tr><td>stop_n -0.5</td><td>59/56, 0.30% risk, stop 1.5N, 1 unit, long only</td><td>0.39</td><td>yes</td><td>6.41%</td><td>33.78%</td></tr>
+<tr><td>stop_n +0.5</td><td>59/56, 0.30% risk, stop 2.5N, 1 unit, long only</td><td>0.49</td><td>no</td><td>8.54%</td><td>35.64%</td></tr>
+<tr><td>max_units +1</td><td>59/56, 0.30% risk, stop 2N, add 1.5N up to 2 units, long only</td><td>0.26</td><td>no</td><td>3.97%</td><td>42.88%</td></tr>
+<tr><td>skip flipped</td><td>59/56, skip after winners (fallback 162), 0.30% risk, stop 2N, 1 unit, long only</td><td>0.58</td><td>yes</td><td>10.36%</td><td>32.66%</td></tr>
+<tr><td>shorts flipped</td><td>59/56, 0.30% risk, stop 2N, 1 unit, long-short</td><td>0.60</td><td>yes</td><td>14.44%</td><td>31.79%</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="best-trials">Best trials</h2>
+<p>The 20 highest-scoring trials, those within the limits first.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="Optuna trial number; 0–3 are the original systems">Trial</th><th scope="col" title="The system in words: entry and exit channels in sessions, the skip rule, risk per unit, stop distance, units per ETF and whether it shorts">Setting</th><th scope="col" title="Training Sharpe ratio">Score</th><th scope="col" title="Whether the setting met the drawdown limit and kept its account">Meets limits</th><th scope="col" title="Compound annual growth rate: (ending value ÷ starting value) ^ (1 ÷ years) − 1, of one account trading all 23 ETFs, started from cash on the window&#x27;s first day">CAGR</th><th scope="col" title="Mean daily return over the 13-week T-bill ÷ its standard deviation × √252">Sharpe</th><th scope="col" title="Mean daily return over the T-bill ÷ the root mean square of those returns with gains counted as zero × √252">Sortino</th><th scope="col" title="Largest fall from a running peak, as a share of that peak, of one account trading all 23 ETFs, started from cash on the window&#x27;s first day">Max drawdown</th><th scope="col" title="Average value of all positions, long plus short, ÷ equity; 1.00× is fully invested">Exposure</th><th scope="col" title="Closed trades in the window">Trades</th></tr></thead>
+<tbody>
+<tr><td>184</td><td>59/56, 0.30% risk, stop 2N, 1 unit, long only</td><td>0.56</td><td>yes</td><td>9.95%</td><td>0.56</td><td>0.78</td><td>34.02%</td><td>2.65×</td><td>379</td></tr>
+<tr><td>208</td><td>61/60, 0.30% risk, stop 2N, 1 unit, long only</td><td>0.56</td><td>yes</td><td>9.82%</td><td>0.56</td><td>0.77</td><td>32.69%</td><td>2.66×</td><td>364</td></tr>
+<tr><td>183</td><td>61/61, 0.25% risk, stop 2N, 1 unit, long only</td><td>0.55</td><td>yes</td><td>8.66%</td><td>0.55</td><td>0.77</td><td>28.75%</td><td>2.30×</td><td>360</td></tr>
+<tr><td>158</td><td>61/59, 0.25% risk, stop 2N, 1 unit, long only</td><td>0.55</td><td>yes</td><td>8.69%</td><td>0.55</td><td>0.77</td><td>28.73%</td><td>2.28×</td><td>369</td></tr>
+<tr><td>235</td><td>55/51, 0.35% risk, stop 2N, 1 unit, long only</td><td>0.55</td><td>yes</td><td>10.73%</td><td>0.55</td><td>0.77</td><td>34.84%</td><td>2.99×</td><td>414</td></tr>
+<tr><td>205</td><td>59/58, 0.30% risk, stop 2N, 1 unit, long only</td><td>0.55</td><td>yes</td><td>9.74%</td><td>0.55</td><td>0.77</td><td>33.08%</td><td>2.67×</td><td>374</td></tr>
+<tr><td>157</td><td>57/55, 0.25% risk, stop 2N, 1 unit, long only</td><td>0.55</td><td>yes</td><td>8.57%</td><td>0.55</td><td>0.76</td><td>29.82%</td><td>2.25×</td><td>395</td></tr>
+<tr><td>182</td><td>57/55, 0.25% risk, stop 2N, 1 unit, long only</td><td>0.55</td><td>yes</td><td>8.57%</td><td>0.55</td><td>0.76</td><td>29.82%</td><td>2.25×</td><td>395</td></tr>
+<tr><td>164</td><td>57/54, 0.25% risk, stop 2N, 1 unit, long only</td><td>0.55</td><td>yes</td><td>8.58%</td><td>0.55</td><td>0.76</td><td>29.68%</td><td>2.26×</td><td>398</td></tr>
+<tr><td>202</td><td>58/56, 0.25% risk, stop 2N, 1 unit, long only</td><td>0.55</td><td>yes</td><td>8.58%</td><td>0.55</td><td>0.76</td><td>29.98%</td><td>2.27×</td><td>382</td></tr>
+<tr><td>265</td><td>56/56, 0.30% risk, stop 2N, 1 unit, long only</td><td>0.55</td><td>yes</td><td>9.63%</td><td>0.55</td><td>0.76</td><td>32.52%</td><td>2.66×</td><td>392</td></tr>
+<tr><td>269</td><td>54/50, 0.25% risk, stop 2N, 1 unit, long only</td><td>0.55</td><td>yes</td><td>8.39%</td><td>0.55</td><td>0.76</td><td>27.55%</td><td>2.22×</td><td>422</td></tr>
+<tr><td>238</td><td>59/52, 0.30% risk, stop 2N, 1 unit, long only</td><td>0.54</td><td>yes</td><td>9.50%</td><td>0.54</td><td>0.75</td><td>33.23%</td><td>2.61×</td><td>400</td></tr>
+<tr><td>201</td><td>57/56, 0.25% risk, stop 2N, 1 unit, long only</td><td>0.54</td><td>yes</td><td>8.44%</td><td>0.54</td><td>0.75</td><td>30.11%</td><td>2.26×</td><td>389</td></tr>
+<tr><td>181</td><td>61/59, 0.20% risk, stop 2N, 1 unit, long only</td><td>0.54</td><td>yes</td><td>7.20%</td><td>0.54</td><td>0.75</td><td>24.21%</td><td>1.86×</td><td>369</td></tr>
+<tr><td>211</td><td>55/55, 0.30% risk, stop 2.25N, 1 unit, long only</td><td>0.54</td><td>yes</td><td>9.57%</td><td>0.54</td><td>0.75</td><td>32.73%</td><td>2.66×</td><td>373</td></tr>
+<tr><td>220</td><td>55/51, 0.30% risk, stop 2N, 1 unit, long only</td><td>0.54</td><td>yes</td><td>9.42%</td><td>0.54</td><td>0.75</td><td>31.19%</td><td>2.61×</td><td>414</td></tr>
+<tr><td>187</td><td>52/50, 0.25% risk, stop 2N, 1 unit, long only</td><td>0.54</td><td>yes</td><td>8.26%</td><td>0.54</td><td>0.74</td><td>27.76%</td><td>2.23×</td><td>429</td></tr>
+<tr><td>167</td><td>59/58, 0.20% risk, stop 2N, 1 unit, long only</td><td>0.54</td><td>yes</td><td>7.16%</td><td>0.54</td><td>0.74</td><td>24.56%</td><td>1.87×</td><td>374</td></tr>
+<tr><td>206</td><td>55/52, 0.25% risk, stop 2N, 1 unit, long only</td><td>0.54</td><td>yes</td><td>8.24%</td><td>0.54</td><td>0.74</td><td>27.37%</td><td>2.23×</td><td>410</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="downloads">Downloads</h2>
+<p class="meta"><a href="trials.csv">Every trial (CSV)</a> · <a href="evaluation.csv">Checks (CSV)</a> · <a href="stability.csv">Neighbour check (CSV)</a> · <a href="summary.json">Summary (JSON)</a> · <a href="winner.json">Winner (JSON)</a></p>
+<h2 id="columns">Columns</h2>
+<p>Every column in this report, in order of first use.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="The column heading used in this report">Column</th><th scope="col" title="How the value is defined or computed">What it means</th></tr></thead>
+<tbody>
+<tr><td>Item</td><td>A setting of this run</td></tr>
+<tr><td>Value</td><td>Its value</td></tr>
+<tr><td>Parameter</td><td>A system parameter the search sets</td></tr>
+<tr><td>Meaning</td><td>What the parameter controls</td></tr>
+<tr><td>Setting</td><td>The system in words: entry and exit channels in sessions, the skip rule, risk per unit, stop distance, units per ETF and whether it shorts</td></tr>
+<tr><td>Role</td><td>Why the row is here: the frozen winner, the next-best training trials, an original Turtle system, or a benchmark held without trading costs</td></tr>
+<tr><td>CAGR</td><td>Compound annual growth rate: (ending value ÷ starting value) ^ (1 ÷ years) − 1, of one account trading all 23 ETFs, started from cash on the window&#x27;s first day</td></tr>
+<tr><td>Sharpe</td><td>Mean daily return over the 13-week T-bill ÷ its standard deviation × √252</td></tr>
+<tr><td>Sortino</td><td>Mean daily return over the T-bill ÷ the root mean square of those returns with gains counted as zero × √252</td></tr>
+<tr><td>Max drawdown</td><td>Largest fall from a running peak, as a share of that peak, of one account trading all 23 ETFs, started from cash on the window&#x27;s first day</td></tr>
+<tr><td>Exposure</td><td>Average value of all positions, long plus short, ÷ equity; 1.00× is fully invested</td></tr>
+<tr><td>Trades</td><td>Closed trades in the window</td></tr>
+<tr><td>Change</td><td>The one-parameter change from the winner</td></tr>
+<tr><td>Score</td><td>Training Sharpe ratio</td></tr>
+<tr><td>Meets limits</td><td>Whether the setting met the drawdown limit and kept its account</td></tr>
+<tr><td>Trial</td><td>Optuna trial number; 0–3 are the original systems</td></tr>
+</tbody>
+</table>
+</div>
+      <footer>
+        <p class="meta">Rates in the CSV files are decimals: 0.0433 is 4.33%.</p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
