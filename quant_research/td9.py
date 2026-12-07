@@ -63,17 +63,21 @@ class Timed:
     Exposures are fractions of equity: 1 fully long, 0 flat, -1 short the account's equity, and
     values beyond ±1 borrow. ``on_buy``/``on_sell`` of None ignore that setup. Buy setups hold
     for ``hold`` bars and sell setups for ``hold_sell`` bars (``hold`` when None). A new setup
-    restarts the clock.
+    restarts the clock. With ``rebalance`` set, the position is also re-sized to the exposure in
+    force at the first session of every ``rebalance``-th calendar week, so it does not drift.
     """
     hold: int = 9
     base: float = 0.0
     on_buy: float | None = 1.0
     on_sell: float | None = None
     hold_sell: int | None = None
+    rebalance: int | None = None
 
     def __post_init__(self):
         if self.hold < 1 or (self.hold_sell is not None and self.hold_sell < 1):
             raise ValueError("holds must be at least one bar")
+        if self.rebalance is not None and self.rebalance < 1:
+            raise ValueError("rebalance must be at least one week")
         if not all(isfinite(v) for v in (self.base, self.on_buy, self.on_sell) if v is not None):
             raise ValueError("exposures must be finite")
 
@@ -82,6 +86,7 @@ class Timed:
 
         A setup's exposure trades at its signal open (the first session of the next bar) and
         reverts at the first session that many bars later, so it is held for exactly that long.
+        Every listed date re-sizes the position to that fraction of equity at its open.
         """
         opens = [next(group).day for _, group in groupby(bars, key=period_key(period))]
         hold_sell = self.hold if self.hold_sell is None else self.hold_sell
@@ -98,7 +103,19 @@ class Timed:
                 continue
             if target != current:
                 out[day] = current = target
-        return out
+        if not self.rebalance:
+            return out
+        weeks = [next(group).day for _, group in groupby(bars, key=period_key("weekly"))][::self.rebalance]
+        changes, schedule = iter(out.items()), {}
+        change = next(changes, None)
+        current = 0.0
+        for day in weeks:
+            while change is not None and change[0] <= day:
+                current = change[1]
+                change = next(changes, None)
+            if current:
+                schedule[day] = current
+        return dict(sorted({**schedule, **out}.items()))
 
 
 @dataclass(frozen=True, slots=True)

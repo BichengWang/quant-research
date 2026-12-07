@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TD9 parameter search: weighted objective</title>
+  <link rel="stylesheet" href="../../../../style.css">
+</head>
+<body>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../../../index.html">Research index</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike report">
+      <header>
+        <p class="kicker">Optimizer report</p>
+        <h1>TD9 parameter search: weighted objective</h1>
+      </header>
+<p>Maximize the weighted score (cagr 1, sharpe 1, sortino 1, alpha 1, max_drawdown 2, wiped 1; each metric divided by buy-and-hold&#x27;s, so buy-and-hold scores 1) with portfolio beta 0.80–1.20 and at most 1% of the stock accounts wiped out.</p>
+<p>Frozen winner: trial 271, weekly: sell → +0.90× for 24; between 0.80×.</p>
+<p>Deflated Sharpe probability 0.88: the chance its training Sharpe of 0.86 beats the best of 300 trials with no skill, expected near 0.62. The usual bar is 0.95.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#settings">Settings</a></li>
+          <li><a href="#frozen-winner">Frozen winner</a></li>
+          <li><a href="#holdout-results">Holdout results</a></li>
+          <li><a href="#training-check">Training check</a></li>
+          <li><a href="#neighbour-check">Neighbour check</a></li>
+          <li><a href="#best-trials">Best trials</a></li>
+          <li><a href="#downloads">Downloads</a></li>
+          <li><a href="#columns">Columns</a></li>
+        </ul>
+      </nav>
+<h2 id="settings">Settings</h2>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="A setting of this run">Item</th><th scope="col" title="Its value">Value</th></tr></thead>
+<tbody>
+<tr><td>Objective</td><td>Maximize the weighted score (cagr 1, sharpe 1, sortino 1, alpha 1, max_drawdown 2, wiped 1; each metric divided by buy-and-hold&#x27;s, so buy-and-hold scores 1) with portfolio beta 0.80–1.20 and at most 1% of the stock accounts wiped out.</td></tr>
+<tr><td>Trials</td><td>300 (seed 7); the first 10 are the 9-bar study&#x27;s strategies and the signal-free controls</td></tr>
+<tr><td>Search data</td><td>Half A of the stocks, through 2018-12-31</td></tr>
+<tr><td>Checks</td><td>Half B through 2018-12-31; all 503 stocks, 2019-01-02 to 2026-12-02</td></tr>
+<tr><td>Holds</td><td>1–26 bars</td></tr>
+<tr><td>Positions</td><td>between trades 0–1.5×; after a buy signal 0–3×; after a sell signal -3× to 1×, in steps of 0.05×</td></tr>
+<tr><td>Costs</td><td>$1 per fill, $0.01 slippage per share, 5% a year on borrowed cash</td></tr>
+<tr><td>Snapshot</td><td>05b1f296434bc5b4e772f164be88a688c18790fe96c7d8dcf0b167142a76e924</td></tr>
+<tr><td>Run time</td><td>4.2 minutes</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="frozen-winner">Frozen winner</h2>
+<p>Written to winner.json before any check below was run. Training score 1.2690.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="A strategy parameter the search sets">Parameter</th><th scope="col" title="The winner&#x27;s value">Value</th><th scope="col" title="What the parameter controls">Meaning</th></tr></thead>
+<tbody>
+<tr><td>b_weekly</td><td>1</td><td>1 uses weekly bars, 0 daily bars</td></tr>
+<tr><td>b_buy</td><td>0</td><td>1 acts on TD9 buy signals</td></tr>
+<tr><td>b_sell</td><td>1</td><td>1 acts on TD9 sell signals</td></tr>
+<tr><td>x_base</td><td>0.8</td><td>Position between trades, as a multiple of equity</td></tr>
+<tr><td>h_sell</td><td>24</td><td>Bars a sell-signal position is held</td></tr>
+<tr><td>x_sell</td><td>0.9</td><td>Position after a sell signal, as a multiple of equity; below 0 is a short</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="holdout-results">Holdout results</h2>
+<p>All stocks, 2019-01-02 to 2026-12-02. The search never scored these years.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="The strategy in words: bar period; after a buy or sell signal, the position as a multiple of equity and how many bars it is held; the position between trades">Setting</th><th scope="col" title="Why the row is here: the frozen winner, the next-best training trials, a strategy from the 9-bar study, or a control that uses no signal">Role</th><th scope="col" title="Compound annual growth rate: (ending value ÷ starting value) ^ (1 ÷ years) − 1, of the portfolio of stock accounts (equal starting capital, never rebalanced)">CAGR</th><th scope="col" title="Mean daily return ÷ standard deviation of daily returns × √252, with a 0% risk-free rate, of the portfolio of stock accounts (equal starting capital, never rebalanced)">Sharpe</th><th scope="col" title="Mean daily return ÷ downside deviation × √252; downside deviation is the root mean square of daily returns, counting gains as zero, of the portfolio of stock accounts (equal starting capital, never rebalanced)">Sortino</th><th scope="col" title="Annual return beta does not explain: 252 × (mean daily return − beta × mean benchmark return); the benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way">Alpha per year</th><th scope="col" title="Covariance of daily returns with the benchmark&#x27;s ÷ variance of the benchmark&#x27;s; 1 moves with it; the benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way">Beta</th><th scope="col" title="Largest fall from a running peak, as a share of that peak, of the portfolio of stock accounts (equal starting capital, never rebalanced)">Max drawdown</th><th scope="col" title="Share of stock accounts that lost all their equity">Wiped out</th><th scope="col" title="Average position ÷ account equity over stocks and days; 1.00× is fully invested">Exposure</th></tr></thead>
+<tbody>
+<tr><td>weekly: sell → +0.90× for 24; between 0.80×</td><td>winner</td><td>15.95%</td><td>0.93</td><td>1.31</td><td>+0.16%</td><td>0.82</td><td>32.44%</td><td>0.00%</td><td>0.83×</td></tr>
+<tr><td>weekly: sell → +0.40× for 7; between 0.90×</td><td>training rank 2</td><td>16.10%</td><td>0.96</td><td>1.37</td><td>+0.78%</td><td>0.79</td><td>31.11%</td><td>0.00%</td><td>0.82×</td></tr>
+<tr><td>weekly: sell → +0.95× for 18; between 0.80×</td><td>training rank 3</td><td>16.24%</td><td>0.94</td><td>1.32</td><td>+0.33%</td><td>0.82</td><td>33.11%</td><td>0.00%</td><td>0.83×</td></tr>
+<tr><td>weekly: sell → +0.80× for 2; between 0.85×</td><td>training rank 4</td><td>16.19%</td><td>0.95</td><td>1.34</td><td>+0.46%</td><td>0.81</td><td>32.01%</td><td>0.00%</td><td>0.83×</td></tr>
+<tr><td>weekly: sell → +0.45× for 8; between 0.90×</td><td>training rank 5</td><td>15.92%</td><td>0.96</td><td>1.36</td><td>+0.66%</td><td>0.79</td><td>31.01%</td><td>0.00%</td><td>0.82×</td></tr>
+<tr><td>weekly: sell → +1.00× for 16; between 0.80×</td><td>training rank 6</td><td>16.32%</td><td>0.93</td><td>1.31</td><td>+0.18%</td><td>0.84</td><td>33.82%</td><td>0.00%</td><td>0.84×</td></tr>
+<tr><td>daily: no trades; between 1.00×</td><td>buy-and-hold (daily)</td><td>18.45%</td><td>0.92</td><td>1.29</td><td>−0.12%</td><td>0.97</td><td>36.91%</td><td>0.00%</td><td>0.94×</td></tr>
+<tr><td>daily: buy → +1.00× for 9; between 0.00×</td><td>long 1x (daily)</td><td>1.65%</td><td>0.35</td><td>0.53</td><td>−1.30%</td><td>0.15</td><td>11.31%</td><td>0.00%</td><td>0.09×</td></tr>
+<tr><td>daily: sell → -1.00× for 9; between 0.00×</td><td>short 1x (daily)</td><td>−1.81%</td><td>−0.52</td><td>−0.78</td><td>−0.16%</td><td>−0.08</td><td>13.96%</td><td>0.00%</td><td>0.15×</td></tr>
+<tr><td>daily: buy → +1.00× for 9; sell → -1.00× for 9; between 0.00×</td><td>long-short 1x (daily)</td><td>−0.31%</td><td>−0.03</td><td>−0.04</td><td>−1.54%</td><td>0.07</td><td>12.19%</td><td>0.00%</td><td>0.24×</td></tr>
+<tr><td>daily: sell → +0.00× for 9; between 1.00×</td><td>step aside (daily)</td><td>17.55%</td><td>0.95</td><td>1.35</td><td>+0.71%</td><td>0.87</td><td>35.28%</td><td>0.00%</td><td>0.85×</td></tr>
+<tr><td>weekly: no trades; between 1.00×</td><td>buy-and-hold (weekly)</td><td>18.45%</td><td>0.92</td><td>1.29</td><td>−0.12%</td><td>0.97</td><td>36.91%</td><td>0.00%</td><td>0.94×</td></tr>
+<tr><td>weekly: buy → +1.00× for 9; between 0.00×</td><td>long 1x (weekly)</td><td>3.42%</td><td>1.08</td><td>1.85</td><td>+1.52%</td><td>0.10</td><td>3.45%</td><td>0.00%</td><td>0.08×</td></tr>
+<tr><td>weekly: sell → -1.00× for 9; between 0.00×</td><td>short 1x (weekly)</td><td>−2.23%</td><td>−0.68</td><td>−0.98</td><td>+0.01%</td><td>−0.11</td><td>19.85%</td><td>1.60%</td><td>0.18×</td></tr>
+<tr><td>weekly: buy → +1.00× for 9; sell → -1.00× for 9; between 0.00×</td><td>long-short 1x (weekly)</td><td>0.96%</td><td>0.26</td><td>0.41</td><td>+1.34%</td><td>−0.02</td><td>11.50%</td><td>1.60%</td><td>0.25×</td></tr>
+<tr><td>weekly: sell → +0.00× for 9; between 1.00×</td><td>step aside (weekly)</td><td>15.92%</td><td>0.95</td><td>1.36</td><td>+0.88%</td><td>0.77</td><td>29.99%</td><td>0.00%</td><td>0.82×</td></tr>
+<tr><td>daily: no trades; between 0.80×</td><td>80% stock, never re-sized</td><td>16.07%</td><td>0.91</td><td>1.29</td><td>−0.17%</td><td>0.84</td><td>31.39%</td><td>0.00%</td><td>0.82×</td></tr>
+<tr><td>80% stock, re-sized every 52 weeks</td><td>80% stock, re-sized yearly</td><td>15.72%</td><td>0.96</td><td>1.35</td><td>+0.59%</td><td>0.78</td><td>30.51%</td><td>0.00%</td><td>0.80×</td></tr>
+<tr><td>90% stock, re-sized every 52 weeks</td><td>90% stock, re-sized yearly</td><td>17.40%</td><td>0.94</td><td>1.33</td><td>+0.33%</td><td>0.88</td><td>33.99%</td><td>0.00%</td><td>0.90×</td></tr>
+<tr><td>80% stock, re-sized every 13 weeks</td><td>80% stock, re-sized quarterly</td><td>15.59%</td><td>0.96</td><td>1.35</td><td>+0.58%</td><td>0.77</td><td>30.71%</td><td>0.00%</td><td>0.80×</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="training-check">Training check</h2>
+<p>Half A is the stocks the search used, half B the others, through 2018-12-31.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="The strategy in words: bar period; after a buy or sell signal, the position as a multiple of equity and how many bars it is held; the position between trades">Setting</th><th scope="col" title="Why the row is here: the frozen winner, the next-best training trials, a strategy from the 9-bar study, or a control that uses no signal">Role</th><th scope="col" title="Objective score on half A over the training years">Score, half A</th><th scope="col" title="Mean daily return ÷ downside deviation × √252; downside deviation is the root mean square of daily returns, counting gains as zero, of the portfolio of stock accounts (equal starting capital, never rebalanced)">Sortino, half A</th><th scope="col" title="Mean daily return ÷ downside deviation × √252; downside deviation is the root mean square of daily returns, counting gains as zero, of the portfolio of stock accounts (equal starting capital, never rebalanced)">Sortino, half B</th><th scope="col" title="Annual return beta does not explain: 252 × (mean daily return − beta × mean benchmark return); the benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way">Alpha per year, half A</th><th scope="col" title="Annual return beta does not explain: 252 × (mean daily return − beta × mean benchmark return); the benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way">Alpha per year, half B</th><th scope="col" title="Largest fall from a running peak, as a share of that peak, of the portfolio of stock accounts (equal starting capital, never rebalanced)">Max drawdown, half A</th><th scope="col" title="Largest fall from a running peak, as a share of that peak, of the portfolio of stock accounts (equal starting capital, never rebalanced)">Max drawdown, half B</th></tr></thead>
+<tbody>
+<tr><td>weekly: sell → +0.90× for 24; between 0.80×</td><td>winner</td><td>1.27</td><td>1.25</td><td>1.22</td><td>+0.53%</td><td>+0.33%</td><td>40.62%</td><td>44.17%</td></tr>
+<tr><td>weekly: sell → +0.40× for 7; between 0.90×</td><td>training rank 2</td><td>1.26</td><td>1.24</td><td>1.17</td><td>+0.44%</td><td>−0.17%</td><td>40.32%</td><td>44.71%</td></tr>
+<tr><td>weekly: sell → +0.95× for 18; between 0.80×</td><td>training rank 3</td><td>1.25</td><td>1.24</td><td>1.23</td><td>+0.50%</td><td>+0.46%</td><td>40.81%</td><td>43.94%</td></tr>
+<tr><td>weekly: sell → +0.80× for 2; between 0.85×</td><td>training rank 4</td><td>1.24</td><td>1.24</td><td>1.22</td><td>+0.43%</td><td>+0.27%</td><td>40.99%</td><td>44.17%</td></tr>
+<tr><td>weekly: sell → +0.45× for 8; between 0.90×</td><td>training rank 5</td><td>1.23</td><td>1.24</td><td>1.17</td><td>+0.38%</td><td>−0.11%</td><td>40.49%</td><td>44.60%</td></tr>
+<tr><td>weekly: sell → +1.00× for 16; between 0.80×</td><td>training rank 6</td><td>1.23</td><td>1.24</td><td>1.23</td><td>+0.45%</td><td>+0.48%</td><td>41.02%</td><td>44.14%</td></tr>
+<tr><td>daily: no trades; between 1.00×</td><td>buy-and-hold (daily)</td><td>1.10</td><td>1.21</td><td>1.19</td><td>0.00%</td><td>−0.21%</td><td>44.85%</td><td>50.50%</td></tr>
+<tr><td>daily: buy → +1.00× for 9; between 0.00×</td><td>long 1x (daily)</td><td>0.59</td><td>0.62</td><td>0.40</td><td>−0.41%</td><td>−0.89%</td><td>12.59%</td><td>17.04%</td></tr>
+<tr><td>daily: sell → -1.00× for 9; between 0.00×</td><td>short 1x (daily)</td><td>−3.77</td><td>−1.06</td><td>−1.21</td><td>−0.84%</td><td>−1.22%</td><td>42.59%</td><td>45.51%</td></tr>
+<tr><td>daily: buy → +1.00× for 9; sell → -1.00× for 9; between 0.00×</td><td>long-short 1x (daily)</td><td>−0.99</td><td>−0.06</td><td>−0.24</td><td>−1.26%</td><td>−1.70%</td><td>18.49%</td><td>23.58%</td></tr>
+<tr><td>daily: sell → +0.00× for 9; between 1.00×</td><td>step aside (daily)</td><td>0.68</td><td>1.14</td><td>1.15</td><td>−0.62%</td><td>+0.52%</td><td>48.28%</td><td>43.50%</td></tr>
+<tr><td>weekly: no trades; between 1.00×</td><td>buy-and-hold (weekly)</td><td>1.10</td><td>1.21</td><td>1.19</td><td>0.00%</td><td>−0.21%</td><td>44.85%</td><td>50.50%</td></tr>
+<tr><td>weekly: buy → +1.00× for 9; between 0.00×</td><td>long 1x (weekly)</td><td>0.83</td><td>0.74</td><td>0.73</td><td>−0.12%</td><td>+0.03%</td><td>11.92%</td><td>14.89%</td></tr>
+<tr><td>weekly: sell → -1.00× for 9; between 0.00×</td><td>short 1x (weekly)</td><td>−4.49</td><td>−1.22</td><td>−1.27</td><td>−1.07%</td><td>−1.37%</td><td>51.64%</td><td>51.83%</td></tr>
+<tr><td>weekly: buy → +1.00× for 9; sell → -1.00× for 9; between 0.00×</td><td>long-short 1x (weekly)</td><td>−1.25</td><td>−0.12</td><td>−0.17</td><td>−0.78%</td><td>−1.00%</td><td>22.22%</td><td>28.67%</td></tr>
+<tr><td>weekly: sell → +0.00× for 9; between 1.00×</td><td>step aside (weekly)</td><td>1.20</td><td>1.22</td><td>1.04</td><td>+0.41%</td><td>−0.93%</td><td>40.37%</td><td>47.28%</td></tr>
+<tr><td>daily: no trades; between 0.80×</td><td>80% stock, never re-sized</td><td>1.02</td><td>1.18</td><td>1.16</td><td>−0.32%</td><td>−0.52%</td><td>43.36%</td><td>48.99%</td></tr>
+<tr><td>80% stock, re-sized every 52 weeks</td><td>80% stock, re-sized yearly</td><td>1.25</td><td>1.25</td><td>1.22</td><td>+0.52%</td><td>+0.73%</td><td>40.58%</td><td>43.09%</td></tr>
+<tr><td>90% stock, re-sized every 52 weeks</td><td>90% stock, re-sized yearly</td><td>1.09</td><td>1.22</td><td>1.19</td><td>+0.19%</td><td>+0.32%</td><td>44.77%</td><td>47.51%</td></tr>
+<tr><td>80% stock, re-sized every 13 weeks</td><td>80% stock, re-sized quarterly</td><td>1.21</td><td>1.24</td><td>1.22</td><td>+0.46%</td><td>+0.73%</td><td>41.14%</td><td>43.46%</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="neighbour-check">Neighbour check</h2>
+<p>The winner with one parameter moved, scored on half A. A winner on a spike loses most of its score here.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="The one-parameter change from the winner">Change</th><th scope="col" title="The strategy in words: bar period; after a buy or sell signal, the position as a multiple of equity and how many bars it is held; the position between trades">Setting</th><th scope="col" title="Objective score on half A over the training years">Score</th><th scope="col" title="Whether the setting met every constraint">Meets limits</th><th scope="col" title="Mean daily return ÷ downside deviation × √252; downside deviation is the root mean square of daily returns, counting gains as zero, of the portfolio of stock accounts (equal starting capital, never rebalanced)">Sortino</th><th scope="col" title="Annual return beta does not explain: 252 × (mean daily return − beta × mean benchmark return); the benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way">Alpha per year</th><th scope="col" title="Covariance of daily returns with the benchmark&#x27;s ÷ variance of the benchmark&#x27;s; 1 moves with it; the benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way">Beta</th><th scope="col" title="Largest fall from a running peak, as a share of that peak, of the portfolio of stock accounts (equal starting capital, never rebalanced)">Max drawdown</th></tr></thead>
+<tbody>
+<tr><td>h_sell -2</td><td>weekly: sell → +0.90× for 22; between 0.80×</td><td>1.26</td><td>no</td><td>1.24</td><td>+0.50%</td><td>0.80</td><td>40.50%</td></tr>
+<tr><td>h_sell -1</td><td>weekly: sell → +0.90× for 23; between 0.80×</td><td>1.26</td><td>no</td><td>1.24</td><td>+0.51%</td><td>0.80</td><td>40.55%</td></tr>
+<tr><td>h_sell +1</td><td>weekly: sell → +0.90× for 25; between 0.80×</td><td>1.27</td><td>yes</td><td>1.25</td><td>+0.54%</td><td>0.80</td><td>40.69%</td></tr>
+<tr><td>h_sell +2</td><td>weekly: sell → +0.90× for 26; between 0.80×</td><td>1.27</td><td>yes</td><td>1.25</td><td>+0.55%</td><td>0.80</td><td>40.72%</td></tr>
+<tr><td>x_base -0.25</td><td>weekly: sell → +0.90× for 24; between 0.55×</td><td>1.53</td><td>no</td><td>1.28</td><td>+0.99%</td><td>0.62</td><td>33.26%</td></tr>
+<tr><td>x_base +0.25</td><td>weekly: sell → +0.90× for 24; between 1.05×</td><td>0.82</td><td>no</td><td>1.18</td><td>−0.39%</td><td>1.00</td><td>49.38%</td></tr>
+<tr><td>x_sell -0.25</td><td>weekly: sell → +0.65× for 24; between 0.80×</td><td>1.39</td><td>no</td><td>1.27</td><td>+0.68%</td><td>0.71</td><td>36.75%</td></tr>
+<tr><td>b_weekly flipped</td><td>daily: sell → +0.90× for 24; between 0.80×</td><td>1.20</td><td>no</td><td>1.24</td><td>+0.44%</td><td>0.79</td><td>41.43%</td></tr>
+<tr><td>b_buy flipped</td><td>weekly: buy → +1.00× for 9; sell → +0.90× for 24; between 0.80×</td><td>1.13</td><td>yes</td><td>1.22</td><td>+0.17%</td><td>0.84</td><td>42.61%</td></tr>
+<tr><td>b_sell flipped</td><td>weekly: no trades; between 0.80×</td><td>1.02</td><td>yes</td><td>1.18</td><td>−0.32%</td><td>0.90</td><td>43.36%</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="best-trials">Best trials</h2>
+<p>The 20 highest-scoring trials on half A, those that met the constraints first.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="Optuna trial number; the first trials are the seeded strategies (see Settings)">Trial</th><th scope="col" title="The strategy in words: bar period; after a buy or sell signal, the position as a multiple of equity and how many bars it is held; the position between trades">Setting</th><th scope="col" title="Objective score on half A over the training years">Score</th><th scope="col" title="Whether the setting met every constraint">Meets limits</th><th scope="col" title="Compound annual growth rate: (ending value ÷ starting value) ^ (1 ÷ years) − 1, of the portfolio of stock accounts (equal starting capital, never rebalanced)">CAGR</th><th scope="col" title="Mean daily return ÷ standard deviation of daily returns × √252, with a 0% risk-free rate, of the portfolio of stock accounts (equal starting capital, never rebalanced)">Sharpe</th><th scope="col" title="Mean daily return ÷ downside deviation × √252; downside deviation is the root mean square of daily returns, counting gains as zero, of the portfolio of stock accounts (equal starting capital, never rebalanced)">Sortino</th><th scope="col" title="Annual return beta does not explain: 252 × (mean daily return − beta × mean benchmark return); the benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way">Alpha per year</th><th scope="col" title="Covariance of daily returns with the benchmark&#x27;s ÷ variance of the benchmark&#x27;s; 1 moves with it; the benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way">Beta</th><th scope="col" title="Largest fall from a running peak, as a share of that peak, of the portfolio of stock accounts (equal starting capital, never rebalanced)">Max drawdown</th></tr></thead>
+<tbody>
+<tr><td>271</td><td>weekly: sell → +0.90× for 24; between 0.80×</td><td>1.27</td><td>yes</td><td>13.50%</td><td>0.86</td><td>1.25</td><td>+0.53%</td><td>0.80</td><td>40.62%</td></tr>
+<tr><td>275</td><td>weekly: sell → +0.90× for 24; between 0.80×</td><td>1.27</td><td>yes</td><td>13.50%</td><td>0.86</td><td>1.25</td><td>+0.53%</td><td>0.80</td><td>40.62%</td></tr>
+<tr><td>299</td><td>weekly: sell → +0.90× for 24; between 0.80×</td><td>1.27</td><td>yes</td><td>13.50%</td><td>0.86</td><td>1.25</td><td>+0.53%</td><td>0.80</td><td>40.62%</td></tr>
+<tr><td>165</td><td>weekly: sell → +0.40× for 7; between 0.90×</td><td>1.26</td><td>yes</td><td>13.45%</td><td>0.86</td><td>1.24</td><td>+0.44%</td><td>0.80</td><td>40.32%</td></tr>
+<tr><td>266</td><td>weekly: sell → +0.95× for 18; between 0.80×</td><td>1.25</td><td>yes</td><td>13.48%</td><td>0.86</td><td>1.24</td><td>+0.50%</td><td>0.80</td><td>40.81%</td></tr>
+<tr><td>298</td><td>weekly: sell → +0.95× for 18; between 0.80×</td><td>1.25</td><td>yes</td><td>13.48%</td><td>0.86</td><td>1.24</td><td>+0.50%</td><td>0.80</td><td>40.81%</td></tr>
+<tr><td>68</td><td>weekly: sell → +0.80× for 2; between 0.85×</td><td>1.24</td><td>yes</td><td>13.51%</td><td>0.86</td><td>1.24</td><td>+0.43%</td><td>0.81</td><td>40.99%</td></tr>
+<tr><td>174</td><td>weekly: sell → +0.45× for 8; between 0.90×</td><td>1.23</td><td>yes</td><td>13.35%</td><td>0.85</td><td>1.24</td><td>+0.38%</td><td>0.80</td><td>40.49%</td></tr>
+<tr><td>202</td><td>weekly: sell → +1.00× for 16; between 0.80×</td><td>1.23</td><td>yes</td><td>13.50%</td><td>0.86</td><td>1.24</td><td>+0.45%</td><td>0.81</td><td>41.02%</td></tr>
+<tr><td>215</td><td>weekly: sell → +1.00× for 16; between 0.80×</td><td>1.23</td><td>yes</td><td>13.50%</td><td>0.86</td><td>1.24</td><td>+0.45%</td><td>0.81</td><td>41.02%</td></tr>
+<tr><td>255</td><td>weekly: sell → +1.00× for 18; between 0.80×</td><td>1.23</td><td>yes</td><td>13.66%</td><td>0.86</td><td>1.24</td><td>+0.47%</td><td>0.82</td><td>41.43%</td></tr>
+<tr><td>259</td><td>weekly: sell → +1.00× for 18; between 0.80×</td><td>1.23</td><td>yes</td><td>13.66%</td><td>0.86</td><td>1.24</td><td>+0.47%</td><td>0.82</td><td>41.43%</td></tr>
+<tr><td>260</td><td>weekly: sell → +1.00× for 18; between 0.80×</td><td>1.23</td><td>yes</td><td>13.66%</td><td>0.86</td><td>1.24</td><td>+0.47%</td><td>0.82</td><td>41.43%</td></tr>
+<tr><td>290</td><td>weekly: sell → +1.00× for 18; between 0.80×</td><td>1.23</td><td>yes</td><td>13.66%</td><td>0.86</td><td>1.24</td><td>+0.47%</td><td>0.82</td><td>41.43%</td></tr>
+<tr><td>181</td><td>weekly: sell → +0.90× for 7; between 0.85×</td><td>1.23</td><td>yes</td><td>13.66%</td><td>0.86</td><td>1.24</td><td>+0.44%</td><td>0.82</td><td>41.44%</td></tr>
+<tr><td>199</td><td>weekly: sell → +1.00× for 19; between 0.80×</td><td>1.23</td><td>yes</td><td>13.71%</td><td>0.86</td><td>1.24</td><td>+0.47%</td><td>0.82</td><td>41.56%</td></tr>
+<tr><td>206</td><td>weekly: sell → +1.00× for 22; between 0.80×</td><td>1.22</td><td>yes</td><td>13.84%</td><td>0.86</td><td>1.23</td><td>+0.44%</td><td>0.83</td><td>41.86%</td></tr>
+<tr><td>207</td><td>weekly: sell → +1.00× for 22; between 0.80×</td><td>1.22</td><td>yes</td><td>13.84%</td><td>0.86</td><td>1.23</td><td>+0.44%</td><td>0.83</td><td>41.86%</td></tr>
+<tr><td>203</td><td>weekly: sell → +1.00× for 23; between 0.80×</td><td>1.21</td><td>yes</td><td>13.89%</td><td>0.86</td><td>1.23</td><td>+0.44%</td><td>0.83</td><td>42.04%</td></tr>
+<tr><td>204</td><td>weekly: sell → +1.00× for 23; between 0.80×</td><td>1.21</td><td>yes</td><td>13.89%</td><td>0.86</td><td>1.23</td><td>+0.44%</td><td>0.83</td><td>42.04%</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="downloads">Downloads</h2>
+<p class="meta"><a href="trials.csv">Every trial (CSV)</a> · <a href="evaluation.csv">Checks (CSV)</a> · <a href="stability.csv">Neighbour check (CSV)</a> · <a href="summary.json">Summary (JSON)</a> · <a href="winner.json">Winner (JSON)</a></p>
+<h2 id="columns">Columns</h2>
+<p>Every column in this report, in order of first use.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="The column heading used in this report">Column</th><th scope="col" title="How the value is defined or computed">What it means</th></tr></thead>
+<tbody>
+<tr><td>Item</td><td>A setting of this run</td></tr>
+<tr><td>Value</td><td>Its value</td></tr>
+<tr><td>Parameter</td><td>A strategy parameter the search sets</td></tr>
+<tr><td>Meaning</td><td>What the parameter controls</td></tr>
+<tr><td>Setting</td><td>The strategy in words: bar period; after a buy or sell signal, the position as a multiple of equity and how many bars it is held; the position between trades</td></tr>
+<tr><td>Role</td><td>Why the row is here: the frozen winner, the next-best training trials, a strategy from the 9-bar study, or a control that uses no signal</td></tr>
+<tr><td>CAGR</td><td>Compound annual growth rate: (ending value ÷ starting value) ^ (1 ÷ years) − 1, of the portfolio of stock accounts (equal starting capital, never rebalanced)</td></tr>
+<tr><td>Sharpe</td><td>Mean daily return ÷ standard deviation of daily returns × √252, with a 0% risk-free rate, of the portfolio of stock accounts (equal starting capital, never rebalanced)</td></tr>
+<tr><td>Sortino</td><td>Mean daily return ÷ downside deviation × √252; downside deviation is the root mean square of daily returns, counting gains as zero, of the portfolio of stock accounts (equal starting capital, never rebalanced)</td></tr>
+<tr><td>Alpha per year</td><td>Annual return beta does not explain: 252 × (mean daily return − beta × mean benchmark return); the benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way</td></tr>
+<tr><td>Beta</td><td>Covariance of daily returns with the benchmark&#x27;s ÷ variance of the benchmark&#x27;s; 1 moves with it; the benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way</td></tr>
+<tr><td>Max drawdown</td><td>Largest fall from a running peak, as a share of that peak, of the portfolio of stock accounts (equal starting capital, never rebalanced)</td></tr>
+<tr><td>Wiped out</td><td>Share of stock accounts that lost all their equity</td></tr>
+<tr><td>Exposure</td><td>Average position ÷ account equity over stocks and days; 1.00× is fully invested</td></tr>
+<tr><td>Score, half A</td><td>Objective score on half A over the training years</td></tr>
+<tr><td>Sortino, half A</td><td>Mean daily return ÷ downside deviation × √252; downside deviation is the root mean square of daily returns, counting gains as zero, of the portfolio of stock accounts (equal starting capital, never rebalanced)</td></tr>
+<tr><td>Sortino, half B</td><td>Mean daily return ÷ downside deviation × √252; downside deviation is the root mean square of daily returns, counting gains as zero, of the portfolio of stock accounts (equal starting capital, never rebalanced)</td></tr>
+<tr><td>Alpha per year, half A</td><td>Annual return beta does not explain: 252 × (mean daily return − beta × mean benchmark return); the benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way</td></tr>
+<tr><td>Alpha per year, half B</td><td>Annual return beta does not explain: 252 × (mean daily return − beta × mean benchmark return); the benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way</td></tr>
+<tr><td>Max drawdown, half A</td><td>Largest fall from a running peak, as a share of that peak, of the portfolio of stock accounts (equal starting capital, never rebalanced)</td></tr>
+<tr><td>Max drawdown, half B</td><td>Largest fall from a running peak, as a share of that peak, of the portfolio of stock accounts (equal starting capital, never rebalanced)</td></tr>
+<tr><td>Change</td><td>The one-parameter change from the winner</td></tr>
+<tr><td>Score</td><td>Objective score on half A over the training years</td></tr>
+<tr><td>Meets limits</td><td>Whether the setting met every constraint</td></tr>
+<tr><td>Trial</td><td>Optuna trial number; the first trials are the seeded strategies (see Settings)</td></tr>
+</tbody>
+</table>
+</div>
+      <footer>
+        <p class="meta">Rates in the CSV files are decimals: 0.0111 is 1.11%.</p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

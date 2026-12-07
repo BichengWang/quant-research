@@ -80,6 +80,24 @@ class TimedExitTests(TestCase):
         self.assertEqual(separate.targets(bars, {days[3]: "buy", days[20]: "sell"}, "daily"),
                          {days[3]: 1, days[8]: 0, days[20]: -1, days[22]: 0})
 
+    def test_rebalance_resizes_the_exposure_in_force_on_schedule(self):
+        monday = date(2025, 1, 6)
+        week = [monday + timedelta(weeks=w) for w in range(5)]
+        bars = [Bar(day + timedelta(days=d), 10 * 2 ** w, 10 * 2 ** w, 10 * 2 ** w)
+                for w, day in enumerate(week) for d in (0, 4)]
+        held = Timed(hold=1, base=0.5, on_buy=None, rebalance=2)
+        targets = held.targets(bars, {}, "weekly")
+        self.assertEqual(targets, {week[0]: 0.5, week[2]: 0.5, week[4]: 0.5})
+        execution = Execution(capital=1000, fee=0, slippage=0)
+        fills = []
+        simulate(bars, exposure_orders(targets, execution), bars[0].day, bars[-1].day, execution, fills=fills)
+        # 50 shares at 10; the stock quadruples by week 2, so the 0.5 target sells 19 of them.
+        self.assertEqual([(f.day, f.side, f.shares) for f in fills][:2], [(week[0], "buy", 50), (week[2], "sell", 19)])
+        # A trade's exposure is what gets re-sized while it is open; flat weeks are left alone.
+        trade = Timed(hold=3, on_buy=1.0, rebalance=1)
+        self.assertEqual(trade.targets(bars, {week[1]: "buy"}, "weekly"),
+                         {week[1]: 1.0, week[2]: 1.0, week[3]: 1.0, week[4]: 0.0})
+
     def test_weekly_hold_counts_weeks_and_exits_at_the_first_session_after_a_holiday(self):
         monday = date(2025, 1, 6)
         bars = [Bar(monday + timedelta(weeks=w, days=d), 10, 10, 10) for w in range(6) for d in (0, 4)]

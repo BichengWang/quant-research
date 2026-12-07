@@ -21,10 +21,12 @@ from .synthetic import random_walk, sessions, snapshot
 class Parameters(TestCase):
     def test_a_disabled_leg_ignores_its_hold_and_size(self):
         base = timed.Params(b_buy=0, b_sell=1, h_sell=4, x_sell=-0.5, x_base=0.6)
-        for other in (replace(base, h_buy=3, x_buy=2.5), replace(base, h_buy=20, x_buy=0.0)):
+        for other in (replace(base, h_buy=3, x_buy=2.5), replace(base, h_buy=20, x_buy=0.0),
+                      replace(base, w_rebalance=13)):
             self.assertEqual(other.timed(), base.timed())
             self.assertEqual(other.active(), base.active())
         self.assertNotIn("h_buy", base.active())
+        self.assertEqual(replace(base, b_rebalance=1, w_rebalance=13).timed().rebalance, 13)
 
     def test_named_strategies_are_points_of_the_space(self):
         self.assertEqual(timed.BASELINES["long 1x (daily)"].timed(), Timed(9, 0.0, 1.0, None, 9))
@@ -36,22 +38,6 @@ class Parameters(TestCase):
         self.assertEqual(timed.carry_in({days[0]: 1.0, days[2]: 2.0, days[4]: 0.0}, days[3]),
                          {days[3]: 2.0, days[4]: 0.0})
         self.assertEqual(timed.carry_in({days[4]: -1.0}, days[1]), {days[1]: 0.0, days[4]: -1.0})
-
-
-class Controls(TestCase):
-    def test_resized_control_resets_the_position_on_schedule(self):
-        monday = date(2025, 1, 6)
-        bars = [Bar(monday + timedelta(weeks=w, days=d), 10 * 2 ** w, 10 * 2 ** w, 10 * 2 ** w)
-                for w in range(5) for d in (0, 4)]
-        control = timed.Resized(0.5, 2)
-        targets = control.targets(bars, {}, "weekly")
-        self.assertEqual(targets, {monday: 0.5, monday + timedelta(weeks=2): 0.5, monday + timedelta(weeks=4): 0.5})
-        ex = Execution(capital=1000, fee=0, slippage=0)
-        fills = []
-        simulate(bars, exposure_orders(targets, ex), bars[0].day, bars[-1].day, ex, fills=fills)
-        # 50 shares at 10; the stock quadruples, so the 0.5 target sells half the shares.
-        self.assertEqual([(f.day, f.side, f.shares) for f in fills][:2],
-                         [(monday, "buy", 50), (monday + timedelta(weeks=2), "sell", 19)])
 
 
 class Portfolio(TestCase):

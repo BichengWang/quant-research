@@ -1,0 +1,100 @@
+{
+  "objective": {
+    "kind": "weighted",
+    "maximize": "sortino",
+    "max_drawdown": 0.4,
+    "max_wiped": 0.01,
+    "min_beta": 0.8,
+    "max_beta": 1.2,
+    "weights": {
+      "cagr": 1.0,
+      "sharpe": 1.0,
+      "sortino": 1.0,
+      "alpha": 1.0,
+      "max_drawdown": 2.0,
+      "wiped": 1.0
+    }
+  },
+  "space": {
+    "hold_max": 26,
+    "base_max": 1.5,
+    "size_max": 3.0,
+    "sell_min": -3.0,
+    "sell_max": 1.0,
+    "step": 0.05
+  },
+  "split": {
+    "train_end": "2018-12-31",
+    "holdout_start": "2019-01-02",
+    "min_sessions": 252
+  },
+  "execution": {
+    "capital": 100000.0,
+    "fee": 1.0,
+    "slippage": 0.01,
+    "borrow_apr": 0.05
+  },
+  "seed": 7,
+  "trials": 300,
+  "stocks": 503,
+  "train_benchmark_A": {
+    "cagr": 0.15904524149498966,
+    "sharpe": 0.8336363516764951,
+    "sortino": 1.209999084151942,
+    "max_drawdown": 0.4838108223299724
+  },
+  "holdout_benchmark": {
+    "cagr": 0.19121487620602395,
+    "sharpe": 0.9241479831814394,
+    "sortino": 1.3046084191539293,
+    "max_drawdown": 0.3770854687372087
+  },
+  "winner": {
+    "trial": 271,
+    "params": {
+      "b_weekly": 1,
+      "b_buy": 0,
+      "b_sell": 1,
+      "x_base": 0.8,
+      "h_sell": 24,
+      "x_sell": 0.9000000000000004
+    },
+    "label": "weekly: sell \u2192 +0.90\u00d7 for 24; between 0.80\u00d7",
+    "train_value": 1.2690035089457838,
+    "feasible": true,
+    "train_metrics": {
+      "cagr": 0.1349658297847851,
+      "sharpe": 0.8635917662605307,
+      "sortino": 1.2464370967189484,
+      "alpha": 0.0053011432538365285,
+      "beta": 0.8005135614252495,
+      "max_drawdown": 0.4061532061220887,
+      "wiped_share": 0.0,
+      "time_in_market": 1.0,
+      "gross_exposure": 0.8293402051370825,
+      "median_stock_cagr": 0.10490284356227497,
+      "median_stock_drawdown": 0.5933291331443832,
+      "beat_share": 0.15,
+      "stocks": 240
+    },
+    "deflated_sharpe": {
+      "n_trials": 300,
+      "sharpe": 0.8635917662605307,
+      "skew": -0.10554520383452365,
+      "kurtosis": 7.873765732982028,
+      "dsr": 0.8796536136330202,
+      "expected_max_sharpe": 0.6226691799494033
+    }
+  },
+  "stability": {
+    "neighbours": 10,
+    "feasible": 4,
+    "median_value": 1.2621711403818776
+  },
+  "minutes": 4.214624199317768,
+  "snapshot_sha256": "05b1f296434bc5b4e772f164be88a688c18790fe96c7d8dcf0b167142a76e924",
+  "code_sha256": {
+    "timed.py": "3140454a323c161a63226da2be47195b72e2fe713288f57f6026680ee7b52f18"
+  },
+  "holdout_end": "2026-12-02"
+}

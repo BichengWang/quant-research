@@ -7,7 +7,7 @@ on:
       - 'docs/spikes/**'
       - 'pages/**'
       - 'scripts/build_spike_pages.py'
-      - 'tests/test_pages.py'
+      - 'tests/pages/**'
       - '.github/workflows/pages.yml'
   push:
     branches: [main]
@@ -42,7 +42,7 @@ jobs:
       - name: Check generated articles and local links
         run: |
           uv run scripts/build_spike_pages.py --check
-          python -m unittest discover -s tests -p test_pages.py
+          python -m unittest discover -s tests/pages -t .
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

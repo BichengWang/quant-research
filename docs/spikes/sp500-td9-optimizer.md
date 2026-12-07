@@ -1,23 +1,25 @@
 # Can an optimizer find a TD9 rule that beats buy-and-hold?
 
-**Not convincingly.** The 9-bar TD9 strategy was turned into eight parameters and searched with an optimizer on 1995–2018 data, at a portfolio beta between 0.8 and 1.2. All three objectives picked the same kind of rule: weekly bars, ignore buy signals, hold most of the stock, and cut the position for a few months after each sell signal. On 2019–2026, which the search never scored, those rules beat buy-and-hold on Sharpe (0.93–0.98 against 0.92) and Sortino (1.31–1.40 against 1.29), with lower return (16.0–16.7% against 18.5% a year) and smaller drawdowns. A plain 80% stock position re-sized once a year, with no TD9 signal at all, did as well on 1995–2018. It also matched the rules on the half of the stocks the search did not use, and came close on 2019–2026. Most of the improvement is that re-sizing, not the signal.
+**No.** The 9-bar TD9 strategy was turned into ten parameters, including a switch to re-size a plain stock position on a schedule, and searched with an optimizer on 1995–2018 data at a portfolio beta between 0.8 and 1.2. The best TD9 rule beat the best rule with no signal by 0.008 in training Sortino (1.244 against 1.236). It then lost to that signal-free rule on the half of the stocks the search did not use (1.195 against 1.202) and on 2019–2026 (1.31 against 1.35). After allowing for 300 trials, the probability that the winners’ Sharpe beats chance was 0.47–0.76, short of the usual 0.95. A first search without the re-sizing switch looked better on 2019–2026, but a plain 80% position re-sized yearly matched it on 1995–2018, which is why re-sizing was added.
 
 ## The parameters
 
-Every strategy from the [9-bar study](sp500-td9-timed.md) is a point in this space. Long, short, long-short, step aside and buy-and-hold were seeded into the search as its first trials.
+Every strategy from the [9-bar study](sp500-td9-timed.md) is a point in this space. Long, short, long-short, step aside, buy-and-hold and four signal-free stock positions were seeded into the search as its first 14 trials.
 
 | Kind | Parameter | Range | Meaning |
 |---|---|---|---|
 | 0/1 | Weekly bars | 0 or 1 | 0 = daily bars, 1 = weekly bars |
 | 0/1 | Trade buy signals | 0 or 1 | Act on TD9 buy signals |
 | 0/1 | Trade sell signals | 0 or 1 | Act on TD9 sell signals |
+| 0/1 | Re-size on a schedule | 0 or 1 | Reset the position to its target every few weeks, so it does not drift with the price |
 | Bars | Hold after a buy signal | 1–26 | How long the buy-signal position lasts |
 | Bars | Hold after a sell signal | 1–26 | How long the sell-signal position lasts |
+| Weeks | Weeks between re-sizings | 1–52 | Only when re-sizing is on |
 | Size | Position between trades | 0 to 1.5× equity | 0 is cash, 1 is fully in the stock |
 | Size | Position after a buy signal | 0 to 3× | Above 1× borrows |
 | Size | Position after a sell signal | −3 to 1× | Below 0 is a short |
 
-A TD9 buy signal is nine bars in a row that each close below the close four bars earlier; a sell signal is nine in a row above it. Positions change at the next bar’s open, are sized from the account’s equity at that moment, and are not adjusted while held. Borrowing costs 5% a year; each fill pays a $1 fee and $0.01 slippage per share.
+A TD9 buy signal is nine bars in a row that each close below the close four bars earlier; a sell signal is nine in a row above it. Positions change at the next bar’s open and are sized from the account’s equity at that moment. Without re-sizing, a position is not adjusted while held, so its share of the account drifts with the price. Borrowing costs 5% a year; each fill pays a $1 fee and $0.01 slippage per share.
 
 ## How the search worked
 
@@ -33,49 +35,51 @@ A TD9 buy signal is nine bars in a row that each close below the close four bars
 | Alpha | Portfolio alpha per year | Drawdown at most 45% |
 | Weighted | CAGR + Sharpe + Sortino + alpha − 2 × drawdown − wiped-out share, each divided by buy-and-hold’s value (alpha by its CAGR); buy-and-hold scores 1 | — |
 
-The constrained runs first used a 40% drawdown limit. No trial met it at a beta of 0.8 or more, because the closest came in at 40.3%. The limit was raised to 45%, just under the total-return benchmark’s 48% over the same years. Earlier versions of the search also printed 2019–2026 results while the method was being fixed. Those versions averaged the stock accounts’ returns daily, which let nearly wiped-out leveraged accounts dominate, and had no beta limit. So the holdout was seen before the final method was settled.
-
 ## What the optimizer chose
 
-| Objective | Bars | Buy signals | Sell signals | Between trades |
-|---|---|---|---|---|
-| Sortino | Weekly | Ignored | Hold 0.65× for 13 weeks | 0.90× |
-| Alpha | Weekly | Ignored | Hold −0.15× (small short) for 7 weeks | 1.00× |
-| Weighted | Weekly | Ignored | Hold 0.90× for 24 weeks | 0.80× |
+| Objective | Bars | Buy signals | Sell signals | Between trades | Re-sizing |
+|---|---|---|---|---|---|
+| Sortino | Weekly | Hold 0.60× for 19 weeks | Ignored | 0.85× | Off |
+| Alpha | Weekly | Hold 0.60× for 19 weeks | Ignored | 0.85× | Off |
+| Weighted | Weekly | Ignored | Hold 0.95× for 11 weeks | 0.85× | Off |
 
-All three hold most of the stock and reduce the position after nine weeks of rising closes. None trades buy signals: at a beta of 0.8 or more, adding to positions after a fall did not help. None uses leverage.
+The Sortino and alpha searches froze the same trial. It holds 85% of the stock and cuts to 60% for 19 weeks after nine weeks of falling closes. The weighted winner holds 85% and resets the position to 95% after nine weeks of rising closes. Either way, the trades mostly re-size an 85% position now and then. Below the winners, the training ranking was crowded with signal-free positions: of the trials that met the constraints, 101 of 111 in the Sortino search used no signal at all, and the best of them held 85% of the stock, re-sized every 49 weeks.
 
 ## Results
 
-On 2019–2026, all stocks, compared with buy-and-hold and with plain stock positions that use no signal:
+On 2019–2026, all stocks:
 
 | Strategy | CAGR | Sharpe | Sortino | Alpha per year | Beta | Max drawdown |
 |---|---:|---:|---:|---:|---:|---:|
-| Sortino winner | 16.66% | 0.98 | 1.40 | +1.11% | 0.80 | 29.84% |
-| Alpha winner | 16.50% | 0.96 | 1.38 | +1.07% | 0.79 | 31.21% |
-| Weighted winner | 15.95% | 0.93 | 1.31 | +0.16% | 0.82 | 32.44% |
+| Sortino and alpha winner | 16.09% | 0.93 | 1.31 | +0.23% | 0.82 | 31.94% |
+| Weighted winner | 16.51% | 0.94 | 1.32 | +0.27% | 0.84 | 33.36% |
+| Best signal-free setting in training: 85% stock, re-sized every 49 weeks | 16.88% | 0.96 | 1.35 | +0.66% | 0.84 | 32.38% |
 | Buy-and-hold | 18.45% | 0.92 | 1.29 | −0.12% | 0.97 | 36.91% |
 | 80% stock, never re-sized | 16.07% | 0.91 | 1.29 | −0.17% | 0.84 | 31.39% |
 | 80% stock, re-sized yearly | 15.72% | 0.96 | 1.35 | +0.59% | 0.78 | 30.51% |
-| 90% stock, re-sized yearly | 17.40% | 0.94 | 1.33 | +0.33% | 0.88 | 33.99% |
-| 80% stock, re-sized quarterly | 15.59% | 0.96 | 1.35 | +0.58% | 0.77 | 30.71% |
 
 Sortino on 1995–2018, on the stocks the search used (half A) and the ones it did not (half B):
 
 | Strategy | Half A | Half B | 2019–2026, all stocks |
 |---|---:|---:|---:|
-| Sortino winner | 1.241 | 1.187 | 1.401 |
-| Alpha winner | 1.241 | 1.054 | 1.385 |
-| Weighted winner | 1.246 | 1.220 | 1.311 |
+| Sortino and alpha winner | 1.244 | 1.195 | 1.311 |
+| Weighted winner | 1.241 | 1.216 | 1.320 |
+| 85% stock, re-sized every 49 weeks | 1.236 | 1.202 | 1.352 |
 | Buy-and-hold | 1.210 | 1.189 | 1.294 |
-| 80% stock, re-sized yearly | 1.249 | 1.221 | 1.350 |
+| 80% stock, re-sized yearly | 1.249 | 1.221 | 1.349 |
 
-- **The rebalancing control explains most of it.** “Re-sized yearly” resets the stock position to 80% of the account each year, which trims after rallies just as the winners do after sell signals. On 1995–2018 it had a higher Sortino than every winner on both halves of the stocks. On 2019–2026 the Sortino and alpha winners came out ahead of it (Sortino 1.38–1.40 against 1.35), a gap within the spread between the halves.
-- **The alpha winner did not carry over to other stocks.** Its alpha was +0.76% a year on half A and −0.42% on half B, and only 4 of 11 neighbouring settings met the constraints.
-- **The deflated Sharpe tests were not passed.** After allowing for 300 trials, the probability that each winner’s Sharpe beats chance was 0.83 (Sortino), 0.87 (alpha) and 0.88 (weighted), short of the usual 0.95.
-- **The Sortino winner is stable in its holds.** Moving the 13-week hold by up to 2 weeks changed its training Sortino by at most 0.004; three of four 0.25× size changes moved its beta or drawdown outside the limits.
+- **The signal adds nothing a schedule does not.** The Sortino winner’s training edge over the best signal-free setting was 0.008. It trailed that setting on half B and on 2019–2026, in Sortino, Sharpe, CAGR and alpha.
+- **The deflated Sharpe tests were not passed.** The probability that the winner’s Sharpe beats the best of 300 unskilled trials was 0.50 (Sortino), 0.47 (alpha) and 0.76 (weighted).
+- **80% re-sized yearly scored highest on both halves**, but its training beta of 0.78 fell just below the 0.8 limit, so the search could not pick it.
+- **The neighbour check shows a flat surface.** Moving one parameter of the Sortino winner left 6 of 11 neighbours within the limits, with a median training Sortino of 1.237 against the winner’s 1.244.
 
-The weekly long rule from the 9-bar study (buy on a weekly buy signal, sell 9 weeks later, cash otherwise) had the best 2019–2026 Sortino of any setting evaluated there, 1.85, but a beta of 0.10 and a CAGR of 3.42%. The beta limit kept it out of the search results.
+## The first search
+
+The first search had no re-sizing switch and seeded only the 9-bar strategies. Every objective then chose weekly rules that ignored buy signals and trimmed after sell signals. The Sortino winner held 90% of the stock and cut to 65% for 13 weeks after a sell signal. On 2019–2026 it had a Sortino of 1.40, Sharpe 0.98 and alpha +1.11% a year. But the plain 80% position re-sized yearly, added as a control after the winners were known, scored higher on 1995–2018 on both halves of the stocks (1.249 and 1.221 against 1.241 and 1.187). Selling after rallies works partly as a crude re-sizing, so re-sizing was added to the parameter space and the searches were run again. The first search’s 2019–2026 results were therefore seen before the second search was designed. Its reports are linked below.
+
+Its constrained runs first used a 40% drawdown limit. No trial met it at a beta of 0.8 or more, because the closest came in at 40.3%, so the limit was raised to 45%, just under the total-return benchmark’s 48% over the same years. Versions before the first search also printed 2019–2026 results while the method was being fixed; they averaged the stock accounts’ returns daily, which let nearly wiped-out leveraged accounts dominate, and had no beta limit.
+
+The weekly long rule from the 9-bar study (buy on a weekly buy signal, sell 9 weeks later, cash otherwise) had the best 2019–2026 Sortino of any setting evaluated there, 1.85, but a beta of 0.10 and a CAGR of 3.42%. The beta limit keeps it out of both searches.
 
 ## Columns
 
@@ -83,8 +87,8 @@ The weekly long rule from the 9-bar study (buy on a weekly buy signal, sell 9 we
 |---|---|
 | Kind, Parameter, Range, Meaning | A strategy parameter, the values the search could give it, and what it controls. 0/1 parameters switch a feature off or on; sizes are multiples of the account’s equity. |
 | Objective, What it maximizes, Extra limit | The score each search maximized on half A over 1995–2018, and its limits beyond the beta band and wipe-out cap that all three share. |
-| Bars, Buy signals, Sell signals, Between trades | The winner’s choices: daily or weekly bars; the position and hold after each kind of signal (“Ignored” means no trade); the position the rest of the time. |
-| Strategy | The row’s rule. Winners are named by objective; “80% stock, re-sized yearly” holds 80% of the account in the stock and resets it to 80% every 52 weeks, with no signal. |
+| Bars, Buy signals, Sell signals, Between trades, Re-sizing | The winner’s choices: daily or weekly bars; the position and hold after each kind of signal (“Ignored” means no trade); the position the rest of the time; whether it also resets the position on a schedule. |
+| Strategy | The row’s rule. Winners are named by objective; “80% stock, re-sized yearly” holds 80% of the account in the stock and resets it to 80% every 52 weeks, with no signal; “never re-sized” lets the 80% drift with the price. |
 | CAGR | Compound annual growth rate of the portfolio: (ending value ÷ starting value) ^ (1 ÷ years) − 1. |
 | Sharpe | Mean daily portfolio return ÷ standard deviation of daily returns × √252, with a 0% risk-free rate. |
 | Sortino | Mean daily return ÷ downside deviation × √252. Downside deviation is the root mean square of daily returns with gains counted as zero, so only losses count as risk. |
@@ -103,8 +107,11 @@ Each run’s full report has the same statistics for every setting checked, the 
 | Sortino | [Report](../../pages/research/sp500-td9-optimizer/sortino/report.html) | [CSV](../../pages/research/sp500-td9-optimizer/sortino/trials.csv) | [CSV](../../pages/research/sp500-td9-optimizer/sortino/evaluation.csv) | [CSV](../../pages/research/sp500-td9-optimizer/sortino/stability.csv) | [JSON](../../pages/research/sp500-td9-optimizer/sortino/summary.json) |
 | Alpha | [Report](../../pages/research/sp500-td9-optimizer/alpha/report.html) | [CSV](../../pages/research/sp500-td9-optimizer/alpha/trials.csv) | [CSV](../../pages/research/sp500-td9-optimizer/alpha/evaluation.csv) | [CSV](../../pages/research/sp500-td9-optimizer/alpha/stability.csv) | [JSON](../../pages/research/sp500-td9-optimizer/alpha/summary.json) |
 | Weighted | [Report](../../pages/research/sp500-td9-optimizer/weighted/report.html) | [CSV](../../pages/research/sp500-td9-optimizer/weighted/trials.csv) | [CSV](../../pages/research/sp500-td9-optimizer/weighted/evaluation.csv) | [CSV](../../pages/research/sp500-td9-optimizer/weighted/stability.csv) | [JSON](../../pages/research/sp500-td9-optimizer/weighted/summary.json) |
+| First search, Sortino | [Report](../../pages/research/sp500-td9-optimizer/first-search/sortino/report.html) | [CSV](../../pages/research/sp500-td9-optimizer/first-search/sortino/trials.csv) | [CSV](../../pages/research/sp500-td9-optimizer/first-search/sortino/evaluation.csv) | [CSV](../../pages/research/sp500-td9-optimizer/first-search/sortino/stability.csv) | [JSON](../../pages/research/sp500-td9-optimizer/first-search/sortino/summary.json) |
+| First search, alpha | [Report](../../pages/research/sp500-td9-optimizer/first-search/alpha/report.html) | [CSV](../../pages/research/sp500-td9-optimizer/first-search/alpha/trials.csv) | [CSV](../../pages/research/sp500-td9-optimizer/first-search/alpha/evaluation.csv) | [CSV](../../pages/research/sp500-td9-optimizer/first-search/alpha/stability.csv) | [JSON](../../pages/research/sp500-td9-optimizer/first-search/alpha/summary.json) |
+| First search, weighted | [Report](../../pages/research/sp500-td9-optimizer/first-search/weighted/report.html) | [CSV](../../pages/research/sp500-td9-optimizer/first-search/weighted/trials.csv) | [CSV](../../pages/research/sp500-td9-optimizer/first-search/weighted/evaluation.csv) | [CSV](../../pages/research/sp500-td9-optimizer/first-search/weighted/stability.csv) | [JSON](../../pages/research/sp500-td9-optimizer/first-search/weighted/summary.json) |
 
-Rates in the CSV files are decimals: 0.0111 is 1.11%. The first attempts with a 40% drawdown limit had no feasible trial; they are not published.
+Rates in the CSV files are decimals: 0.0111 is 1.11%. The first search's reports come from the code before re-sizing was added. The runs with a 40% drawdown limit had no feasible trial and are not published.
 
 ## Reproduce
 
