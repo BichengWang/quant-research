@@ -1,0 +1,370 @@
+<!doctype html>
+<!-- Generated from docs/spikes/altair-tradingagents.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which TradingAgents model picks stocks best? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Which TradingAgents model picks stocks best?</h1>
+      </header>
+<p><strong>Among the models still publishing, <code>claude-opus-5-5</code>: following its ratings beat the equal-weight average of the covered stocks by 10.4% over 51 trading days (September 24 – December 4, 2026), with gains spread over 168 trades.</strong> <code>gpt-6-astra</code>, the other model publishing over the same months, made 1.5%. On the 333 calls both models made on the same ticker and date, though, the two were tied: 2.21% against 2.90% average 21-day alpha, with a 95% interval for the difference of −3.03% to +0.64%. Claude's book did better mainly because it rated many stocks Hold and stayed out of them, while <code>gpt-6-astra</code> rated almost everything Underweight. <code>gpt-5-5</code> had the largest book return, 19.9% in June–August, but 96% of it came from one long CRDO position that held 62% of the book. The test covers 2,797 ratings by 22 model names on 80 tickers from <a href="https://altairworld.com/TradingAgents/">altairworld.com/TradingAgents</a>, March 1 – December 3, 2026, and was not registered in advance.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#results-by-model">Results by model</a></li>
+          <li><a href="#head-to-head-on-the-same-calls">Head-to-head on the same calls</a></li>
+          <li><a href="#price-targets">Price targets</a></li>
+          <li><a href="#how-the-backtest-trades">How the backtest trades</a></li>
+          <li><a href="#what-the-columns-mean">What the columns mean</a></li>
+          <li><a href="#the-trades-of-claude-opus-5-5">The trades of `claude-opus-5-5`</a></li>
+          <li><a href="#reproduce">Reproduce</a></li>
+          <li><a href="#coverage-and-limits">Coverage and limits</a></li>
+        </ul>
+      </nav>
+<p><img src="curve.svg" alt="Cumulative return of each model's book against the equal-weight universe. Each line covers only the days that model's book held positions." /></p>
+<h2 id="results-by-model">Results by model</h2>
+<p>Models with at least 40 directional calls held 10 trading days, sorted by book return against the universe. The universe is the equal-weight average of the 79 covered tickers other than SPY. Per-call alpha and rank correlation use 21-day holds; the interval resamples analysis dates. <a href="models.csv" download="">Download every metric (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Model</th>
+<th scope="col">Book days</th>
+<th style="text-align:right" scope="col">Book vs universe</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Book vs SPY</th>
+<th style="text-align:right" scope="col">Per-call 21d alpha</th>
+<th style="text-align:right" scope="col">95% interval</th>
+<th style="text-align:right" scope="col">Rank correlation</th>
+<th style="text-align:right" scope="col">Trades</th>
+<th style="text-align:right" scope="col">Biggest trade's share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gpt-5-5</code></td>
+<td>Jun 2 – Aug 19</td>
+<td style="text-align:right">19.9%</td>
+<td style="text-align:right">2.2</td>
+<td style="text-align:right">18.8%</td>
+<td style="text-align:right">4.00%</td>
+<td style="text-align:right">1.61% to 6.54%</td>
+<td style="text-align:right">0.22</td>
+<td style="text-align:right">51</td>
+<td style="text-align:right">96%</td>
+</tr>
+<tr>
+<td><code>gemini-3-5-flash</code></td>
+<td>Jul 2 – Aug 24</td>
+<td style="text-align:right">10.9%</td>
+<td style="text-align:right">4.9</td>
+<td style="text-align:right">11.7%</td>
+<td style="text-align:right">3.21%</td>
+<td style="text-align:right">0.05% to 6.55%</td>
+<td style="text-align:right">0.38</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">22%</td>
+</tr>
+<tr>
+<td><code>glm-5-2</code></td>
+<td>Jun 23 – Sep 28</td>
+<td style="text-align:right">10.4%</td>
+<td style="text-align:right">2.2</td>
+<td style="text-align:right">9.5%</td>
+<td style="text-align:right">3.58%</td>
+<td style="text-align:right">−0.42% to 7.68%</td>
+<td style="text-align:right">0.19</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">39%</td>
+</tr>
+<tr>
+<td><code>claude-opus-5-5</code></td>
+<td>Sep 24 – Dec 4</td>
+<td style="text-align:right">10.4%</td>
+<td style="text-align:right">3.6</td>
+<td style="text-align:right">16.3%</td>
+<td style="text-align:right">3.85%</td>
+<td style="text-align:right">1.13% to 6.23%</td>
+<td style="text-align:right">0.17</td>
+<td style="text-align:right">168</td>
+<td style="text-align:right">13%</td>
+</tr>
+<tr>
+<td><code>claude-opus-4-8</code></td>
+<td>Jun 2 – Jul 28</td>
+<td style="text-align:right">6.8%</td>
+<td style="text-align:right">1.9</td>
+<td style="text-align:right">7.4%</td>
+<td style="text-align:right">5.01%</td>
+<td style="text-align:right">2.37% to 9.05%</td>
+<td style="text-align:right">0.21</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">52%</td>
+</tr>
+<tr>
+<td><code>gemini-3-8-flash-high</code></td>
+<td>Oct 5 – Nov 6</td>
+<td style="text-align:right">4.9%</td>
+<td style="text-align:right">3.2</td>
+<td style="text-align:right">3.5%</td>
+<td style="text-align:right">2.60%</td>
+<td style="text-align:right">−0.02% to 5.91%</td>
+<td style="text-align:right">0.15</td>
+<td style="text-align:right">75</td>
+<td style="text-align:right">19%</td>
+</tr>
+<tr>
+<td><code>gpt-6-sol</code></td>
+<td>Oct 5 – Nov 2</td>
+<td style="text-align:right">3.8%</td>
+<td style="text-align:right">10.5</td>
+<td style="text-align:right">12.5%</td>
+<td style="text-align:right">3.36%</td>
+<td style="text-align:right">one date</td>
+<td style="text-align:right">0.09</td>
+<td style="text-align:right">57</td>
+<td style="text-align:right">23%</td>
+</tr>
+<tr>
+<td><code>gpt-6-astra</code></td>
+<td>Sep 10 – Dec 4</td>
+<td style="text-align:right">1.5%</td>
+<td style="text-align:right">0.8</td>
+<td style="text-align:right">2.3%</td>
+<td style="text-align:right">2.53%</td>
+<td style="text-align:right">1.57% to 3.69%</td>
+<td style="text-align:right">0.16</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">56%</td>
+</tr>
+<tr>
+<td><code>gemini-3-8-flash</code></td>
+<td>Sep 10 – Nov 2</td>
+<td style="text-align:right">1.1%</td>
+<td style="text-align:right">0.7</td>
+<td style="text-align:right">−0.1%</td>
+<td style="text-align:right">0.61%</td>
+<td style="text-align:right">−1.61% to 3.36%</td>
+<td style="text-align:right">0.04</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">over 100%</td>
+</tr>
+<tr>
+<td><code>gemini-4-argon</code></td>
+<td>Oct 15 – Nov 19</td>
+<td style="text-align:right">−0.2%</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">−1.2%</td>
+<td style="text-align:right">1.47%</td>
+<td style="text-align:right">0.76% to 2.19%</td>
+<td style="text-align:right">0.09</td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td><code>claude-opus-5</code></td>
+<td>Aug 10 – Oct 6</td>
+<td style="text-align:right">−3.4%</td>
+<td style="text-align:right">−1.7</td>
+<td style="text-align:right">−3.4%</td>
+<td style="text-align:right">−0.01%</td>
+<td style="text-align:right">−2.24% to 1.32%</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td><code>gpt-5-6-sol</code></td>
+<td>Aug 3 – Oct 5</td>
+<td style="text-align:right">−5.6%</td>
+<td style="text-align:right">−2.1</td>
+<td style="text-align:right">−8.8%</td>
+<td style="text-align:right">−2.57%</td>
+<td style="text-align:right">−6.26% to 1.53%</td>
+<td style="text-align:right">−0.06</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Book returns compare months, not models.</strong> Each model published in its own window, so most of the spread between rows is the market of those months. Only the head-to-head below compares models on the same calls.</li>
+<li><strong>Several books rest on one trade.</strong> <code>gpt-5-5</code>'s long CRDO position (June 2 – July 1, +18.3%) added 19.3 of its 20.1 points while it was one of one or two open positions. Without it the book made about 0.8%. <code>claude-opus-4-8</code>, <code>gpt-6-astra</code> and <code>gemini-3-8-flash</code> also owe more than half their gains to one trade. <code>claude-opus-5-5</code>'s largest trade made 13% of its total.</li>
+<li><strong>Against SPY, bearish models look better than they were.</strong> From September 24 to December 4 the universe fell 14.0% while SPY fell 4.7%, and Underweight was the most common rating (1,523 of 2,960 decisions). Shorting nearly everything beat SPY without picking stocks, so the table ranks against the universe.</li>
+<li><strong>Ratings ranked stocks a little.</strong> Within an analysis date, the correlation between a model's ratings and the next 21 days' relative return was 0.15–0.22 for six of the twelve models and 0.38 for <code>gemini-3-5-flash</code>, and near zero for <code>gemini-3-8-flash</code>, <code>claude-opus-5</code> and <code>gpt-5-6-sol</code>.</li>
+</ul>
+<h2 id="head-to-head-on-the-same-calls">Head-to-head on the same calls</h2>
+<p>Pairs of models that rated the same ticker on the same date, scored by 21-day alpha against the universe (Hold counts as zero). The interval is for the difference and resamples analysis dates. <a href="head_to_head.csv" download="">Download every pair (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Model A</th>
+<th scope="col">Model B</th>
+<th style="text-align:right" scope="col">Shared calls</th>
+<th style="text-align:right" scope="col">Dates</th>
+<th style="text-align:right" scope="col">A alpha</th>
+<th style="text-align:right" scope="col">B alpha</th>
+<th style="text-align:right" scope="col">A right when they disagreed</th>
+<th style="text-align:right" scope="col">95% interval of A − B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claude-opus-5-5</code></td>
+<td><code>gpt-6-astra</code></td>
+<td style="text-align:right">333</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">2.21%</td>
+<td style="text-align:right">2.90%</td>
+<td style="text-align:right">75 of 148</td>
+<td style="text-align:right">−3.03% to 0.64%</td>
+</tr>
+<tr>
+<td><code>claude-opus-5-5</code></td>
+<td><code>gemini-4-argon</code></td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2.74%</td>
+<td style="text-align:right">1.47%</td>
+<td style="text-align:right">35 of 68</td>
+<td style="text-align:right">−0.02% to 2.54%</td>
+</tr>
+<tr>
+<td><code>claude-opus-5-5</code></td>
+<td><code>gemini-3-8-flash-high</code></td>
+<td style="text-align:right">85</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">6.36%</td>
+<td style="text-align:right">3.22%</td>
+<td style="text-align:right">26 of 48</td>
+<td style="text-align:right">−0.70% to 8.63%</td>
+</tr>
+<tr>
+<td><code>claude-opus-5</code></td>
+<td><code>gpt-5-6-sol</code></td>
+<td style="text-align:right">70</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0.24%</td>
+<td style="text-align:right">−2.24%</td>
+<td style="text-align:right">21 of 34</td>
+<td style="text-align:right">0.75% to 4.15%</td>
+</tr>
+<tr>
+<td><code>gemini-3-5-flash</code></td>
+<td><code>gpt-5-5</code></td>
+<td style="text-align:right">68</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">3.33%</td>
+<td style="text-align:right">1.81%</td>
+<td style="text-align:right">18 of 34</td>
+<td style="text-align:right">−1.23% to 4.14%</td>
+</tr>
+<tr>
+<td><code>glm-5-2</code></td>
+<td><code>gpt-5-5</code></td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">6.43%</td>
+<td style="text-align:right">2.77%</td>
+<td style="text-align:right">15 of 23</td>
+<td style="text-align:right">0.70% to 7.38%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>No pair of current models separates. <code>claude-opus-5-5</code> and <code>gpt-6-astra</code> disagreed on 148 calls and each was right about half the time. The two pairs whose intervals exclude zero cover three and five dates.</p>
+<h2 id="price-targets">Price targets</h2>
+<p>Targets ranked stocks about as well as ratings did: within a date, the correlation between target uplift and the next 21 days' relative return was 0.22 for both <code>claude-opus-5-5</code> and <code>gpt-6-astra</code> and 0.24 for <code>gpt-5-5</code>. They were too high in a falling market. <code>gemini-3-8-flash-high</code> averaged a +5.8% target against a −13.5% 21-day return, and <code>gemini-4-argon</code> +6.2% against −10.5%. <a href="targets.csv" download="">Download (CSV)</a></p>
+<h2 id="how-the-backtest-trades">How the backtest trades</h2>
+<ol>
+<li><strong>Tickers.</strong> Each model's book trades every ticker that model rated; none were picked by hand.</li>
+<li><strong>Direction.</strong> Overweight or Buy is long, Underweight or Sell is short, and Hold is flat, closing any open position.</li>
+<li><strong>Entry.</strong> At the open of the first trading day after the analysis date.</li>
+<li><strong>Exit.</strong> At the close of the last day held: when the same model flips the rating or moves it to Hold, 21 trading days after its last rating in the same direction, or on December 4, the last price date.</li>
+<li><strong>Allocation.</strong> Equal weight across open positions, longs and shorts alike, rebalanced daily. The reports' targets, confidence and sizing are not used.</li>
+<li><strong>Costs.</strong> None, including short-borrow fees.</li>
+</ol>
+<p>The per-call test scores every directional call on its own, held exactly 10 or 21 trading days from the same entry, whether or not a later rating replaced it.</p>
+<h2 id="what-the-columns-mean">What the columns mean</h2>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Column</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Book vs universe</td>
+<td>Compounded return of the book when each position earns its side × (stock's daily return − universe's daily return). Not annualized; covers that model's own days.</td>
+</tr>
+<tr>
+<td>Sharpe</td>
+<td>Mean ÷ standard deviation of those daily returns × √252. Windows of 21–68 days make it noisy.</td>
+</tr>
+<tr>
+<td>Book vs SPY</td>
+<td>The same book measured against SPY's daily return.</td>
+</tr>
+<tr>
+<td>Per-call 21d alpha</td>
+<td>Average of side × (stock's 21-day return − universe's return over the same days) over every directional call.</td>
+</tr>
+<tr>
+<td>Rank correlation</td>
+<td>Spearman correlation of the ratings (−2 for Sell to +2 for Buy) with the next 21 days' return against the universe, on each date with at least 8 rated tickers, averaged over dates.</td>
+</tr>
+<tr>
+<td>Raw return</td>
+<td>One trade's own return on the money in it; a falling stock is a gain for a short.</td>
+</tr>
+<tr>
+<td>vs universe</td>
+<td>One trade's return after removing the universe's daily move.</td>
+</tr>
+<tr>
+<td>Points</td>
+<td>One trade's contribution to its book: daily weight × daily return against the universe, summed. A book's trades add up to its total.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="the-trades-of-claude-opus-5-5">The trades of <code>claude-opus-5-5</code></h2>
+<p>The book made 168 trades, 46 long and 122 short, with about 34 positions open at about 3% each and a median hold of 5 trading days. The average trade returned 4.75% (1.59% against the universe); 62% made money and 53% beat the universe. Shorts made 8.4 of its 10.1 points, mostly in AI hardware and semiconductor stocks: NBIS, COHR, ARM, CRDO, SMCI, LITE and STRL. Its largest losses were shorts in PDD and TSLA and a three-day long in SNDK.</p>
+<p>The <a href="report.html">full report</a> lists the best and worst trades, every ticker and every trade of <code>claude-opus-5-5</code>, <code>gpt-6-astra</code> and <code>gpt-5-5</code>. <a href="trades.csv" download="">Download every trade of every model (CSV)</a></p>
+<h2 id="reproduce">Reproduce</h2>
+<pre><code class="language-bash">python3 -m experiments.altair_tradingagents.study fetch
+python3 -m experiments.altair_tradingagents.study run --end 2026-12-04
+</code></pre>
+<p><code>fetch</code> reads every published decision through Altair's free public MCP endpoint (<code>https://altairworld.com/mcp/free</code>) into <a href="https://github.com/BichengWang/quant-research/blob/main/experiments/altair_tradingagents/decisions.csv"><code>decisions.csv</code></a>, the frozen input of this page; skip it to rerun on that file. <code>run</code> downloads Yahoo Finance daily bars into <code>data/altair-tradingagents/</code> once, reads them from there afterwards, and writes this page's figure and files. Yahoo revises adjusted prices, so a later download can move results slightly.</p>
+<h2 id="coverage-and-limits">Coverage and limits</h2>
+<ul>
+<li><strong>Short and uneven history.</strong> Nine months of ratings, at most 21 analysis dates per model, and calls on one date move together. Models with one or two dates (<code>gpt-6-sol</code>, <code>gemini-4-argon</code>, <code>gemini-3-8-flash-high</code>) are close to a single bet. <code>gpt-6-2-astra</code>, publishing since November 21, and models with fewer than 40 directional calls are left out.</li>
+<li><strong>One market regime.</strong> The models publishing since September did so while the covered stocks fell 14% against SPY. A model that is right in a sell-off may not be in a rally.</li>
+<li><strong>Equal weighting concentrates thin books.</strong> A model with one or two open positions puts half or all of the book in each.</li>
+<li><strong>Same-day reruns.</strong> When a model published twice for one ticker and date, the first decision the server lists is used. <code>gpt-5.5</code> is merged into <code>gpt-5-5</code> and <code>fable-5-2</code> into <code>claude-fable-5-2</code>.</li>
+<li><strong>No costs</strong>, borrow fees or capacity limits.</li>
+</ul>
+<p>The ratings are AI-generated research published for testing and information only; this study is not financial or investment advice.</p>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/altair-tradingagents.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
