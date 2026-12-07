@@ -1,0 +1,488 @@
+<!doctype html>
+<!-- Generated from docs/spikes/sharpe-scan.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can published daily strategies reach a Sharpe ratio of 2? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Can published daily strategies reach a Sharpe ratio of 2?</h1>
+      </header>
+<p><strong>No. None of eight published rules, and no fixed mix of them, reached a net Sharpe ratio of 2 on January 2015 – December 2026 data.</strong> Each rule ran with its literature parameters, chosen before any return was computed (<a href="https://github.com/BichengWang/quant-research/blob/main/docs/sharpe-scan-protocol.md">protocol</a>). The best was holding bitcoin above its 50-day average, at 1.35 (95% interval 0.70 to 1.95) against 0.93 for holding bitcoin throughout. Its deflated Sharpe ratio was 0.88, below the 0.95 gate. A mix of the other rules, weighted on 1995–2014 data, had a Sharpe of 1.30 there and 0.65 afterwards, about the same as holding SPY (0.67). With weights picked on the 2015–2026 data itself, the best long-only mix reached 1.55. Only a mix that could also short some rules, fitted to the same data, passed 2 (2.26).</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#holdout-sharpe-ratios">Holdout Sharpe ratios</a></li>
+          <li><a href="#return-risk-and-trading">Return, risk and trading</a></li>
+          <li><a href="#by-year">By year</a></li>
+          <li><a href="#the-mix">The mix</a></li>
+          <li><a href="#how-the-test-worked">How the test worked</a></li>
+          <li><a href="#coverage-and-limits">Coverage and limits</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+<p><img src="holdout.png" alt="Growth of $1 in each rule's net return over the T-bill, January 2015 to December 2026, on a log scale. The thick black line is the fixed mix." /></p>
+<h2 id="holdout-sharpe-ratios">Holdout Sharpe ratios</h2>
+<p>Sharpe ratios use daily returns over the 13-week T-bill, annualized with √252, after the costs in the protocol. Development is 1995–2014 (or from the rule's first possible trade). The interval is a 95% circular block bootstrap with 21-session blocks. The deflated Sharpe ratio is the probability that the true Sharpe is above zero after allowing for nine trials. To pass, a rule needed a holdout Sharpe of at least 2, an interval above 1, a deflated Sharpe above 0.95 and a positive Sharpe when traded one session late. <a href="metrics.csv" download="">Download every case (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Rule</th>
+<th style="text-align:right" scope="col">Development</th>
+<th style="text-align:right" scope="col">Holdout</th>
+<th style="text-align:right" scope="col">95% interval</th>
+<th style="text-align:right" scope="col">Deflated</th>
+<th style="text-align:right" scope="col">Before costs</th>
+<th style="text-align:right" scope="col">2× costs</th>
+<th style="text-align:right" scope="col">One session late</th>
+<th scope="col">Passed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>overnight_spy</code>: SPY from close to next open</td>
+<td style="text-align:right">−1.16</td>
+<td style="text-align:right">−1.13</td>
+<td style="text-align:right">−1.60 to −0.65</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">0.64</td>
+<td style="text-align:right">−2.89</td>
+<td style="text-align:right">−1.13</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>ibs_etf</code>: SPY, QQQ, IWM, DIA after IBS &lt; 0.2</td>
+<td style="text-align:right">0.78</td>
+<td style="text-align:right">0.62</td>
+<td style="text-align:right">0.16 to 1.06</td>
+<td style="text-align:right">0.07</td>
+<td style="text-align:right">0.79</td>
+<td style="text-align:right">0.44</td>
+<td style="text-align:right">0.53</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>rsi2_spy</code>: Connors RSI(2) on SPY</td>
+<td style="text-align:right">0.82</td>
+<td style="text-align:right">0.68</td>
+<td style="text-align:right">0.25 to 1.21</td>
+<td style="text-align:right">0.12</td>
+<td style="text-align:right">0.74</td>
+<td style="text-align:right">0.63</td>
+<td style="text-align:right">0.46</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>tom_spy</code>: turn of the month</td>
+<td style="text-align:right">0.45</td>
+<td style="text-align:right">0.31</td>
+<td style="text-align:right">−0.20 to 0.81</td>
+<td style="text-align:right">0.01</td>
+<td style="text-align:right">0.37</td>
+<td style="text-align:right">0.24</td>
+<td style="text-align:right">0.37</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>vrp_svxy</code>: SVXY when VIX &lt; VIX3M</td>
+<td style="text-align:right">0.94</td>
+<td style="text-align:right">0.41</td>
+<td style="text-align:right">−0.11 to 1.00</td>
+<td style="text-align:right">0.02</td>
+<td style="text-align:right">0.43</td>
+<td style="text-align:right">0.40</td>
+<td style="text-align:right">0.31</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>tsmom_etf</code>: 12-month trend on 8 ETFs</td>
+<td style="text-align:right">0.80</td>
+<td style="text-align:right">0.17</td>
+<td style="text-align:right">−0.35 to 0.75</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">0.18</td>
+<td style="text-align:right">0.16</td>
+<td style="text-align:right">0.08</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>btc_trend</code>: bitcoin above its 50-day average</td>
+<td style="text-align:right">−0.37</td>
+<td style="text-align:right">1.35</td>
+<td style="text-align:right">0.70 to 1.95</td>
+<td style="text-align:right">0.88</td>
+<td style="text-align:right">1.39</td>
+<td style="text-align:right">1.31</td>
+<td style="text-align:right">1.36</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>reversal_sp500</code>: weekly S&amp;P 500 reversal</td>
+<td style="text-align:right">0.63</td>
+<td style="text-align:right">−0.03</td>
+<td style="text-align:right">−0.61 to 0.62</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">0.35</td>
+<td style="text-align:right">−0.40</td>
+<td style="text-align:right">−0.27</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>combo</code>: fixed mix of the rules</td>
+<td style="text-align:right">1.30</td>
+<td style="text-align:right">0.65</td>
+<td style="text-align:right">0.19 to 1.17</td>
+<td style="text-align:right">0.10</td>
+<td style="text-align:right">0.88</td>
+<td style="text-align:right">0.42</td>
+<td style="text-align:right">0.47</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Every rule with a development history did worse on the holdout.</strong> The mix fell from 1.30 to 0.65, trend following from 0.80 to 0.17, and the weekly reversal from 0.63 to −0.03.</li>
+<li><strong>Bitcoin's trend rule is the only one near the bar, and its evidence is the weakest.</strong> It had 38 development sessions, so the holdout is its first real test. Its 50-day window is one of five horizons in a paper first posted in February 2018, whose bitcoin data would have covered the holdout's first years. Holding bitcoin throughout had a Sharpe of 0.93 with an 83% drawdown.</li>
+<li><strong>Costs decided the two highest-turnover rules.</strong> Before costs, buying the close and selling the next open had a Sharpe of 0.64 and the reversal 0.35. Both lost money at 2 and 5 bp a side.</li>
+<li><strong>Trading one session late hurt the short-term rules most.</strong> IBS dropped from 0.62 to 0.53, RSI(2) from 0.68 to 0.46 and the reversal from −0.03 to −0.27, so much of their edge sits in the first day.</li>
+</ul>
+<h2 id="return-risk-and-trading">Return, risk and trading</h2>
+<p>Holdout figures, net of costs, over the T-bill. Exposure is the average gross position as a share of capital. Turnover is the traded weight per year, counting each side. The break-even cost is the cost per side that would bring the rule's return to zero.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Rule</th>
+<th style="text-align:right" scope="col">Excess return</th>
+<th style="text-align:right" scope="col">Volatility</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Exposure</th>
+<th style="text-align:right" scope="col">Turnover / year</th>
+<th style="text-align:right" scope="col">Break-even cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>overnight_spy</code></td>
+<td style="text-align:right">−12.9%</td>
+<td style="text-align:right">11.4%</td>
+<td style="text-align:right">80.9%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">504</td>
+<td style="text-align:right">0.7 bp</td>
+</tr>
+<tr>
+<td><code>ibs_etf</code></td>
+<td style="text-align:right">5.3%</td>
+<td style="text-align:right">8.7%</td>
+<td style="text-align:right">11.0%</td>
+<td style="text-align:right">0.19</td>
+<td style="text-align:right">75</td>
+<td style="text-align:right">9.1 bp</td>
+</tr>
+<tr>
+<td><code>rsi2_spy</code></td>
+<td style="text-align:right">4.3%</td>
+<td style="text-align:right">6.3%</td>
+<td style="text-align:right">11.8%</td>
+<td style="text-align:right">0.12</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">26.6 bp</td>
+</tr>
+<tr>
+<td><code>tom_spy</code></td>
+<td style="text-align:right">2.2%</td>
+<td style="text-align:right">7.4%</td>
+<td style="text-align:right">10.7%</td>
+<td style="text-align:right">0.19</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">11.3 bp</td>
+</tr>
+<tr>
+<td><code>vrp_svxy</code></td>
+<td style="text-align:right">17.1%</td>
+<td style="text-align:right">41.4%</td>
+<td style="text-align:right">66.3%</td>
+<td style="text-align:right">0.92</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">140.5 bp</td>
+</tr>
+<tr>
+<td><code>tsmom_etf</code></td>
+<td style="text-align:right">3.7%</td>
+<td style="text-align:right">21.4%</td>
+<td style="text-align:right">48.8%</td>
+<td style="text-align:right">3.21</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">36.1 bp</td>
+</tr>
+<tr>
+<td><code>btc_trend</code></td>
+<td style="text-align:right">64.3%</td>
+<td style="text-align:right">47.7%</td>
+<td style="text-align:right">57.8%</td>
+<td style="text-align:right">0.57</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">357.8 bp</td>
+</tr>
+<tr>
+<td><code>reversal_sp500</code></td>
+<td style="text-align:right">−0.3%</td>
+<td style="text-align:right">11.8%</td>
+<td style="text-align:right">46.2%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">89</td>
+<td style="text-align:right">4.6 bp</td>
+</tr>
+<tr>
+<td><code>combo</code></td>
+<td style="text-align:right">6.7%</td>
+<td style="text-align:right">10.3%</td>
+<td style="text-align:right">19.7%</td>
+<td style="text-align:right">0.92</td>
+<td style="text-align:right">77</td>
+<td style="text-align:right">3.8× costs</td>
+</tr>
+<tr>
+<td>SPY held throughout</td>
+<td style="text-align:right">11.7%</td>
+<td style="text-align:right">17.6%</td>
+<td style="text-align:right">33.8%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>Bitcoin held throughout</td>
+<td style="text-align:right">61.1%</td>
+<td style="text-align:right">65.5%</td>
+<td style="text-align:right">83.4%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The SVXY rule's worst day was February 5, 2018 (−32%), when the VIX more than doubled. The VIX closed above VIX3M on February 2, so the one-session lag had the rule out of SVXY for its 83% fall on February 6. Its 66% drawdown came earlier, from mid-2015 to February 2016. Trend following ran at about three times its capital, financed at the T-bill rate, to reach the paper's 40% volatility per ETF.</p>
+<h2 id="by-year">By year</h2>
+<p>Net Sharpe ratio by calendar year on the holdout. A year can have a high Sharpe from a few trades. <a href="yearly.csv" download="">Download every year since 1995 (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Year</th>
+<th style="text-align:right" scope="col">overnight</th>
+<th style="text-align:right" scope="col">IBS</th>
+<th style="text-align:right" scope="col">RSI(2)</th>
+<th style="text-align:right" scope="col">Month turn</th>
+<th style="text-align:right" scope="col">SVXY</th>
+<th style="text-align:right" scope="col">Trend</th>
+<th style="text-align:right" scope="col">Bitcoin</th>
+<th style="text-align:right" scope="col">Reversal</th>
+<th style="text-align:right" scope="col">Mix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2015</td>
+<td style="text-align:right">−1.66</td>
+<td style="text-align:right">−0.22</td>
+<td style="text-align:right">0.96</td>
+<td style="text-align:right">−0.34</td>
+<td style="text-align:right">−0.03</td>
+<td style="text-align:right">0.74</td>
+<td style="text-align:right">1.37</td>
+<td style="text-align:right">−1.14</td>
+<td style="text-align:right">0.03</td>
+</tr>
+<tr>
+<td>2016</td>
+<td style="text-align:right">−2.70</td>
+<td style="text-align:right">1.40</td>
+<td style="text-align:right">0.72</td>
+<td style="text-align:right">−0.26</td>
+<td style="text-align:right">1.41</td>
+<td style="text-align:right">−1.16</td>
+<td style="text-align:right">1.70</td>
+<td style="text-align:right">−1.48</td>
+<td style="text-align:right">0.38</td>
+</tr>
+<tr>
+<td>2017</td>
+<td style="text-align:right">−1.72</td>
+<td style="text-align:right">2.18</td>
+<td style="text-align:right">2.31</td>
+<td style="text-align:right">1.36</td>
+<td style="text-align:right">2.29</td>
+<td style="text-align:right">1.77</td>
+<td style="text-align:right">2.77</td>
+<td style="text-align:right">−0.52</td>
+<td style="text-align:right">2.62</td>
+</tr>
+<tr>
+<td>2018</td>
+<td style="text-align:right">−0.95</td>
+<td style="text-align:right">−0.33</td>
+<td style="text-align:right">−0.63</td>
+<td style="text-align:right">−0.28</td>
+<td style="text-align:right">−1.60</td>
+<td style="text-align:right">−1.34</td>
+<td style="text-align:right">−1.24</td>
+<td style="text-align:right">0.05</td>
+<td style="text-align:right">−0.99</td>
+</tr>
+<tr>
+<td>2019</td>
+<td style="text-align:right">−1.00</td>
+<td style="text-align:right">0.12</td>
+<td style="text-align:right">0.25</td>
+<td style="text-align:right">0.34</td>
+<td style="text-align:right">1.38</td>
+<td style="text-align:right">0.67</td>
+<td style="text-align:right">1.34</td>
+<td style="text-align:right">−0.63</td>
+<td style="text-align:right">0.64</td>
+</tr>
+<tr>
+<td>2020</td>
+<td style="text-align:right">−0.16</td>
+<td style="text-align:right">1.54</td>
+<td style="text-align:right">0.77</td>
+<td style="text-align:right">1.31</td>
+<td style="text-align:right">0.15</td>
+<td style="text-align:right">−0.35</td>
+<td style="text-align:right">3.04</td>
+<td style="text-align:right">0.77</td>
+<td style="text-align:right">1.72</td>
+</tr>
+<tr>
+<td>2021</td>
+<td style="text-align:right">−0.50</td>
+<td style="text-align:right">0.67</td>
+<td style="text-align:right">1.79</td>
+<td style="text-align:right">0.25</td>
+<td style="text-align:right">1.39</td>
+<td style="text-align:right">0.38</td>
+<td style="text-align:right">1.67</td>
+<td style="text-align:right">−0.87</td>
+<td style="text-align:right">0.87</td>
+</tr>
+<tr>
+<td>2022</td>
+<td style="text-align:right">−2.60</td>
+<td style="text-align:right">0.49</td>
+<td style="text-align:right">−0.75</td>
+<td style="text-align:right">−0.27</td>
+<td style="text-align:right">−0.65</td>
+<td style="text-align:right">0.84</td>
+<td style="text-align:right">−2.22</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">0.40</td>
+</tr>
+<tr>
+<td>2023</td>
+<td style="text-align:right">−2.54</td>
+<td style="text-align:right">0.36</td>
+<td style="text-align:right">0.44</td>
+<td style="text-align:right">0.89</td>
+<td style="text-align:right">2.00</td>
+<td style="text-align:right">−0.38</td>
+<td style="text-align:right">2.44</td>
+<td style="text-align:right">−0.12</td>
+<td style="text-align:right">0.98</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align:right">−0.41</td>
+<td style="text-align:right">0.40</td>
+<td style="text-align:right">2.69</td>
+<td style="text-align:right">−0.87</td>
+<td style="text-align:right">−1.09</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">1.39</td>
+<td style="text-align:right">0.24</td>
+<td style="text-align:right">0.32</td>
+</tr>
+<tr>
+<td>2025</td>
+<td style="text-align:right">−1.31</td>
+<td style="text-align:right">0.77</td>
+<td style="text-align:right">1.02</td>
+<td style="text-align:right">0.05</td>
+<td style="text-align:right">0.45</td>
+<td style="text-align:right">1.01</td>
+<td style="text-align:right">0.23</td>
+<td style="text-align:right">−0.21</td>
+<td style="text-align:right">0.78</td>
+</tr>
+<tr>
+<td>2026</td>
+<td style="text-align:right">−0.91</td>
+<td style="text-align:right">1.07</td>
+<td style="text-align:right">0.85</td>
+<td style="text-align:right">2.33</td>
+<td style="text-align:right">−0.37</td>
+<td style="text-align:right">0.19</td>
+<td style="text-align:right">0.61</td>
+<td style="text-align:right">0.23</td>
+<td style="text-align:right">1.11</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The mix passed 2 only in 2017, a year of unusually low volatility.</p>
+<h2 id="the-mix">The mix</h2>
+<p>Six rules had at least two years of development data and a positive development Sharpe. Each was weighted by the inverse of its 1995–2014 volatility, and the mix was scaled to 10% volatility on the same years; the weights were then frozen. The multipliers on each rule's returns were RSI(2) 0.54, turn of the month 0.42, IBS 0.38, reversal 0.30, trend 0.11 and SVXY 0.06. Bitcoin was left out for lack of development history, and the overnight rule for its negative development Sharpe.</p>
+<p>The rules were barely related: the median holdout correlation between two of them was 0.13 and the highest 0.37. That is why the mix beat each of its parts on development data. It could not reach 2 on the holdout because the parts weakened after 2014, the reversal and trend rules to almost nothing.</p>
+<p>The hindsight figures were added after the run, to bound what mixing could have done. Weights picked on the holdout itself, long only, give 1.55: half RSI(2), a quarter IBS and a sixth bitcoin. Letting some rules go short raises it to 2.26, but that is eight weights fitted to the period they are scored on.</p>
+<h2 id="how-the-test-worked">How the test worked</h2>
+<p>The <a href="https://github.com/BichengWang/quant-research/blob/main/docs/sharpe-scan-protocol.md">protocol</a> fixed every rule, parameter, cost and gate before the run, and the results above are from that one run. Each rule sets a weight per instrument at a session's close and holds it to the next close, earning the instrument's return minus the T-bill. Idle cash earns the T-bill, so it adds nothing to excess return. The overnight rule holds SPY from each close to the next open and is charged the full day's T-bill. Bitcoin is booked on calendar days from each UTC close and compounded onto the next US session.</p>
+<p>Costs per side: 2 bp for the ETFs, 5 bp for SVXY and S&amp;P 500 stocks, and 10 bp for bitcoin. A trade is charged on the session after it. The one-session-late case delays every close-traded weight by one session. VIX signals always wait a session because the index settles after the ETF close.</p>
+<p>The deflated Sharpe ratio follows <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551">Bailey and López de Prado (2014)</a>, with the variance of the nine holdout Sharpe ratios as the trial variance; the tests check it against the paper's worked example.</p>
+<p>To reproduce, run from the repository root with the research requirements (<code>experiments/market_state/requirements.txt</code>) installed:</p>
+<pre><code class="language-sh">python -m experiments.sharpe_scan.study --archive data/sp500-source --fetch
+python -m unittest experiments.sharpe_scan.test_study
+</code></pre>
+<p><code>--fetch</code> downloads the Yahoo bars into <code>data/sharpe-scan/raw/</code>; later runs without it read those files. Yahoo revises its history, so compare the input hashes in <a href="summary.json"><code>summary.json</code></a> before comparing results. The S&amp;P 500 archive must match the hashes listed in <a href="../market-state/index.html#reproduce-the-spike">the candle study</a>. Output goes to <code>data/sharpe-scan/run/</code>, including each rule's daily net return.</p>
+<h2 id="coverage-and-limits">Coverage and limits</h2>
+<ul>
+<li><strong>A 12-year holdout is short for this question.</strong> Over 2,999 sessions, a rule with a true Sharpe of 2 has a standard error of about 0.5, so its estimate could land anywhere from about 1 to 3. Every interval above still ends below 2, bitcoin's at 1.95.</li>
+<li><strong>Execution is idealized.</strong> Close-traded rules assume a market-on-close fill at the price that set the signal; in practice the order goes in from a quote a few minutes earlier. The one-session-late case bounds how much that matters. Costs are flat per side, with no market impact or short-borrow fees.</li>
+<li><strong>Short histories.</strong> SVXY started in October 2011 and switched from −1× to −0.5× the short-term VIX futures index in February 2018; the backtest trades the fund as it was. Bitcoin's development sample is 38 sessions.</li>
+<li><strong>Reversal coverage.</strong> The archive priced 79% of each historical roster on average, so the weekly ranking covers about 400 stocks. A held stock with no later price returns 0 from its last close, which affected 0.02% of position-days.</li>
+<li><strong>Risk-free rate.</strong> Sharpe ratios here are over the T-bill. The repository's other studies use 0%, which makes a fully invested rule look better.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1004081">Cliff, Cooper and Gulen (2008)</a>, overnight returns</li>
+<li><a href="https://www.naaim.org/wp-content/uploads/2014/04/00V_Alexander_Pagonidis_The-IBS-Effect-Mean-Reversion-in-Equity-ETFs-1.pdf">Pagonidis (2014)</a>, internal bar strength</li>
+<li>Connors and Alvarez, <em>Short Term Trading Strategies That Work</em> (2008), RSI(2)</li>
+<li><a href="https://ideas.repec.org/a/taf/ufajxx/v64y2008i2p49-64.html">McConnell and Xu (2008)</a>, turn of the month</li>
+<li><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2094510">Simon and Campasano (2014)</a>, VIX futures basis</li>
+<li><a href="https://doi.org/10.1016/j.jfineco.2011.11.003">Moskowitz, Ooi and Pedersen (2012)</a>, time-series momentum</li>
+<li><a href="https://ideas.repec.org/a/bla/finmgt/v50y2021i1p107-137.html">Detzel, Liu, Strauss, Zhou and Zhu (2021)</a>, bitcoin moving averages</li>
+<li><a href="https://academic.oup.com/qje/article-abstract/105/1/1/1928416">Lehmann (1990)</a>, weekly reversal</li>
+<li><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551">Bailey and López de Prado (2014)</a>, deflated Sharpe ratio</li>
+<li>Yahoo Finance daily bars and the S&amp;P 500 archive described in <a href="../market-state/index.html#reproduce-the-spike">the candle study</a></li>
+</ul>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/sharpe-scan.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

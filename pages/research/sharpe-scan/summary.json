@@ -1,0 +1,352 @@
+{
+  "protocol": "docs/sharpe-scan-protocol.md",
+  "inputs": {
+    "SPY": {
+      "file": "SPY.csv",
+      "sha256": "daf9f73ae1ea85c3f8aeba196080c2e3856ff52a8115c545b659a47206d9861b",
+      "first": "1993-01-29",
+      "last": "2026-12-04"
+    },
+    "QQQ": {
+      "file": "QQQ.csv",
+      "sha256": "37f855d277d27e996267bc7224502af20a1c016589787092724eee434ac14223",
+      "first": "1999-03-10",
+      "last": "2026-12-04"
+    },
+    "IWM": {
+      "file": "IWM.csv",
+      "sha256": "76e384871225325a221e63c402335d3cd6d40e4f639e8f0b04041912c9e165eb",
+      "first": "2000-05-26",
+      "last": "2026-12-04"
+    },
+    "DIA": {
+      "file": "DIA.csv",
+      "sha256": "acc0b377db7a4f65d6b9319ae4274d956e951193b4b776fc808bdf4b65bdaa5b",
+      "first": "1998-01-20",
+      "last": "2026-12-04"
+    },
+    "EFA": {
+      "file": "EFA.csv",
+      "sha256": "dff6da475a7665f30b9649898500393302db6b7f119fbca563aab3da2eb22742",
+      "first": "2001-08-27",
+      "last": "2026-12-04"
+    },
+    "EEM": {
+      "file": "EEM.csv",
+      "sha256": "ea8c3022040e397d8d8230bbf83cea8cfe828e75a2d703bc391ba91569114a6c",
+      "first": "2003-04-14",
+      "last": "2026-12-04"
+    },
+    "TLT": {
+      "file": "TLT.csv",
+      "sha256": "4f3443bebae87ab410b5819e001bffbb6760bff4cf5a1bff78bed0b5af511a44",
+      "first": "2002-07-30",
+      "last": "2026-12-04"
+    },
+    "IEF": {
+      "file": "IEF.csv",
+      "sha256": "8fc032eb5a44fadccd083cf75adf1b485673bd5ce1d41e979ddff82950a27199",
+      "first": "2002-07-30",
+      "last": "2026-12-04"
+    },
+    "GLD": {
+      "file": "GLD.csv",
+      "sha256": "fd02eb50260d2686542c13064997cf0084b29784763bd935ea45e40f64054f25",
+      "first": "2004-11-18",
+      "last": "2026-12-04"
+    },
+    "DBC": {
+      "file": "DBC.csv",
+      "sha256": "854dacb0065e4853cdba1e732953363d64d593049d667f75c945a2ee3954f87f",
+      "first": "2006-02-06",
+      "last": "2026-12-04"
+    },
+    "VNQ": {
+      "file": "VNQ.csv",
+      "sha256": "284953aba82caa00775372c27a3d60613b37c2de002453cc11a6400e3c6d08e5",
+      "first": "2004-09-29",
+      "last": "2026-12-04"
+    },
+    "SVXY": {
+      "file": "SVXY.csv",
+      "sha256": "8c2b6004f733704b23be9a6f65968ffa2d2993b931b8bad0d099fb54551693d0",
+      "first": "2011-10-04",
+      "last": "2026-12-04"
+    },
+    "BTC-USD": {
+      "file": "BTC-USD.csv",
+      "sha256": "a84b3ca997f86809fb61fcf2caa8edb8767cc4f3208d57fac59a609c93f42e16",
+      "first": "2014-09-17",
+      "last": "2026-12-04"
+    },
+    "^VIX": {
+      "file": "VIX.csv",
+      "sha256": "7f2d676501368826db7ca53284baab47cc63ea67613a5a57e27cb440ae151c37",
+      "first": "1990-01-02",
+      "last": "2026-12-04"
+    },
+    "^VIX3M": {
+      "file": "VIX3M.csv",
+      "sha256": "d9bde9918bab0cf64be83b304487b54e1b37c8d7a04a0c96774c425bb0b3ad29",
+      "first": "2006-07-17",
+      "last": "2026-12-04"
+    },
+    "^IRX": {
+      "file": "IRX.csv",
+      "sha256": "8ab66c3003abbc77c2e4b29585cb2fc5dd52bd650428c16c37c6d59419095ae5",
+      "first": "1990-01-02",
+      "last": "2026-12-04"
+    }
+  },
+  "archive_sha256": {
+    "prices.parquet": "602c1c4721de3362a2fac1f7b44f0ad7b9efd813d116f30eb438e4609b469bdc",
+    "members.parquet": "dafd6ff72924270536978ebbfce32e91f1ece15e952093ed774783d622539ecc",
+    "no_trade_days.csv": "e6ce9efaeea91b3e3e8198a6a3b20bf56d217e82fe83c83b133fab27492de2f1"
+  },
+  "reversal_audit": {
+    "missing_position_share": 0.00016657247389868825,
+    "mean_priced_roster_share": 0.7948221380320569,
+    "weeks": 1664
+  },
+  "combo_weights": {
+    "ibs_etf": 0.37718663844391365,
+    "rsi2_spy": 0.538627084612124,
+    "tom_spy": 0.42358211234142246,
+    "vrp_svxy": 0.06228174463270395,
+    "tsmom_etf": 0.10913501492356704,
+    "reversal_sp500": 0.3003997215800296
+  },
+  "gates": {
+    "overnight_spy": {
+      "sharpe": -1.1268016836705763,
+      "interval_95": [
+        -1.5977041621457115,
+        -0.6455201625573141
+      ],
+      "deflated_sharpe": 4.834977653109232e-15,
+      "late_sharpe": -1.1268016836705763,
+      "passes": false
+    },
+    "ibs_etf": {
+      "sharpe": 0.6176355699307529,
+      "interval_95": [
+        0.1638991591770433,
+        1.055034981801416
+      ],
+      "deflated_sharpe": 0.07438512803094094,
+      "late_sharpe": 0.5327578076553533,
+      "passes": false
+    },
+    "rsi2_spy": {
+      "sharpe": 0.6830963600268156,
+      "interval_95": [
+        0.2512292772229819,
+        1.2144566197353568
+      ],
+      "deflated_sharpe": 0.1240826281826557,
+      "late_sharpe": 0.46429594236346705,
+      "passes": false
+    },
+    "tom_spy": {
+      "sharpe": 0.3057249759120403,
+      "interval_95": [
+        -0.19991484919266403,
+        0.8107819400472437
+      ],
+      "deflated_sharpe": 0.00698656844745285,
+      "late_sharpe": 0.3667206096236626,
+      "passes": false
+    },
+    "vrp_svxy": {
+      "sharpe": 0.41303437130395104,
+      "interval_95": [
+        -0.10759370038644857,
+        0.9978762265272393
+      ],
+      "deflated_sharpe": 0.020188961442804656,
+      "late_sharpe": 0.30763839639518276,
+      "passes": false
+    },
+    "tsmom_etf": {
+      "sharpe": 0.17166554023287356,
+      "interval_95": [
+        -0.35436059440355955,
+        0.7516778563483765
+      ],
+      "deflated_sharpe": 0.0016889588544302175,
+      "late_sharpe": 0.07885524222498638,
+      "passes": false
+    },
+    "btc_trend": {
+      "sharpe": 1.3471695142754598,
+      "interval_95": [
+        0.7026827868158435,
+        1.9465895753423492
+      ],
+      "deflated_sharpe": 0.8750012977292716,
+      "late_sharpe": 1.3574499312858,
+      "passes": false
+    },
+    "reversal_sp500": {
+      "sharpe": -0.027039647461945846,
+      "interval_95": [
+        -0.6144507193579007,
+        0.6239094790345904
+      ],
+      "deflated_sharpe": 0.00014620318969184372,
+      "late_sharpe": -0.27263169893681505,
+      "passes": false
+    },
+    "combo": {
+      "sharpe": 0.6483797382786008,
+      "interval_95": [
+        0.19281174169887896,
+        1.1749575906647722
+      ],
+      "deflated_sharpe": 0.10151710903711048,
+      "late_sharpe": 0.46600880282247,
+      "passes": false
+    }
+  },
+  "holdout_correlation": {
+    "overnight_spy": {
+      "overnight_spy": 1.0,
+      "ibs_etf": 0.366,
+      "rsi2_spy": 0.169,
+      "tom_spy": 0.239,
+      "vrp_svxy": 0.321,
+      "tsmom_etf": 0.115,
+      "btc_trend": 0.052,
+      "reversal_sp500": 0.245,
+      "combo": 0.435
+    },
+    "ibs_etf": {
+      "overnight_spy": 0.366,
+      "ibs_etf": 1.0,
+      "rsi2_spy": 0.338,
+      "tom_spy": 0.197,
+      "vrp_svxy": 0.302,
+      "tsmom_etf": 0.154,
+      "btc_trend": 0.044,
+      "reversal_sp500": 0.106,
+      "combo": 0.636
+    },
+    "rsi2_spy": {
+      "overnight_spy": 0.169,
+      "ibs_etf": 0.338,
+      "rsi2_spy": 1.0,
+      "tom_spy": 0.207,
+      "vrp_svxy": 0.285,
+      "tsmom_etf": 0.229,
+      "btc_trend": 0.006,
+      "reversal_sp500": 0.064,
+      "combo": 0.648
+    },
+    "tom_spy": {
+      "overnight_spy": 0.239,
+      "ibs_etf": 0.197,
+      "rsi2_spy": 0.207,
+      "tom_spy": 1.0,
+      "vrp_svxy": 0.313,
+      "tsmom_etf": 0.071,
+      "btc_trend": 0.029,
+      "reversal_sp500": 0.063,
+      "combo": 0.55
+    },
+    "vrp_svxy": {
+      "overnight_spy": 0.321,
+      "ibs_etf": 0.302,
+      "rsi2_spy": 0.285,
+      "tom_spy": 0.313,
+      "vrp_svxy": 1.0,
+      "tsmom_etf": 0.212,
+      "btc_trend": 0.044,
+      "reversal_sp500": 0.069,
+      "combo": 0.608
+    },
+    "tsmom_etf": {
+      "overnight_spy": 0.115,
+      "ibs_etf": 0.154,
+      "rsi2_spy": 0.229,
+      "tom_spy": 0.071,
+      "vrp_svxy": 0.212,
+      "tsmom_etf": 1.0,
+      "btc_trend": 0.054,
+      "reversal_sp500": 0.11,
+      "combo": 0.465
+    },
+    "btc_trend": {
+      "overnight_spy": 0.052,
+      "ibs_etf": 0.044,
+      "rsi2_spy": 0.006,
+      "tom_spy": 0.029,
+      "vrp_svxy": 0.044,
+      "tsmom_etf": 0.054,
+      "btc_trend": 1.0,
+      "reversal_sp500": -0.008,
+      "combo": 0.046
+    },
+    "reversal_sp500": {
+      "overnight_spy": 0.245,
+      "ibs_etf": 0.106,
+      "rsi2_spy": 0.064,
+      "tom_spy": 0.063,
+      "vrp_svxy": 0.069,
+      "tsmom_etf": 0.11,
+      "btc_trend": -0.008,
+      "reversal_sp500": 1.0,
+      "combo": 0.461
+    },
+    "combo": {
+      "overnight_spy": 0.435,
+      "ibs_etf": 0.636,
+      "rsi2_spy": 0.648,
+      "tom_spy": 0.55,
+      "vrp_svxy": 0.608,
+      "tsmom_etf": 0.465,
+      "btc_trend": 0.046,
+      "reversal_sp500": 0.461,
+      "combo": 1.0
+    }
+  },
+  "hindsight_ceiling": {
+    "long_only_sharpe": 1.5509280809134358,
+    "long_only_weights": {
+      "overnight_spy": 0.0,
+      "ibs_etf": 0.248,
+      "rsi2_spy": 0.511,
+      "tom_spy": 0.056,
+      "vrp_svxy": 0.012,
+      "tsmom_etf": 0.0,
+      "btc_trend": 0.173,
+      "reversal_sp500": 0.0
+    },
+    "long_short_sharpe": 2.258953794362707
+  },
+  "benchmarks": {
+    "spy_buy_and_hold": {
+      "start": "2015-01-02",
+      "end": "2026-12-04",
+      "sessions": 2999,
+      "sharpe": 0.664728562674726,
+      "excess_return": 0.11710392002696624,
+      "volatility": 0.17616802797786366,
+      "max_drawdown": 0.3376129725469075,
+      "exposure": 1.0,
+      "turnover": 0.0,
+      "breakeven_cost_multiple": Infinity
+    },
+    "btc_buy_and_hold": {
+      "start": "2015-01-02",
+      "end": "2026-12-04",
+      "sessions": 2999,
+      "sharpe": 0.9329464667009841,
+      "excess_return": 0.6113814789428115,
+      "volatility": 0.655323216030533,
+      "max_drawdown": 0.8335037991695557,
+      "exposure": 1.0,
+      "turnover": 0.0,
+      "breakeven_cost_multiple": Infinity
+    }
+  }
+}
