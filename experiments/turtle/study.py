@@ -45,8 +45,11 @@ SYSTEMS = {'system1': (20, 10), 'system2': (55, 20)}  # entry and exit channel l
 FAILSAFE = 55
 WINDOWS = (10, 20, 55)
 CANDIDATES = ('system1', 'system2', 'combined')
-CASES = {'net': ('stop', COST_BP), 'gross': ('stop', 0.0), 'cost_2x': ('stop', 2 * COST_BP),
-         'close_confirmed': ('close', COST_BP)}
+# case -> (execution mode, cost per side in bp, risk per unit). The last two were added after the frozen
+# run lost System 1's account, to show the same rules at lower leverage; they are not part of the verdict.
+CASES = {'net': ('stop', COST_BP, RISK), 'gross': ('stop', 0.0, RISK), 'cost_2x': ('stop', 2 * COST_BP, RISK),
+         'close_confirmed': ('close', COST_BP, RISK),
+         'risk_0.5pct': ('stop', COST_BP, 0.005), 'risk_0.25pct': ('stop', COST_BP, 0.0025)}
 DAYS = 252
 
 
@@ -184,11 +187,12 @@ class Session:
         return None
 
 
-def simulate(markets, rf, system, mode='stop', cost_bp=COST_BP, capital=CAPITAL, start=START):
+def simulate(markets, rf, system, mode='stop', cost_bp=COST_BP, capital=CAPITAL, start=START, risk=RISK):
     """Replay one Turtle system from cash over the sessions of `rf` from `start`.
 
     `markets` maps symbol -> indicator frame on the same calendar as `rf`. Returns the daily book,
-    the closed trades and an audit of open positions and rule events.
+    the closed trades and an audit of open positions and rule events. An account whose equity
+    reaches zero stops trading there and stays at zero; the audit records the session and deficit.
     """
     entry_window, exit_window = SYSTEMS[system]
     index = rf.index
@@ -296,7 +300,7 @@ def simulate(markets, rf, system, mode='stop', cost_bp=COST_BP, capital=CAPITAL,
             if positions[m] is None and signal is not None:
                 direction, fill = signal
                 if room(m, direction):
-                    p = positions[m] = Position(direction, RISK * account / n, n, 1, fill,
+                    p = positions[m] = Position(direction, risk * account / n, n, 1, fill,
                                                 fill - direction * 2 * n, day, fill, 0.0)
                     traded_cost += trade(p, direction * p.unit_shares, fill)
                     acted = True
@@ -336,11 +340,15 @@ def simulate(markets, rf, system, mode='stop', cost_bp=COST_BP, capital=CAPITAL,
             short_units += p.units if p.direction < 0 else 0
         equity = cash + net
         if equity <= 0:
-            raise ValueError(f'{system}: equity reached {equity:,.0f} on {day.date()}')
+            audit['ruined'], audit['deficit'] = day.date().isoformat(), equity
+            positions = [None] * len(symbols)
+            rows.append((day, 0.0, 0.0, 0.0, traded_cost, 0, 0))
+            break
         rows.append((day, equity, gross / equity, net / equity, traded_cost, long_units, short_units))
 
     book = pd.DataFrame(rows, columns=['date', 'equity', 'gross_exposure', 'net_exposure', 'cost',
                                        'long_units', 'short_units']).set_index('date')
+    book = book.reindex(index[first:], fill_value=0)
     audit['open_positions'] = {symbols[m]: p.direction * p.units for m, p in enumerate(positions) if p}
     return book, pd.DataFrame(trades), audit
 
@@ -349,11 +357,12 @@ def simulate(markets, rf, system, mode='stop', cost_bp=COST_BP, capital=CAPITAL,
 
 def excess(equity, rf, capital):
     previous = equity.shift(1).fillna(capital)
-    return equity / previous - 1 - rf.reindex(equity.index)
+    return (equity / previous - 1 - rf.reindex(equity.index)).where(previous > 0)
 
 
 def summarize(equity, rf, capital, book=None):
-    returns = excess(equity, rf, capital)
+    """Statistics of an equity curve; returns after an account reaches zero are left out."""
+    returns = excess(equity, rf, capital).dropna()
     low, high = bootstrap_sharpe(returns.to_numpy())
     years = len(equity) / DAYS
     out = {
@@ -415,9 +424,9 @@ def run(bars):
     if missing:
         raise ValueError(f'no N on {START.date()} for {missing}')
     curves, books, trades, audits = {}, {}, {}, {}
-    for case, (mode, cost_bp) in CASES.items():
+    for case, (mode, cost_bp, risk) in CASES.items():
         for system in SYSTEMS:
-            book, closed, audit = simulate(markets, rf, system, mode, cost_bp)
+            book, closed, audit = simulate(markets, rf, system, mode, cost_bp, risk=risk)
             curves[system, case], books[system, case] = book.equity, book
             trades[system, case], audits[system, case] = closed, audit
         books['combined', case] = combine(books['system1', case], books['system2', case])
@@ -437,22 +446,25 @@ def run(bars):
             elif name == 'combined':
                 closed = pd.concat([trades['system1', case], trades['system2', case]])
                 stats |= trade_stats(closed.loc[pd.to_datetime(closed.exit_day) >= since])
+            if case in CASES and name in SYSTEMS:
+                stats['ruined'] = audits[name, case].get('ruined')
             rows.append({'strategy': name, 'case': case, 'sample': sample, **stats})
     metrics = pd.DataFrame(rows)
 
     yearly = []
     for (name, case), equity in curves.items():
-        if case != 'net':
+        if case not in ('net', 'risk_0.25pct'):
             continue
-        returns = excess(equity, rf, CAPITAL)
+        returns = excess(equity, rf, CAPITAL).dropna()
         total = equity / equity.shift(1).fillna(CAPITAL) - 1
         for year, values in returns.groupby(returns.index.year):
-            yearly.append({'strategy': name, 'year': year, 'sharpe': sharpe(values),
+            yearly.append({'strategy': name, 'case': case, 'year': year, 'sharpe': sharpe(values),
                            'return': (1 + total.loc[values.index]).prod() - 1})
     return {
         'metrics': metrics, 'yearly': pd.DataFrame(yearly),
         'trades': pd.concat([trades[s, 'net'] for s in SYSTEMS], ignore_index=True),
-        'daily': pd.DataFrame({name: equity for (name, case), equity in curves.items() if case == 'net'}),
+        'daily': pd.DataFrame({name if case == 'net' else f'{name}_{case}': equity
+                               for (name, case), equity in curves.items() if case in ('net', 'risk_0.25pct')}),
         'audits': {f'{s}/{c}': a for (s, c), a in audits.items()},
     }
 
@@ -470,13 +482,17 @@ def figure(daily, path):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    labels = {'system1': 'System 1 (20/10)', 'system2': 'System 2 (55/20)', 'combined': 'Both systems',
-              'spy_buy_and_hold': 'SPY held', 'equal_weight_basket': 'Equal-weight basket'}
+    styles = {
+        'system1': ('System 1 (20/10)', {'linewidth': 1.1}),
+        'system2': ('System 2 (55/20)', {'linewidth': 1.1}),
+        'combined': ('Both systems', {'color': 'black', 'linewidth': 2.2}),
+        'combined_risk_0.25pct': ('Both systems at 0.25% risk per unit (added after the run)',
+                                  {'color': 'black', 'linestyle': ':', 'linewidth': 1.6}),
+        'spy_buy_and_hold': ('SPY held', {'linestyle': '--', 'linewidth': 1.1}),
+        'equal_weight_basket': ('Equal-weight basket', {'linestyle': '--', 'linewidth': 1.1}),
+    }
     fig, ax = plt.subplots(figsize=(9, 5), dpi=150)
-    for name, label in labels.items():
-        style = {'color': 'black', 'linewidth': 2.2} if name == 'combined' else (
-            {'linestyle': '--', 'linewidth': 1.1} if name in ('spy_buy_and_hold', 'equal_weight_basket')
-            else {'linewidth': 1.1})
+    for name, (label, style) in styles.items():
         ax.plot(daily.index, daily[name] / CAPITAL, label=label, **style)
     ax.set_yscale('log')
     ax.set_ylabel('Growth of $1, total return after costs (log scale)')

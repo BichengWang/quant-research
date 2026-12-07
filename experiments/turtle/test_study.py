@@ -25,11 +25,12 @@ def trend(start, step, days):
     return rows
 
 
-def replay(rows_by_symbol, system, mode='stop', rate=0.0):
+def replay(rows_by_symbol, system, mode='stop', rate=0.0, risk=study.RISK):
     bars = {symbol: frame(rows) for symbol, rows in rows_by_symbol.items()}
     calendar = next(iter(bars.values())).index
     rf = pd.Series(rate, index=calendar)
-    return study.simulate(study.prepare(bars, calendar), rf, system, mode, cost_bp=0.0, start=calendar[0])
+    return study.simulate(study.prepare(bars, calendar), rf, system, mode, cost_bp=0.0, start=calendar[0],
+                          risk=risk)
 
 
 class Volatility(unittest.TestCase):
@@ -122,6 +123,16 @@ class Accounting(unittest.TestCase):
         book, trades, _ = replay({'SPY': [FLAT] * 100}, 'system1', rate=1e-4)
         self.assertTrue(trades.empty)
         self.assertAlmostEqual(book.equity.iloc[-1], 1_000_000 * 1.0001 ** 100, places=6)
+
+    def test_a_wiped_out_account_stops_at_zero(self):
+        rows = [FLAT] * 70 + [(110, 111, 109, 110), (50, 51, 49, 50)] + [(50, 51, 49, 50)] * 3
+        book, _, audit = replay({'SPY': rows}, 'system2', risk=0.5)  # two units worth 55 times the account
+        self.assertEqual(audit['ruined'], book.index[71].date().isoformat())
+        self.assertLess(audit['deficit'], 0)
+        self.assertTrue(book.equity.iloc[71:].eq(0).all())
+        returns = study.excess(book.equity, pd.Series(0.0, index=book.index), 1_000_000)
+        self.assertAlmostEqual(returns.iloc[71], -1)
+        self.assertTrue(returns.iloc[72:].isna().all())
 
 
 class FuturePrices(unittest.TestCase):
