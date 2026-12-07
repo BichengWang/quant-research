@@ -27,7 +27,8 @@
           <li><a href="#how-the-search-worked">How the search worked</a></li>
           <li><a href="#what-the-optimizer-chose">What the optimizer chose</a></li>
           <li><a href="#results">Results</a></li>
-          <li><a href="#downloads">Downloads</a></li>
+          <li><a href="#columns">Columns</a></li>
+          <li><a href="#reports-and-downloads">Reports and downloads</a></li>
           <li><a href="#reproduce">Reproduce</a></li>
           <li><a href="#limits">Limits</a></li>
           <li><a href="#sources">Sources</a></li>
@@ -316,9 +317,110 @@
 <li><strong>The Sortino winner is stable in its holds.</strong> Moving the 13-week hold by up to 2 weeks changed its training Sortino by at most 0.004; three of four 0.25× size changes moved its beta or drawdown outside the limits.</li>
 </ul>
 <p>The weekly long rule from the 9-bar study (buy on a weekly buy signal, sell 9 weeks later, cash otherwise) had the best 2019–2026 Sortino of any setting evaluated there, 1.85, but a beta of 0.10 and a CAGR of 3.42%. The beta limit kept it out of the search results.</p>
-<h2 id="downloads">Downloads</h2>
-<p><a href="sortino-trials.csv" download="">Every trial, Sortino objective (CSV)</a> · <a href="alpha-trials.csv" download="">Alpha (CSV)</a> · <a href="weighted-trials.csv" download="">Weighted (CSV)</a> · Winners, top training settings and baselines on half B and 2019–2026: <a href="sortino-evaluation.csv" download="">Sortino</a>, <a href="alpha-evaluation.csv" download="">alpha</a>, <a href="weighted-evaluation.csv" download="">weighted</a> · <a href="summaries.json">Neighbour checks and summaries (JSON)</a></p>
-<p>Rates in the CSV files are decimals: 0.0111 is 1.11%.</p>
+<h2 id="columns">Columns</h2>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Column</th>
+<th scope="col">What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kind, Parameter, Range, Meaning</td>
+<td>A strategy parameter, the values the search could give it, and what it controls. 0/1 parameters switch a feature off or on; sizes are multiples of the account’s equity.</td>
+</tr>
+<tr>
+<td>Objective, What it maximizes, Extra limit</td>
+<td>The score each search maximized on half A over 1995–2018, and its limits beyond the beta band and wipe-out cap that all three share.</td>
+</tr>
+<tr>
+<td>Bars, Buy signals, Sell signals, Between trades</td>
+<td>The winner’s choices: daily or weekly bars; the position and hold after each kind of signal (“Ignored” means no trade); the position the rest of the time.</td>
+</tr>
+<tr>
+<td>Strategy</td>
+<td>The row’s rule. Winners are named by objective; “80% stock, re-sized yearly” holds 80% of the account in the stock and resets it to 80% every 52 weeks, with no signal.</td>
+</tr>
+<tr>
+<td>CAGR</td>
+<td>Compound annual growth rate of the portfolio: (ending value ÷ starting value) ^ (1 ÷ years) − 1.</td>
+</tr>
+<tr>
+<td>Sharpe</td>
+<td>Mean daily portfolio return ÷ standard deviation of daily returns × √252, with a 0% risk-free rate.</td>
+</tr>
+<tr>
+<td>Sortino</td>
+<td>Mean daily return ÷ downside deviation × √252. Downside deviation is the root mean square of daily returns with gains counted as zero, so only losses count as risk.</td>
+</tr>
+<tr>
+<td>Alpha per year</td>
+<td>Annual return that beta does not explain: 252 × (mean daily return − beta × mean benchmark return), in percent. The benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way as the portfolio.</td>
+</tr>
+<tr>
+<td>Beta</td>
+<td>Covariance of the portfolio’s daily returns with the benchmark’s ÷ the benchmark’s variance. 1 moves one for one with it; 0.8 moves 80% as much.</td>
+</tr>
+<tr>
+<td>Max drawdown</td>
+<td>Largest fall in portfolio value from a running peak, as a share of that peak.</td>
+</tr>
+<tr>
+<td>Half A, Half B</td>
+<td>Sortino over 1995–2018 on the random half of the stocks the search used (A) and on the other half (B).</td>
+</tr>
+<tr>
+<td>2019–2026, all stocks</td>
+<td>Sortino from January 2, 2019 to December 2, 2026 on every stock, which the search never scored.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each run’s full report has the same statistics for every setting checked, the neighbour check, the best 20 trials and a definition of every column.</p>
+<h2 id="reports-and-downloads">Reports and downloads</h2>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Objective</th>
+<th scope="col">Full report</th>
+<th scope="col">Every trial</th>
+<th scope="col">Checks on half B and 2019–2026</th>
+<th scope="col">Neighbour check</th>
+<th scope="col">Summary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sortino</td>
+<td><a href="sortino/report.html">Report</a></td>
+<td><a href="sortino/trials.csv" download="">CSV</a></td>
+<td><a href="sortino/evaluation.csv" download="">CSV</a></td>
+<td><a href="sortino/stability.csv" download="">CSV</a></td>
+<td><a href="sortino/summary.json">JSON</a></td>
+</tr>
+<tr>
+<td>Alpha</td>
+<td><a href="alpha/report.html">Report</a></td>
+<td><a href="alpha/trials.csv" download="">CSV</a></td>
+<td><a href="alpha/evaluation.csv" download="">CSV</a></td>
+<td><a href="alpha/stability.csv" download="">CSV</a></td>
+<td><a href="alpha/summary.json">JSON</a></td>
+</tr>
+<tr>
+<td>Weighted</td>
+<td><a href="weighted/report.html">Report</a></td>
+<td><a href="weighted/trials.csv" download="">CSV</a></td>
+<td><a href="weighted/evaluation.csv" download="">CSV</a></td>
+<td><a href="weighted/stability.csv" download="">CSV</a></td>
+<td><a href="weighted/summary.json">JSON</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Rates in the CSV files are decimals: 0.0111 is 1.11%. The first attempts with a 40% drawdown limit had no feasible trial; they are not published.</p>
 <h2 id="reproduce">Reproduce</h2>
 <pre><code class="language-sh">python3 -m pip install -r optimizer/requirements.txt
 python3 -m optimizer timed &lt;snapshot&gt; --output-dir &lt;dir&gt; --objective constrained --maximize sortino \
@@ -327,7 +429,7 @@ python3 -m optimizer timed &lt;snapshot&gt; --output-dir &lt;dir&gt; --objective
   --max-drawdown 0.45 --trials 300 --seed 7
 python3 -m optimizer timed &lt;snapshot&gt; --output-dir &lt;dir&gt; --objective weighted --trials 300 --seed 7
 </code></pre>
-<p>Each run takes 5–9 minutes on 10 cores. The code is in <a href="https://github.com/BichengWang/quant-research/blob/main/optimizer/timed.py"><code>optimizer/timed.py</code></a>.</p>
+<p>Each run takes 5–9 minutes on 10 cores and writes <code>report.html</code> beside its CSV files; <code>python3 -m optimizer report &lt;dir&gt; --site-root ../../../</code> renders it for the site. The code is in <a href="https://github.com/BichengWang/quant-research/blob/main/optimizer/timed.py"><code>optimizer/timed.py</code></a> and <a href="https://github.com/BichengWang/quant-research/blob/main/optimizer/timed_report.py"><code>optimizer/timed_report.py</code></a>.</p>
 <h2 id="limits">Limits</h2>
 <ul>
 <li><strong>Survivorship.</strong> The roster is the stocks in the S&amp;P 500 on December 2, 2026, replayed backward, including over 2019–2026. Stocks that fell out of the index are missing.</li>

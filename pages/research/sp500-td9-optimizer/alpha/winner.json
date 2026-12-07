@@ -1,0 +1,37 @@
+{
+  "trial": 237,
+  "params": {
+    "b_weekly": 1,
+    "b_buy": 0,
+    "b_sell": 1,
+    "x_base": 1.0,
+    "h_sell": 7,
+    "x_sell": -0.1499999999999999
+  },
+  "label": "weekly: sell \u2192 -0.15\u00d7 for 7; between 1.00\u00d7",
+  "train_value": 0.007594076044078465,
+  "feasible": true,
+  "train_metrics": {
+    "cagr": 0.13911114577023365,
+    "sharpe": 0.8502319376612065,
+    "sortino": 1.241208011390029,
+    "alpha": 0.007594076044078465,
+    "beta": 0.8169083746170727,
+    "max_drawdown": 0.3861082427719942,
+    "wiped_share": 0.0,
+    "time_in_market": 1.0,
+    "gross_exposure": 0.8756218305370287,
+    "median_stock_cagr": 0.10425620227886401,
+    "median_stock_drawdown": 0.6614066474287983,
+    "beat_share": 0.24166666666666667,
+    "stocks": 240
+  },
+  "deflated_sharpe": {
+    "n_trials": 300,
+    "sharpe": 0.8502319376612064,
+    "skew": 0.027905142305365387,
+    "kurtosis": 9.447264558289671,
+    "dsr": 0.8720132539464076,
+    "expected_max_sharpe": 0.6176920798389212
+  }
+}

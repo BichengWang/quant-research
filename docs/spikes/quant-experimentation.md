@@ -38,7 +38,7 @@ Use standard daily or weekly candles and the native Strategy Report. [Deep Backt
 
 Freeze the strategy settings for parity; do not retune them across platforms.
 
-1. Compare one fixed-share setup on **STX daily**, then the frozen **QQQ and SPY weekly 100% buy / 10% trim** variant. Match the listing, regular session, available warm-up, and date range. Include the [holiday-shortened-week case](../../tests/test_td9.py#L10) and verify a nine-count triggers only once.
+1. Compare one fixed-share setup on **STX daily**, then the frozen **QQQ and SPY weekly 100% buy / 10% trim** variant. Match the listing, regular session, available warm-up, and date range. Include the [holiday-shortened-week case](../../tests/quant_research/test_td9.py#L10) and verify a nine-count triggers only once.
 2. Compare **setup dates and directions first**. Calculate only on confirmed bars. Match the [dividend-adjustment convention](https://www.tradingview.com/support/solutions/43000590597-how-to-adjust-data-for-dividends/) for the signal; do not assume a dividend-adjusted chart also supplies the raw opens the Python replay uses for fills.
 3. Then compare **fill date, side, whole-share quantity, and price** where the inputs match. Leave Pine’s same-close fill option off so a close-confirmed market order goes to the next open. Weekly fills should land on the first actual session. Compare P&L only after accounting for sizing, dividends, and fees; the local ratio rule sizes buys at the execution open, so an order sized at Pine’s signal close can legitimately differ on a gap.
 

@@ -6,13 +6,13 @@ from bisect import bisect_right
 from collections import Counter
 from dataclasses import asdict, fields
 from datetime import date, timedelta
-from html import escape
 from itertools import pairwise
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .engine import Execution, Fill, Summary, simulate, strategy_orders
 from .market import Bar, load_csv
+from .report import STANDARD, Report, Section, Table
 from .snapshot import Calendar, checked_bytes, digest, json_bytes
 from .td9 import Period, Sizing, Timed, signals_at_open
 
@@ -102,34 +102,29 @@ def score(member, bars: list[Bar], calendar: Calendar, end: date,
 
 
 def render_html(path: Path, manifest: dict, rows: list[dict]) -> None:
-    def cell(column, value):
-        if value is None:
-            return "—"
-        if column in {"total_return", "benchmark_return", "cagr", "alpha", "max_drawdown"}:
-            return f"{value:.2%}"
-        if isinstance(value, float):
-            return f"{value:,.2f}"
-        return escape(str(value))
-
-    source = escape(manifest["price_source"])
-    universe = escape(manifest["universe_source"])
     stats = manifest["counts"]
-    head = "".join(f'<th scope="col">{column.replace("_", " ")}</th>' for column in WEB_COLUMNS)
-    body = "\n".join("<tr>" + "".join(f"<td>{cell(k, row.get(k))}</td>" for k in WEB_COLUMNS) + "</tr>"
-                     for row in rows)
-    path.write_text(f'''<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TD9 ticker screen</title>
-<style>:root{{color-scheme:light dark}}body{{font:1rem system-ui;margin:1.5rem}}table{{border-collapse:collapse;font-variant-numeric:tabular-nums}}td,th{{white-space:nowrap;border-bottom:1px solid GrayText;padding:.4rem;text-align:right}}td:first-child,th:first-child{{text-align:left}}.scroll{{overflow:auto}}</style>
-<h1>TD9 ticker screen</h1>
-<p>{stats['scored'] + stats['no_trades']} scored / {stats['requested']} requested · {stats['unscored']} unscored · {stats['gapped_inputs']} gapped inputs</p>
-<p>{manifest['period'].title()} setup · {escape(manifest['strategy'])} · cutoff {manifest['end']} · independent accounts</p>
-<p>Roster: {universe} ({manifest['universe_as_of']}). Prices: {source}.</p>
-<p>Each row uses its own available history. The benchmark is buy-and-hold of the same security; alpha and beta are not relative to SPY. For gapped replays, Sharpe, alpha and beta exclude returns spanning missing sessions. Drawdown uses observed closes. Replaying today's constituents does not measure the historical index.</p>
-<p><a href="metrics.csv">Metrics</a> · <a href="coverage.csv">Coverage and exceptions</a> · <a href="fills.csv">Fills</a> · <a href="manifest.json">Run manifest</a></p>
-<div class="scroll" role="region" aria-label="Per-security metrics" tabindex="0"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>
-</html>
-''', encoding="utf-8")
+    columns = tuple(STANDARD[key] for key in WEB_COLUMNS)
+    report = Report(
+        title="TD9 ticker screen",
+        summary=(
+            (f"{stats['scored'] + stats['no_trades']} scored / {stats['requested']} requested · "
+             f"{stats['unscored']} unscored · {stats['gapped_inputs']} gapped inputs"),
+            (f"{manifest['period'].title()} setup · {manifest['strategy']} · cutoff {manifest['end']} · "
+             "independent accounts"),
+            (f"Roster: {manifest['universe_source']} ({manifest['universe_as_of']}). "
+             f"Prices: {manifest['price_source']}."),
+        ),
+        sections=(Section(
+            "Per-security metrics",
+            (("Each row uses its own available history. The benchmark is buy-and-hold of the same security; "
+              "alpha and beta are not relative to SPY. For gapped replays, Sharpe, Sortino, alpha and beta "
+              "exclude returns spanning missing sessions. Drawdown uses observed closes. Replaying today's "
+              "constituents does not measure the historical index."),),
+            Table(columns, rows)),),
+        downloads=(("Metrics", "metrics.csv"), ("Coverage and exceptions", "coverage.csv"),
+                   ("Fills", "fills.csv"), ("Run manifest", "manifest.json")),
+    )
+    path.write_text(report.html(), encoding="utf-8")
 
 
 def replay(snapshot: Path, output: Path, period: Period, strategy: Sizing | Timed,
@@ -174,7 +169,7 @@ def replay(snapshot: Path, output: Path, period: Period, strategy: Sizing | Time
                         **{"timed" if isinstance(strategy, Timed) else "sizing": asdict(strategy)},
                         execution=asdict(execution), allow_gaps=allow_gaps,
                         code_sha256={name: digest(Path(__file__).with_name(name).read_bytes()) for name in
-                                     ("batch.py", "engine.py", "market.py", "snapshot.py", "td9.py")},
+                                     ("batch.py", "engine.py", "market.py", "report.py", "snapshot.py", "td9.py")},
                         counts={"requested": len(rows), **{k: outcomes[k] for k in ("scored", "no_trades", "unscored")},
                                 "gapped_inputs": sum(row["input_status"] == "gapped" for row in rows),
                                 "stale_inputs": sum(bool(row.get("trailing_sessions")) for row in rows)})

@@ -27,6 +27,7 @@
           <li><a href="#results-at-1">Results at 1×</a></li>
           <li><a href="#results-at-a-beta-of-10">Results at a beta of 1.0</a></li>
           <li><a href="#what-each-signal-did-over-the-next-9-bars">What each signal did over the next 9 bars</a></li>
+          <li><a href="#columns">Columns</a></li>
           <li><a href="#how-the-test-worked">How the test worked</a></li>
           <li><a href="#coverage-and-limits">Coverage and limits</a></li>
           <li><a href="#sources">Sources</a></li>
@@ -499,6 +500,95 @@
 <li><strong>Sell signals came before weaker stretches, but not before declines.</strong> After a sell signal, stocks still rose 0.42% over 9 days and 2.64% over 9 weeks on average, so shorting them lost money.</li>
 <li><strong>Weekly buy signals led the strongest stretches.</strong> The edge held in 66% of stocks and 22 of 32 years, but this test only includes companies that are in the index today. A stock that fell nine weeks running and never recovered is less likely to be on today’s roster, so these returns are biased upward.</li>
 </ul>
+<h2 id="columns">Columns</h2>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Column</th>
+<th scope="col">What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bars</td>
+<td>Daily: each bar is a trading day. Weekly: each bar is a calendar week, and trades fill at the week’s first open.</td>
+</tr>
+<tr>
+<td>Strategy</td>
+<td>Long, short, long-short or buy-and-hold, as defined in the first table.</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>1×: 100% of equity per trade. Scaled: the trade size multiplied by 1 ÷ the stock’s 1× beta, at most 3×. Stock + strategy: (1 − beta) of the stock held at all times, with the strategy on top.</td>
+</tr>
+<tr>
+<td>CAGR</td>
+<td>Median across stocks of the account’s compound annual growth rate: (ending equity ÷ $100,000) ^ (1 ÷ years) − 1. A wiped-out account counts as −100%.</td>
+</tr>
+<tr>
+<td>Sharpe</td>
+<td>Median of each account’s mean daily return ÷ standard deviation of daily returns × √252, with a 0% risk-free rate.</td>
+</tr>
+<tr>
+<td>Sortino</td>
+<td>Median of each account’s mean daily return ÷ downside deviation × √252. Downside deviation is the root mean square of daily returns with gains counted as zero.</td>
+</tr>
+<tr>
+<td>Alpha per year</td>
+<td>Median of 252 × (mean daily return − beta × the stock’s mean daily total return), in percent: annual return that beta to the same stock does not explain.</td>
+</tr>
+<tr>
+<td>Beta</td>
+<td>Median of the covariance of the account’s daily returns with the stock’s total return ÷ the variance of the stock’s.</td>
+</tr>
+<tr>
+<td>Max drawdown</td>
+<td>Median of each account’s largest fall from a running peak, as a share of that peak. A wiped-out account counts as 100%.</td>
+</tr>
+<tr>
+<td>Beat buy-and-hold</td>
+<td>Accounts whose total return beat the stock’s own total return with dividends reinvested, out of all accounts replayed.</td>
+</tr>
+<tr>
+<td>Wiped out</td>
+<td>Accounts whose position lost all their equity; the replay stops there.</td>
+</tr>
+<tr>
+<td>Leverage or added stock</td>
+<td>Median position as a multiple of equity: during a scaled trade, or the stock held under the strategy.</td>
+</tr>
+<tr>
+<td>Events</td>
+<td>TD9 signals with 9 bars of prices after them.</td>
+</tr>
+<tr>
+<td>Share of bars in a trade</td>
+<td>Events × 9 ÷ all bars: roughly the share of time a strategy acting on that signal holds a position.</td>
+</tr>
+<tr>
+<td>Mean return</td>
+<td>Average open-to-open return over the 9 bars after a signal, before costs.</td>
+</tr>
+<tr>
+<td>Mean excess</td>
+<td>Mean return minus the same stock’s average return over every 9-bar window.</td>
+</tr>
+<tr>
+<td>Hit rate</td>
+<td>Share of events whose 9-bar return was positive after buy signals, or negative after sell signals.</td>
+</tr>
+<tr>
+<td>Stocks with favorable excess</td>
+<td>Share of stocks whose average excess was positive after buy signals, or negative after sell signals.</td>
+</tr>
+<tr>
+<td>Years with favorable excess</td>
+<td>Calendar years whose average excess had the favorable sign, out of years with events.</td>
+</tr>
+</tbody>
+</table>
+</div>
 <h2 id="how-the-test-worked">How the test worked</h2>
 <p>Signals use adjusted closes; trades fill at the opening price with a $1 fee and $0.01 adverse slippage per split-adjusted share. Long trades use all available equity. Shorts sell shares worth the account’s equity, receive the sale proceeds as cash and pay dividends on the ex-date; short borrow fees and recalls are not modeled. Sharpe and Sortino assume a 0% risk-free rate; alpha and beta are measured against the same stock’s total-return buy-and-hold.</p>
 <p>To reproduce, run <code>python3 -m experiments.td9_timed.study &lt;snapshot&gt; --output &lt;dir&gt;</code> from the repository root (<a href="https://github.com/BichengWang/quant-research/blob/main/experiments/td9_timed"><code>experiments/td9_timed/</code></a>). <code>--hold</code> changes the 9-bar hold, <code>--target-beta</code> the beta of the resized runs, <code>--max-leverage</code> the cap (default 3) and <code>--borrow-apr</code> the loan rate (default 0.05). The CSV labels each row by <code>strategy</code> (long, short, long-short, buy-and-hold) and <code>sizing</code> (1x, scaled, with-stock). The same strategies run on single tickers or a frozen universe with <code>python3 -m quant_research run</code> or <code>batch</code>: <code>--hold 9 --on-buy-pct 100</code> is long, <code>--hold 9 --on-sell-pct -100</code> is short, and both flags together are long-short.</p>

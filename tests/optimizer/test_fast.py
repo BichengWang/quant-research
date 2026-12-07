@@ -1,31 +1,18 @@
 import csv
-import random
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from optimizer import td9
 from optimizer.fast import METRICS, Prices, simulate
+from optimizer.universe import Split
 from quant_research.engine import Execution, backtest
-from quant_research.market import Bar, save_csv
+from quant_research.market import save_csv
 from quant_research.snapshot import freeze
 from quant_research.td9 import Sizing, signals_at_open
 
-
-def random_walk(days, seed):
-    rng = random.Random(seed)
-    price, bars = 50.0, []
-    for i, day in enumerate(days):
-        opening = price * (1 + rng.gauss(0, 0.01))
-        price = max(1.0, opening * (1 + rng.gauss(0, 0.02)))
-        dividend = 0.3 if i % 63 == 40 else 0.0
-        bars.append(Bar(day, opening, price, price * (1 + i / 5000), dividend))
-    return bars
-
-
-def sessions(count, first=date(2010, 1, 4)):
-    return [first + timedelta(days=i) for i in range(count * 7 // 5 + 7) if i % 7 < 5][:count]
+from .synthetic import random_walk, sessions
 
 
 class FastReplayMatchesEngine(TestCase):
@@ -71,7 +58,7 @@ class StudySelectsOnTrainingOnly(TestCase):
                               price_source="test", data_dir=root, calendar_path=root / "calendar.csv",
                               snapshot_dir=root / "snapshots", end=days[-1])
             space = td9.Space(("daily",), (3, 4), (8, 9), (0.5, 1.0), (0.0, 0.1, 0.5))
-            split = td9.Split(days[700], days[701], 200)
+            split = Split(days[700], days[701], 200)
             execution = Execution()
             result = td9.run(snapshot, root / "out", space, split, execution, workers=1, progress=lambda _: None)
 

@@ -77,11 +77,34 @@ Sortino on 1995–2018, on the stocks the search used (half A) and the ones it d
 
 The weekly long rule from the 9-bar study (buy on a weekly buy signal, sell 9 weeks later, cash otherwise) had the best 2019–2026 Sortino of any setting evaluated there, 1.85, but a beta of 0.10 and a CAGR of 3.42%. The beta limit kept it out of the search results.
 
-## Downloads
+## Columns
 
-[Every trial, Sortino objective (CSV)](../../pages/research/sp500-td9-optimizer/sortino-trials.csv) · [Alpha (CSV)](../../pages/research/sp500-td9-optimizer/alpha-trials.csv) · [Weighted (CSV)](../../pages/research/sp500-td9-optimizer/weighted-trials.csv) · Winners, top training settings and baselines on half B and 2019–2026: [Sortino](../../pages/research/sp500-td9-optimizer/sortino-evaluation.csv), [alpha](../../pages/research/sp500-td9-optimizer/alpha-evaluation.csv), [weighted](../../pages/research/sp500-td9-optimizer/weighted-evaluation.csv) · [Neighbour checks and summaries (JSON)](../../pages/research/sp500-td9-optimizer/summaries.json)
+| Column | What it means |
+|---|---|
+| Kind, Parameter, Range, Meaning | A strategy parameter, the values the search could give it, and what it controls. 0/1 parameters switch a feature off or on; sizes are multiples of the account’s equity. |
+| Objective, What it maximizes, Extra limit | The score each search maximized on half A over 1995–2018, and its limits beyond the beta band and wipe-out cap that all three share. |
+| Bars, Buy signals, Sell signals, Between trades | The winner’s choices: daily or weekly bars; the position and hold after each kind of signal (“Ignored” means no trade); the position the rest of the time. |
+| Strategy | The row’s rule. Winners are named by objective; “80% stock, re-sized yearly” holds 80% of the account in the stock and resets it to 80% every 52 weeks, with no signal. |
+| CAGR | Compound annual growth rate of the portfolio: (ending value ÷ starting value) ^ (1 ÷ years) − 1. |
+| Sharpe | Mean daily portfolio return ÷ standard deviation of daily returns × √252, with a 0% risk-free rate. |
+| Sortino | Mean daily return ÷ downside deviation × √252. Downside deviation is the root mean square of daily returns with gains counted as zero, so only losses count as risk. |
+| Alpha per year | Annual return that beta does not explain: 252 × (mean daily return − beta × mean benchmark return), in percent. The benchmark is buy-and-hold of the same stocks with dividends reinvested, held the same way as the portfolio. |
+| Beta | Covariance of the portfolio’s daily returns with the benchmark’s ÷ the benchmark’s variance. 1 moves one for one with it; 0.8 moves 80% as much. |
+| Max drawdown | Largest fall in portfolio value from a running peak, as a share of that peak. |
+| Half A, Half B | Sortino over 1995–2018 on the random half of the stocks the search used (A) and on the other half (B). |
+| 2019–2026, all stocks | Sortino from January 2, 2019 to December 2, 2026 on every stock, which the search never scored. |
 
-Rates in the CSV files are decimals: 0.0111 is 1.11%.
+Each run’s full report has the same statistics for every setting checked, the neighbour check, the best 20 trials and a definition of every column.
+
+## Reports and downloads
+
+| Objective | Full report | Every trial | Checks on half B and 2019–2026 | Neighbour check | Summary |
+|---|---|---|---|---|---|
+| Sortino | [Report](../../pages/research/sp500-td9-optimizer/sortino/report.html) | [CSV](../../pages/research/sp500-td9-optimizer/sortino/trials.csv) | [CSV](../../pages/research/sp500-td9-optimizer/sortino/evaluation.csv) | [CSV](../../pages/research/sp500-td9-optimizer/sortino/stability.csv) | [JSON](../../pages/research/sp500-td9-optimizer/sortino/summary.json) |
+| Alpha | [Report](../../pages/research/sp500-td9-optimizer/alpha/report.html) | [CSV](../../pages/research/sp500-td9-optimizer/alpha/trials.csv) | [CSV](../../pages/research/sp500-td9-optimizer/alpha/evaluation.csv) | [CSV](../../pages/research/sp500-td9-optimizer/alpha/stability.csv) | [JSON](../../pages/research/sp500-td9-optimizer/alpha/summary.json) |
+| Weighted | [Report](../../pages/research/sp500-td9-optimizer/weighted/report.html) | [CSV](../../pages/research/sp500-td9-optimizer/weighted/trials.csv) | [CSV](../../pages/research/sp500-td9-optimizer/weighted/evaluation.csv) | [CSV](../../pages/research/sp500-td9-optimizer/weighted/stability.csv) | [JSON](../../pages/research/sp500-td9-optimizer/weighted/summary.json) |
+
+Rates in the CSV files are decimals: 0.0111 is 1.11%. The first attempts with a 40% drawdown limit had no feasible trial; they are not published.
 
 ## Reproduce
 
@@ -94,7 +117,7 @@ python3 -m optimizer timed <snapshot> --output-dir <dir> --objective constrained
 python3 -m optimizer timed <snapshot> --output-dir <dir> --objective weighted --trials 300 --seed 7
 ```
 
-Each run takes 5–9 minutes on 10 cores. The code is in [`optimizer/timed.py`](../../optimizer/timed.py).
+Each run takes 5–9 minutes on 10 cores and writes `report.html` beside its CSV files; `python3 -m optimizer report <dir> --site-root ../../../` renders it for the site. The code is in [`optimizer/timed.py`](../../optimizer/timed.py) and [`optimizer/timed_report.py`](../../optimizer/timed_report.py).
 
 ## Limits
 

@@ -1,9 +1,9 @@
 """Choose a sizing pair on training data, then score it on a later holdout."""
 
+from collections.abc import Mapping, Sequence
 from datetime import date
 from itertools import product
 from statistics import fmean
-from typing import Mapping, Sequence
 
 from quant_research.engine import Execution, backtest
 from quant_research.market import Bar

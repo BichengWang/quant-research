@@ -17,8 +17,9 @@ from quant_research.__main__ import (
 from quant_research.engine import Execution
 from quant_research.market import load_csv
 
-from . import td9, timed
+from . import td9, timed, timed_report
 from .pairs import optimize
+from .universe import Split
 
 
 def values(kind):
@@ -48,7 +49,7 @@ def main():
     grid = commands.add_parser("td9", help="search TD setup and buy/sell fractions over a frozen universe")
     grid.add_argument("snapshot", type=Path)
     grid.add_argument("--output-dir", type=Path, required=True)
-    space, split = td9.Space(), td9.Split()
+    space, split = td9.Space(), Split()
     grid.add_argument("--periods", type=values(str), default=space.periods, help="daily,weekly")
     grid.add_argument("--lags", type=values(int), default=space.lags, help="setup comparison lag (TD9: 4)")
     grid.add_argument("--counts", type=values(int), default=space.counts, help="setup length (TD9: 9)")
@@ -98,7 +99,15 @@ def main():
     execution_args(strat, json_output=False)
     strat.set_defaults(borrow_apr=0.05)
 
+    report = commands.add_parser("report", help="render the standard HTML report of a timed run directory")
+    report.add_argument("run", type=Path)
+    report.add_argument("--output", type=Path, help="HTML file to write (default: <run>/report.html)")
+    report.add_argument("--site-root", help="relative path from the report to the site root, e.g. ../../../")
+
     args = parser.parse_args()
+    if args.command == "report":
+        print(timed_report.build(args.run, args.output, args.site_root))
+        return
     try:
         execution = Execution(args.capital, args.fee, args.slippage, args.borrow_apr)
         if args.command == "timed":
@@ -108,7 +117,7 @@ def main():
                                 args.min_beta, args.max_beta, args.weights),
                 space=timed.Space(hold_max=args.max_hold, base_max=min(1.5, args.max_leverage),
                                   size_max=args.max_leverage, sell_min=-args.max_leverage),
-                split=td9.Split(args.train_end, args.holdout_start, args.min_sessions),
+                split=Split(args.train_end, args.holdout_start, args.min_sessions),
                 execution=execution, trials=args.trials, seed=args.seed, workers=args.workers, limit=args.limit)
             print_timed(result)
             return
@@ -116,7 +125,7 @@ def main():
             result = td9.run(
                 args.snapshot, args.output_dir,
                 td9.Space(args.periods, args.lags, args.counts, args.buy_pcts, args.sell_pcts),
-                td9.Split(args.train_end, args.holdout_start, args.min_sessions),
+                Split(args.train_end, args.holdout_start, args.min_sessions),
                 execution, args.workers, args.limit)
             print_holdout(result["summary"])
             return
