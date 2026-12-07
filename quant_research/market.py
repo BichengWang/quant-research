@@ -61,8 +61,8 @@ def save_csv(path: Path, bars: list[Bar]) -> None:
         writer.writerows((b.day, b.open, b.close, b.adjusted_close, b.dividend) for b in bars)
 
 
-def fetch_yahoo(symbol: str, start: date, end: date) -> list[Bar]:
-    """Fetch daily US equity bars with an inclusive end date and ex-date dividends."""
+def yahoo_chart(symbol: str, start: date, end: date) -> dict:
+    """Return Yahoo's raw daily chart result (quotes, adjusted closes, dividends) through `end`."""
     if start > end:
         raise ValueError("start must not be after end")
     eastern = ZoneInfo("America/New_York")
@@ -77,7 +77,12 @@ def fetch_yahoo(symbol: str, start: date, end: date) -> list[Bar]:
         chart = json.load(response)["chart"]
     if not chart.get("result"):
         raise ValueError(f"{symbol}: {chart.get('error') or 'no price history returned'}")
-    result = chart["result"][0]
+    return chart["result"][0]
+
+
+def fetch_yahoo(symbol: str, start: date, end: date) -> list[Bar]:
+    """Fetch daily US equity bars with an inclusive end date and ex-date dividends."""
+    result = yahoo_chart(symbol, start, end)
     exchange = ZoneInfo(result["meta"]["exchangeTimezoneName"])
 
     def trading_day(timestamp):
