@@ -81,12 +81,12 @@ def print_summary(symbol: str, result: Summary):
 
     print(f"{symbol:6} {result.first_day} to {result.last_day}  "
           f"{result.total_return:+8.2%}  {result.max_drawdown:7.2%}  "
-          f"{number(result.sharpe, '6.2f'):>6}  {number(result.alpha, '+7.2%'):>8}  "
+          f"{number(result.sharpe, '6.2f'):>6}  {number(result.sortino, '7.2f'):>7}  {number(result.alpha, '+7.2%'):>8}  "
           f"{number(result.beta, '6.2f'):>6}  {result.orders:5d}")
 
 
 def print_header():
-    print("Ticker Actual dates                 Return   Max DD  Sharpe     Alpha    Beta  Fills")
+    print("Ticker Actual dates                 Return   Max DD  Sharpe  Sortino     Alpha    Beta  Fills")
 
 
 def main():

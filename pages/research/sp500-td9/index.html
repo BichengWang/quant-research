@@ -31,7 +31,7 @@
         </ul>
       </nav>
 <h2 id="results-across-tickers">Results across tickers</h2>
-<p>Risk and return columns show cross-sectional medians. <a href="metrics.csv" download="">Download per-ticker metrics (CSV)</a></p>
+<p>Risk and return columns show cross-sectional medians. Alpha is annualized and shown in percent: −0.39% means 0.39 percentage points a year below what the strategy’s beta to its own stock explains. Sortino is like Sharpe but divides by the deviation of negative daily returns only. <a href="metrics.csv" download="">Download per-ticker metrics (CSV)</a></p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
 <table>
 <thead>
@@ -39,7 +39,8 @@
 <th scope="col">Strategy</th>
 <th style="text-align:right" scope="col">CAGR</th>
 <th style="text-align:right" scope="col">Sharpe</th>
-<th style="text-align:right" scope="col">Alpha</th>
+<th style="text-align:right" scope="col">Sortino</th>
+<th style="text-align:right" scope="col">Alpha per year</th>
 <th style="text-align:right" scope="col">Beta</th>
 <th style="text-align:right" scope="col">Max drawdown</th>
 <th style="text-align:right" scope="col">Beat buy-and-hold</th>
@@ -50,6 +51,7 @@
 <td>Daily 100% / 10%</td>
 <td style="text-align:right">11.13%</td>
 <td style="text-align:right">0.52</td>
+<td style="text-align:right">0.76</td>
 <td style="text-align:right">−0.39%</td>
 <td style="text-align:right">0.89</td>
 <td style="text-align:right">68.30%</td>
@@ -59,6 +61,7 @@
 <td>Weekly 100% / 10%</td>
 <td style="text-align:right">9.17%</td>
 <td style="text-align:right">0.47</td>
+<td style="text-align:right">0.70</td>
 <td style="text-align:right">−0.46%</td>
 <td style="text-align:right">0.78</td>
 <td style="text-align:right">64.71%</td>
@@ -68,6 +71,7 @@
 <td>Weekly 75% / 25%</td>
 <td style="text-align:right">7.26%</td>
 <td style="text-align:right">0.45</td>
+<td style="text-align:right">0.67</td>
 <td style="text-align:right">−0.39%</td>
 <td style="text-align:right">0.57</td>
 <td style="text-align:right">55.87%</td>
@@ -77,6 +81,7 @@
 <td>Weekly 50% / 50%</td>
 <td style="text-align:right">4.42%</td>
 <td style="text-align:right">0.40</td>
+<td style="text-align:right">0.60</td>
 <td style="text-align:right">−0.17%</td>
 <td style="text-align:right">0.32</td>
 <td style="text-align:right">40.42%</td>
@@ -86,6 +91,7 @@
 <td>Weekly fixed 100 shares</td>
 <td style="text-align:right">0.17%</td>
 <td style="text-align:right">0.20</td>
+<td style="text-align:right">0.29</td>
 <td style="text-align:right">−0.03%</td>
 <td style="text-align:right">0.01</td>
 <td style="text-align:right">4.23%</td>
@@ -146,7 +152,8 @@
 <th style="text-align:right" scope="col">Train Sharpe</th>
 <th style="text-align:right" scope="col">Holdout CAGR</th>
 <th style="text-align:right" scope="col">Sharpe</th>
-<th style="text-align:right" scope="col">Alpha</th>
+<th style="text-align:right" scope="col">Sortino</th>
+<th style="text-align:right" scope="col">Alpha per year</th>
 <th style="text-align:right" scope="col">Beta</th>
 <th style="text-align:right" scope="col">Max drawdown</th>
 <th style="text-align:right" scope="col">Beat buy-and-hold</th>
@@ -160,6 +167,7 @@
 <td style="text-align:right">0.54</td>
 <td style="text-align:right">13.27%</td>
 <td style="text-align:right">0.56</td>
+<td style="text-align:right">0.80</td>
 <td style="text-align:right">0.00%</td>
 <td style="text-align:right">1.00</td>
 <td style="text-align:right">52.45%</td>
@@ -172,6 +180,7 @@
 <td style="text-align:right">0.53</td>
 <td style="text-align:right">11.13%</td>
 <td style="text-align:right">0.50</td>
+<td style="text-align:right">0.72</td>
 <td style="text-align:right">−1.59%</td>
 <td style="text-align:right">0.98</td>
 <td style="text-align:right">52.01%</td>
@@ -184,6 +193,7 @@
 <td style="text-align:right">0.52</td>
 <td style="text-align:right">10.80%</td>
 <td style="text-align:right">0.49</td>
+<td style="text-align:right">0.70</td>
 <td style="text-align:right">−1.75%</td>
 <td style="text-align:right">0.98</td>
 <td style="text-align:right">51.86%</td>
@@ -196,6 +206,7 @@
 <td style="text-align:right">0.29</td>
 <td style="text-align:right">0.52%</td>
 <td style="text-align:right">0.12</td>
+<td style="text-align:right">0.18</td>
 <td style="text-align:right">0.00%</td>
 <td style="text-align:right">0.14</td>
 <td style="text-align:right">21.88%</td>
@@ -208,6 +219,7 @@
 <td style="text-align:right">0.52</td>
 <td style="text-align:right">10.61%</td>
 <td style="text-align:right">0.48</td>
+<td style="text-align:right">0.70</td>
 <td style="text-align:right">−1.58%</td>
 <td style="text-align:right">0.96</td>
 <td style="text-align:right">51.10%</td>
@@ -220,6 +232,7 @@
 <td style="text-align:right">0.51</td>
 <td style="text-align:right">10.60%</td>
 <td style="text-align:right">0.48</td>
+<td style="text-align:right">0.70</td>
 <td style="text-align:right">−1.45%</td>
 <td style="text-align:right">0.96</td>
 <td style="text-align:right">50.54%</td>
@@ -232,6 +245,7 @@
 <td style="text-align:right">0.31</td>
 <td style="text-align:right">1.29%</td>
 <td style="text-align:right">0.43</td>
+<td style="text-align:right">0.64</td>
 <td style="text-align:right">+0.17%</td>
 <td style="text-align:right">0.07</td>
 <td style="text-align:right">6.95%</td>
@@ -244,6 +258,7 @@
 <td style="text-align:right">0.47</td>
 <td style="text-align:right">6.85%</td>
 <td style="text-align:right">0.42</td>
+<td style="text-align:right">0.61</td>
 <td style="text-align:right">0.00%</td>
 <td style="text-align:right">0.60</td>
 <td style="text-align:right">41.35%</td>
@@ -256,6 +271,7 @@
 <td style="text-align:right">0.47</td>
 <td style="text-align:right">6.57%</td>
 <td style="text-align:right">0.41</td>
+<td style="text-align:right">0.61</td>
 <td style="text-align:right">0.00%</td>
 <td style="text-align:right">0.58</td>
 <td style="text-align:right">40.03%</td>
@@ -268,6 +284,7 @@
 <td style="text-align:right">0.47</td>
 <td style="text-align:right">5.33%</td>
 <td style="text-align:right">0.42</td>
+<td style="text-align:right">0.62</td>
 <td style="text-align:right">0.00%</td>
 <td style="text-align:right">0.47</td>
 <td style="text-align:right">33.71%</td>
@@ -280,6 +297,7 @@
 <td style="text-align:right">0.27</td>
 <td style="text-align:right">0.59%</td>
 <td style="text-align:right">0.36</td>
+<td style="text-align:right">0.53</td>
 <td style="text-align:right">+0.14%</td>
 <td style="text-align:right">0.03</td>
 <td style="text-align:right">4.28%</td>
@@ -292,6 +310,7 @@
 <td style="text-align:right">0.51</td>
 <td style="text-align:right">10.20%</td>
 <td style="text-align:right">0.50</td>
+<td style="text-align:right">0.71</td>
 <td style="text-align:right">−1.19%</td>
 <td style="text-align:right">0.87</td>
 <td style="text-align:right">47.30%</td>
@@ -304,6 +323,7 @@
 <td style="text-align:right">0.45</td>
 <td style="text-align:right">6.84%</td>
 <td style="text-align:right">0.42</td>
+<td style="text-align:right">0.63</td>
 <td style="text-align:right">+0.29%</td>
 <td style="text-align:right">0.57</td>
 <td style="text-align:right">39.46%</td>
@@ -312,7 +332,7 @@
 </tbody>
 </table>
 </div>
-<p>All columns are medians across stocks except the beat share. Three patterns held:</p>
+<p>All columns are medians across stocks except the beat share. Alpha is annualized and in percent. A median alpha of exactly 0.00% means the middle of the distribution fell on stocks that never traded in the holdout, whose alpha is zero. Three patterns held:</p>
 <ul>
 <li><strong>Selling on a sell setup cost return.</strong> For daily TD9 with a 100% buy, training median Sharpe fell at every step from a 0% sell (0.52) to a 100% sell (0.32), and CAGR fell from 11.24% to 4.83%. Weekly TD9 showed the same order. Most best settings sell nothing, so they amount to buy-and-hold that starts at the first buy setup.</li>
 <li><strong>Lag and count barely mattered.</strong> The top settings differed in training median Sharpe by less than 0.01, and none reached buy-and-hold’s 0.54.</li>

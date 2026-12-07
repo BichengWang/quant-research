@@ -28,7 +28,7 @@ from .fast import METRICS, Prices, hold, simulate
 
 # Statistics aggregated per setting. "beat" is the share of names whose total return beat
 # the same name's buy-and-hold over the same window; "calmar" is CAGR over max drawdown.
-STATS = ("cagr", "sharpe", "alpha", "beta", "max_drawdown", "calmar", "beat", "orders")
+STATS = ("cagr", "sharpe", "sortino", "alpha", "beta", "max_drawdown", "calmar", "beat", "orders")
 OBJECTIVES = ("cagr", "sharpe", "alpha", "calmar", "beat")
 COLUMN = {name: i for i, name in enumerate(METRICS)}
 TD9 = (4, 9)
@@ -176,7 +176,7 @@ def summarize(metrics: np.ndarray) -> dict[str, np.ndarray]:
     calmar[np.isnan(get("cagr"))] = np.nan
     scored = ~np.isnan(get("total_return"))
     beat = np.where(scored, get("total_return") > get("benchmark_return"), np.nan)
-    columns = {name: get(name) for name in ("cagr", "sharpe", "alpha", "beta", "max_drawdown", "orders")}
+    columns = {name: get(name) for name in ("cagr", "sharpe", "sortino", "alpha", "beta", "max_drawdown", "orders")}
     columns.update(calmar=calmar, beat=beat)
     out = {}
     with warnings.catch_warnings():

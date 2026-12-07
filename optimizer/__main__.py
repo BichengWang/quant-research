@@ -101,9 +101,9 @@ def main():
 
 
 def print_holdout(summary):
-    print(f"{'Holdout medians':52} {'CAGR':>7} {'Sharpe':>6} {'Alpha':>7} {'Beta':>5} {'MaxDD':>6} {'Beat':>5}")
+    print(f"{'Holdout medians':52} {'CAGR':>7} {'Sharpe':>6} {'Sortino':>7} {'Alpha':>7} {'Beta':>5} {'MaxDD':>6} {'Beat':>5}")
     for row in summary:
-        print(f"{row['setting']:52} {row['holdout_cagr']:7.2%} {row['holdout_sharpe']:6.2f} "
+        print(f"{row['setting']:52} {row['holdout_cagr']:7.2%} {row['holdout_sharpe']:6.2f} {row['holdout_sortino']:7.2f} "
               f"{row['holdout_alpha']:+7.2%} {row['holdout_beta']:5.2f} {row['holdout_max_drawdown']:6.1%} "
               f"{row['holdout_beat']:5.0%}  {row['role']}")
 

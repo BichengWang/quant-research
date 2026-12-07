@@ -21,7 +21,7 @@ COVERAGE = (*IDENTITY, "outcome", "input_status", "detail", "first_day", "last_d
             "missing_sessions", "trailing_sessions", "price_sha256")
 METRICS = (*COVERAGE, *(field.name for field in fields(Summary) if field.name not in COVERAGE))
 WEB_COLUMNS = ("symbol", "outcome", "first_day", "last_day", "sessions", "missing_sessions",
-               "trailing_sessions", "total_return", "benchmark_return", "cagr", "sharpe", "alpha",
+               "trailing_sessions", "total_return", "benchmark_return", "cagr", "sharpe", "sortino", "alpha",
                "beta", "max_drawdown", "orders", "final_equity")
 
 
