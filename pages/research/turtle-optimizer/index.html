@@ -366,9 +366,10 @@
 <p>From the repository root, with <code>optimizer/requirements.txt</code> installed and the Turtle study's bars frozen (<code>python -m experiments.turtle.study --fetch</code>):</p>
 <pre><code class="language-sh">python -m optimizer turtle --output-dir data/turtle-optimizer/sharpe --maximize sharpe --max-drawdown 0.35 \
   --trials 300 --seed 7
-python -m unittest discover -s optimizer -t .
+python -m unittest discover -s tests -t .
 </code></pre>
-<p>The output directory has <code>winner.json</code> (written before anything else is evaluated), <code>trials.csv</code>, <code>evaluation.csv</code>, <code>stability.csv</code>, <code>holdout.png</code> and <code>summary.json</code>, which records the input and code hashes. <a href="trials.csv" download="">Download every trial (CSV)</a> · <a href="evaluation.csv" download="">Download the evaluation (CSV)</a> · <a href="stability.csv" download="">Download the neighbour checks (CSV)</a> · <a href="summary.json">Summary (JSON)</a></p>
+<p>The output directory has <code>winner.json</code> (written before anything else is evaluated), <code>trials.csv</code>, <code>evaluation.csv</code>, <code>stability.csv</code>, <code>holdout.png</code>, <code>summary.json</code>, which records the input and code hashes, and <code>report.html</code>. <code>python -m optimizer report &lt;dir&gt; --site-root ../../../</code> renders the report for the site. The code is in <a href="https://github.com/BichengWang/quant-research/blob/main/optimizer/turtle.py"><code>optimizer/turtle.py</code></a>, <a href="https://github.com/BichengWang/quant-research/blob/main/optimizer/turtle_report.py"><code>optimizer/turtle_report.py</code></a> and <a href="https://github.com/BichengWang/quant-research/blob/main/experiments/turtle/study.py"><code>experiments/turtle/study.py</code></a>.</p>
+<p><a href="sharpe/report.html">Full report</a> · <a href="sharpe/trials.csv" download="">Every trial (CSV)</a> · <a href="sharpe/evaluation.csv" download="">Evaluation (CSV)</a> · <a href="sharpe/stability.csv" download="">Neighbour checks (CSV)</a> · <a href="sharpe/summary.json">Summary (JSON)</a></p>
 <h2 id="coverage-and-limits">Coverage and limits</h2>
 <ul>
 <li><strong>One training window, one objective, one seed.</strong> Eleven training years contain one bear market, 2008. A Sharpe-maximizing search rewards whatever avoided it.</li>

@@ -1,4 +1,5 @@
 {
+  "search": "turtle",
   "objective": {
     "maximize": "sharpe",
     "max_drawdown": 0.35
@@ -107,8 +108,9 @@
     "^IRX": "8ab66c3003abbc77c2e4b29585cb2fc5dd52bd650428c16c37c6d59419095ae5"
   },
   "code_sha256": {
-    "optimizer/turtle.py": "6d0796eaa503eba7311901424338556725d42888ef1e8753a9ce34a66a412991",
+    "optimizer/turtle.py": "be3c217597fa6b21332a8af127365ec5326baf1f984dba378b9c53635aedcdb1",
+    "optimizer/turtle_report.py": "3a4ee8ea99aed0f5122eb471772e084a2c142d3061265a2cbccc02876941086a",
     "experiments/turtle/study.py": "95a993c16705a5263ffae578268f84acd51124e62cff410b54d4ed5409ec6e44"
   },
-  "minutes": 1.1282273652652899
+  "minutes": 1.7835096215169566
 }

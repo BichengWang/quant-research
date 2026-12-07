@@ -42,12 +42,12 @@ To add or edit a study, write `docs/spikes/<slug>.md`, run `uv run scripts/build
 
 ### Standard reports
 
-[`quant_research/report.py`](quant_research/report.py) renders every generated HTML report the same way: a summary, an "On this page" list, sections of tables, downloads, and a closing "Columns" section that defines each column once. Every column carries its definition, which also shows as a tooltip on its header; shared statistics such as CAGR, Sharpe, Sortino, alpha, beta and drawdown use one wording everywhere. `batch` writes one per screen, and each `optimizer timed` run writes `report.html` beside its CSV files. Re-render a run's report for the site with `python3 -m optimizer report <run-dir> --output pages/research/<slug>/<run>/report.html --site-root ../../../`, which links the site's stylesheet and index.
+[`quant_research/report.py`](quant_research/report.py) renders every generated HTML report the same way: a summary, an "On this page" list, sections of tables, downloads, and a closing "Columns" section that defines each column once. Every column carries its definition, which also shows as a tooltip on its header; shared statistics such as CAGR, Sharpe, Sortino, alpha, beta and drawdown use one wording everywhere. `batch` writes one per screen, and each `optimizer timed` or `optimizer turtle` run writes `report.html` beside its CSV files. Re-render a run's report for the site with `python3 -m optimizer report <run-dir> --output pages/research/<slug>/<run>/report.html --site-root ../../../`, which links the site's stylesheet and index.
 
 ### Tests
 
 ```sh
-python3 -m pip install -r optimizer/requirements.txt  # the optimizer tests need NumPy and Optuna
+python3 -m pip install -r optimizer/requirements.txt  # NumPy and Optuna; pandas, SciPy and Matplotlib for the Turtle search
 python3 -m unittest discover -s tests -t .
 python3 -m unittest discover -s experiments/<study>   # each study's own tests, with its requirements
 ```
@@ -137,7 +137,7 @@ python3 -m optimizer turtle --output-dir data/turtle-optimizer/sharpe --maximize
   --trials 300 --seed 7 --train-end 2018-12-31 --holdout-start 2019-01-02
 ```
 
-The output has the same files as `timed`, with the holdout replayed from cash for the winner, the next five training settings, the original systems at 1% and 0.25% risk, SPY and an equal-weight basket.
+The output has the same files as `timed` (`winner.json`, `trials.csv`, `evaluation.csv`, `stability.csv`, `summary.json`, `report.html`) plus `holdout.png`. With 23 ETFs there is no second half of the universe to check on, so the holdout years carry the check: they are replayed from cash for the winner, the next five training settings, the original systems at 1% and 0.25% risk, SPY and an equal-weight basket.
 
 ## Moomoo Algo
 

@@ -43,6 +43,7 @@ import pandas as pd
 from experiments.turtle import study
 from quant_research.snapshot import digest
 
+from . import turtle_report
 from .timed import deflated_sharpe, write_rows
 
 FAILSAFE_RATIO = 55 / 20
@@ -313,6 +314,7 @@ def run(raw: Path, output: Path, objective: Objective, *, space: Space | None = 
     write_rows(output / "stability.csv", stability)
 
     summary = {
+        "search": "turtle",
         "objective": asdict(objective), "space": asdict(space), "split": asdict(split), "cost_bp": cost_bp,
         "seed": seed, "trials": len(results), "feasible_trials": sum(r["feasible"] for r in results.values()),
         "winner": frozen,
@@ -320,10 +322,12 @@ def run(raw: Path, output: Path, objective: Objective, *, space: Space | None = 
                       "median_value": median(s["value"] for s in stability) if stability else None},
         "inputs_sha256": {s: digest(study.raw_path(raw, s).read_bytes()) for s in study.INPUTS},
         "code_sha256": {name: digest(path.read_bytes()) for name, path in (
-            ("optimizer/turtle.py", Path(__file__)), ("experiments/turtle/study.py", Path(study.__file__)))},
+            ("optimizer/turtle.py", Path(__file__)), ("optimizer/turtle_report.py", Path(turtle_report.__file__)),
+            ("experiments/turtle/study.py", Path(study.__file__)))},
         "minutes": (time.monotonic() - began) / 60,
     }
     (output / "summary.json").write_text(json.dumps(summary, indent=2, default=str) + "\n", encoding="utf-8")
+    turtle_report.build(output)
     return {"summary": summary, "evaluation": rows}
 
 

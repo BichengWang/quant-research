@@ -94,10 +94,12 @@ From the repository root, with `optimizer/requirements.txt` installed and the Tu
 ```sh
 python -m optimizer turtle --output-dir data/turtle-optimizer/sharpe --maximize sharpe --max-drawdown 0.35 \
   --trials 300 --seed 7
-python -m unittest discover -s optimizer -t .
+python -m unittest discover -s tests -t .
 ```
 
-The output directory has `winner.json` (written before anything else is evaluated), `trials.csv`, `evaluation.csv`, `stability.csv`, `holdout.png` and `summary.json`, which records the input and code hashes. [Download every trial (CSV)](../../pages/research/turtle-optimizer/trials.csv) · [Download the evaluation (CSV)](../../pages/research/turtle-optimizer/evaluation.csv) · [Download the neighbour checks (CSV)](../../pages/research/turtle-optimizer/stability.csv) · [Summary (JSON)](../../pages/research/turtle-optimizer/summary.json)
+The output directory has `winner.json` (written before anything else is evaluated), `trials.csv`, `evaluation.csv`, `stability.csv`, `holdout.png`, `summary.json`, which records the input and code hashes, and `report.html`. `python -m optimizer report <dir> --site-root ../../../` renders the report for the site. The code is in [`optimizer/turtle.py`](../../optimizer/turtle.py), [`optimizer/turtle_report.py`](../../optimizer/turtle_report.py) and [`experiments/turtle/study.py`](../../experiments/turtle/study.py).
+
+[Full report](../../pages/research/turtle-optimizer/sharpe/report.html) · [Every trial (CSV)](../../pages/research/turtle-optimizer/sharpe/trials.csv) · [Evaluation (CSV)](../../pages/research/turtle-optimizer/sharpe/evaluation.csv) · [Neighbour checks (CSV)](../../pages/research/turtle-optimizer/sharpe/stability.csv) · [Summary (JSON)](../../pages/research/turtle-optimizer/sharpe/summary.json)
 
 ## Coverage and limits
 

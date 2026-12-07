@@ -17,7 +17,7 @@ from quant_research.__main__ import (
 from quant_research.engine import Execution
 from quant_research.market import load_csv
 
-from . import td9, timed, timed_report
+from . import td9, timed, timed_report, turtle_report
 from .pairs import optimize
 from .universe import Split
 
@@ -99,7 +99,7 @@ def main():
     execution_args(strat, json_output=False)
     strat.set_defaults(borrow_apr=0.05)
 
-    report = commands.add_parser("report", help="render the standard HTML report of a timed run directory")
+    report = commands.add_parser("report", help="render the standard HTML report of a timed or turtle run directory")
     report.add_argument("run", type=Path)
     report.add_argument("--output", type=Path, help="HTML file to write (default: <run>/report.html)")
     report.add_argument("--site-root", help="relative path from the report to the site root, e.g. ../../../")
@@ -120,7 +120,9 @@ def main():
 
     args = parser.parse_args()
     if args.command == "report":
-        print(timed_report.build(args.run, args.output, args.site_root))
+        search = json.loads((args.run / "summary.json").read_text(encoding="utf-8")).get("search")
+        builder = turtle_report if search == "turtle" else timed_report
+        print(builder.build(args.run, args.output, args.site_root))
         return
     try:
         if args.command == "turtle":

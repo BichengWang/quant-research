@@ -60,6 +60,7 @@ class Search(TestCase):
             with (out / 'trials.csv').open() as file:
                 trials = list(csv.DictReader(file))
             winner = json.loads((out / 'winner.json').read_text())
+            report = (out / 'report.html').read_text()
 
         self.assertEqual(len(trials), 6)
         self.assertTrue(all(row['last_day'] <= '2008-12-31' for row in trials))
@@ -69,3 +70,5 @@ class Search(TestCase):
         self.assertIn('spy_buy_and_hold', [row['setting'] for row in result['evaluation']])
         self.assertTrue(all(row['holdout_first_day'] >= '2009-01-02' for row in result['evaluation']))
         self.assertEqual(winner['label'], result['evaluation'][0]['setting'])
+        self.assertIn(f"trial {winner['trial']}", report)
+        self.assertIn('Holdout results', report)
