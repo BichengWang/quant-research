@@ -1,0 +1,114 @@
+{
+  "objective": {
+    "maximize": "sharpe",
+    "max_drawdown": 0.35
+  },
+  "space": {
+    "entry_min": 10,
+    "entry_max": 120,
+    "risk_min": 0.001,
+    "risk_max": 0.01,
+    "stop_min": 0.5,
+    "stop_max": 4.0,
+    "add_min": 0.25,
+    "add_max": 2.0,
+    "units_max": 4
+  },
+  "split": {
+    "train_start": "2008-01-02",
+    "train_end": "2018-12-31",
+    "holdout_start": "2019-01-02"
+  },
+  "cost_bp": 5.0,
+  "seed": 7,
+  "trials": 300,
+  "feasible_trials": 239,
+  "winner": {
+    "trial": 184,
+    "params": {
+      "entry": 59,
+      "exit_share": 0.9406783543800606,
+      "skip": 0,
+      "risk": 0.003,
+      "stop_n": 2.0,
+      "add_n": 1.5,
+      "max_units": 1,
+      "shorts": 0
+    },
+    "rules": {
+      "entry": 59,
+      "exit": 56,
+      "skip_after_winner": false,
+      "failsafe": 55,
+      "n_length": 20,
+      "risk": 0.003,
+      "stop_n": 2.0,
+      "add_n": 1.5,
+      "max_units": 1,
+      "shorts": false,
+      "max_sector": 6,
+      "max_complex": 10,
+      "max_direction": 12
+    },
+    "label": "59/56, 0.30% risk, stop 2N, 1 unit, long only",
+    "train_value": 0.5579501749809106,
+    "feasible": true,
+    "train_metrics": {
+      "cagr": 0.09946816296722183,
+      "sharpe": 0.5579501749809106,
+      "sortino": 0.7756486341601572,
+      "volatility": 0.19664803932419495,
+      "max_drawdown": 0.3402050873020943,
+      "calmar": 0.2923770592498412,
+      "gross_exposure": 2.6481820820422506,
+      "trades": 379,
+      "wiped": false,
+      "first_day": "2008-01-02",
+      "last_day": "2018-12-31"
+    },
+    "deflated_sharpe": {
+      "n_trials": 300,
+      "sharpe": 0.5579501749809106,
+      "skew": -0.4646431667258179,
+      "kurtosis": 5.79665260603358,
+      "dsr": 0.41917669615598513,
+      "expected_max_sharpe": 0.620048740320006
+    }
+  },
+  "stability": {
+    "neighbours": 12,
+    "feasible": 9,
+    "median_value": 0.5326346612126754
+  },
+  "inputs_sha256": {
+    "SPY": "525914b66bad43963adbd71c677619a3e62c56dbadacf612bc237fcd69feb427",
+    "QQQ": "e0b1ff78e5756cf4756602cba776c2d63aa9a70224c95c9339d998017e31cf19",
+    "IWM": "67af7518596e820ec6ae638e40e23f69bf8a38f8090a77d6eccd7d0d52420ff9",
+    "EFA": "d8b4e3159af9997ea8be838e4c39a23e9a5d9a0f8eb54ccc3291c014def9bc28",
+    "EEM": "a16400cb882e9b1c0c9a7ecc5506eb88393b1623fc55fc0b64fd4cb1365a3dc8",
+    "EWJ": "6141458f13b48695719d9c97ef6c0510c8510b31aa05526565d2b0b770fe1134",
+    "VNQ": "4571ee5e04ff7031eb06f635bf581869a24b56a6a3c7a97b92871932de6849a2",
+    "TLT": "6d1b5f942083743c967de16dffb4930c9317a05947cb718cbaf02b3623b8a283",
+    "IEF": "4b789f7d6e3a9c6f0b1f191a37947f48aff4b0d371773fb66c90fab2549c06d0",
+    "LQD": "2ca082433cd0e37cff144b29ca81d43585392e0fa738e83883654cdf070e7794",
+    "HYG": "42b915f26721ff5151876736b0c71dad12af839c63194413d0a5d15e00631101",
+    "GLD": "fd02eb50260d2686542c13064997cf0084b29784763bd935ea45e40f64054f25",
+    "SLV": "58a96ba65dd1c23f9e160b5a96c35aa6c64600a4e01b1a9bf20fd3658e92ac1e",
+    "USO": "a752689b406484ee4db810d7ab2ab5993c324e5a7e0afc18ed485644ac1bc238",
+    "UNG": "71982ea7db1de2ec176b575f73e695c7f8ece908505edb48f9013824b650fc1c",
+    "DBC": "3cc7c76f2c96996ca1d81b6d6dd3fb0bad942c885ff387e5df04b5de74f9f963",
+    "DBA": "ddb68d52fa69786595eafa972dac453a0c64dbce80d9b3f678f507b765c2cd42",
+    "FXE": "8b4a9bc1b50b093e81bdf573ced96a0f21c5b5b0e854d44908755c131f574b57",
+    "FXB": "501edc7a7ee71689734edb73eadf38febb9ef83c0c48f324771a1e2b280267f5",
+    "FXF": "5ae3916621db410078955bedcf43cf4bf6f4c2bcfdd11e3b0225ad0d89ed0175",
+    "FXA": "2e15460aa3368017c163309395f57a2f66a79b2c749b9f35b12dc4c945d09bb8",
+    "FXC": "a644dba4db8f1fb153ab16eefde8564e53f9e42002798a3fb4d42ea3ed38ead2",
+    "FXY": "a8dead8ce0df303c3dfd539ccbb9785a1be3730b93376be660df1a6bf3c22548",
+    "^IRX": "8ab66c3003abbc77c2e4b29585cb2fc5dd52bd650428c16c37c6d59419095ae5"
+  },
+  "code_sha256": {
+    "optimizer/turtle.py": "6d0796eaa503eba7311901424338556725d42888ef1e8753a9ce34a66a412991",
+    "experiments/turtle/study.py": "95a993c16705a5263ffae578268f84acd51124e62cff410b54d4ed5409ec6e44"
+  },
+  "minutes": 1.1282273652652899
+}

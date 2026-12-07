@@ -1,2 +1,5 @@
 numpy==2.5.5
 optuna==5.1.0
+pandas==2.3.3
+scipy==1.18.1
+matplotlib==3.10.7

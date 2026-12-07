@@ -1,6 +1,7 @@
-"""Replay the original Turtle rules on 23 ETFs (docs/turtle-protocol.md).
+"""Replay the Turtle rules on 23 ETFs (docs/turtle-protocol.md).
 
-Every rule, parameter and cost is fixed by the protocol; nothing here is tuned.
+`Rules` holds every parameter of a Turtle system; `SYSTEMS` are the original System 1 and System 2,
+which the frozen study runs unchanged. The optimizer (`python -m optimizer turtle`) searches `Rules`.
 
     python -m experiments.turtle.study --fetch --raw data/turtle/raw --output data/turtle/run
 """
@@ -8,7 +9,7 @@ Every rule, parameter and cost is fixed by the protocol; nothing here is tuned.
 import argparse
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 
@@ -40,10 +41,44 @@ END = date(2026, 12, 4)
 CAPITAL = 1_000_000.0
 RISK = 0.01
 COST_BP = 5.0
-MAX_UNITS, MAX_SECTOR, MAX_COMPLEX, MAX_DIRECTION = 4, 6, 10, 12
-SYSTEMS = {'system1': (20, 10), 'system2': (55, 20)}  # entry and exit channel lengths
-FAILSAFE = 55
-WINDOWS = (10, 20, 55)
+
+
+@dataclass(frozen=True)
+class Rules:
+    """Every parameter of one Turtle system. The defaults are the original System 2."""
+    entry: int = 55                  # enter on a break of the prior `entry` sessions' high or low
+    exit: int = 20                   # leave on a break of the prior `exit` sessions' opposite extreme
+    skip_after_winner: bool = False  # System 1: skip a breakout when the previous one would have won
+    failsafe: int = 55               # with the skip rule: enter on this longer breakout instead
+    n_length: int = 20               # Wilder average of the true range that sets N
+    risk: float = RISK               # share of the sizing account one unit gains or loses per N
+    stop_n: float = 2.0              # stop distance behind the latest fill, in N
+    add_n: float = 0.5               # move beyond the previous fill that adds a unit, in N
+    max_units: int = 4               # units per ETF
+    shorts: bool = True              # take short breakouts
+    max_sector: int = 6              # units in one direction per sector (closely correlated)
+    max_complex: int = 10            # units in one direction per complex (loosely correlated)
+    max_direction: int = 12          # units in one direction across the portfolio
+
+    def __post_init__(self):
+        if min(self.entry, self.exit, self.n_length, self.max_units, self.max_sector, self.max_complex,
+               self.max_direction) < 1:
+            raise ValueError('windows and unit limits must be positive')
+        if self.skip_after_winner and self.failsafe <= self.entry:
+            raise ValueError('the failsafe breakout must be longer than the entry breakout')
+        if not (0 < self.risk and 0 < self.stop_n and 0 < self.add_n):
+            raise ValueError('risk, stop and add distances must be positive')
+
+    @property
+    def windows(self) -> tuple[int, ...]:
+        return tuple(sorted({self.entry, self.exit} | ({self.failsafe} if self.skip_after_winner else set())))
+
+
+SYSTEMS = {
+    'system1': Rules(entry=20, exit=10, skip_after_winner=True, failsafe=55),
+    'system2': Rules(entry=55, exit=20),
+}
+WINDOWS = tuple(sorted({w for rules in SYSTEMS.values() for w in rules.windows}))
 CANDIDATES = ('system1', 'system2', 'combined')
 # case -> (execution mode, cost per side in bp, risk per unit). The last two were added after the frozen
 # run lost System 1's account, to show the same rules at lower leverage; they are not part of the verdict.
@@ -78,7 +113,7 @@ def wilder_n(true_range, length=20):
     return pd.Series(out, index=true_range.index)
 
 
-def indicators(bars):
+def indicators(bars, windows=WINDOWS, n_length=20):
     """Total-return-adjusted prices, N through the previous bar and channels of the prior bars.
 
     Computed on the security's own sessions. `prev_*` columns are the same values one bar earlier,
@@ -90,30 +125,36 @@ def indicators(bars):
     previous = frame.close.shift(1)
     true_range = (pd.concat([frame.high, previous], axis=1).max(axis=1)
                   - pd.concat([frame.low, previous], axis=1).min(axis=1))
-    frame['n'] = wilder_n(true_range).shift(1)
-    for w in WINDOWS:
-        frame[f'hi{w}'] = frame.high.rolling(w).max().shift(1)
-        frame[f'lo{w}'] = frame.low.rolling(w).min().shift(1)
-    for column in ['close'] + [f'{side}{w}' for w in WINDOWS for side in ('hi', 'lo')]:
-        frame[f'prev_{column}'] = frame[column].shift(1)
-    return frame
+    frame['n'] = wilder_n(true_range, n_length).shift(1)
+    frame['prev_close'] = previous
+    return with_channels(frame, windows)
 
 
-def prepare(bars, calendar):
-    return {symbol: indicators(bars[symbol]).reindex(calendar) for symbol in SYMBOLS if symbol in bars}
+def with_channels(frame, windows):
+    """Add the high and low of the prior `w` bars, and their values one bar earlier, for each window."""
+    columns = {}
+    for w in windows:
+        high, low = frame.high.rolling(w).max().shift(1), frame.low.rolling(w).min().shift(1)
+        columns |= {f'hi{w}': high, f'lo{w}': low, f'prev_hi{w}': high.shift(1), f'prev_lo{w}': low.shift(1)}
+    return frame.assign(**columns)
 
 
-def view(frame, mode):
+def prepare(bars, calendar, windows=WINDOWS, n_length=20):
+    return {symbol: indicators(bars[symbol], windows, n_length).reindex(calendar)
+            for symbol in SYMBOLS if symbol in bars}
+
+
+def view(frame, mode, windows):
     """Arrays the simulator reads: a price path to test triggers against and the levels for it.
 
     In `stop` mode the path is the session's own range and orders fill at the level or a worse open.
     In `close` mode the path is the previous close, tested against levels before it, and fills at the open.
     """
     if mode == 'stop':
-        columns = {'hi': 'high', 'lo': 'low', **{f'{s}{w}': f'{s}{w}' for w in WINDOWS for s in ('hi', 'lo')}}
+        columns = {'hi': 'high', 'lo': 'low', **{f'{s}{w}': f'{s}{w}' for w in windows for s in ('hi', 'lo')}}
     elif mode == 'close':
         columns = {'hi': 'prev_close', 'lo': 'prev_close',
-                   **{f'{s}{w}': f'prev_{s}{w}' for w in WINDOWS for s in ('hi', 'lo')}}
+                   **{f'{s}{w}': f'prev_{s}{w}' for w in windows for s in ('hi', 'lo')}}
     else:
         raise ValueError(f'unknown mode {mode!r}')
     out = {key: frame[column].to_numpy(dtype=float) for key, column in columns.items()}
@@ -175,9 +216,11 @@ class Session:
     def cross(self, direction, level, strict=False):
         return self.rise(level, strict) if direction > 0 else self.fall(level, strict)
 
-    def breakout(self, high, low):
-        """Direction and fill of a channel breakout; the level nearer the open fills first."""
-        up, down = self.rise(high, strict=True), self.fall(low, strict=True)
+    def breakout(self, high, low=None):
+        """Direction and fill of a channel breakout; the level nearer the open fills first.
+        Without `low`, only upside breakouts count."""
+        up = self.rise(high, strict=True)
+        down = None if low is None else self.fall(low, strict=True)
         if up is not None and down is not None:
             return (1, up) if abs(self.open - high) <= abs(self.open - low) else (-1, down)
         if up is not None:
@@ -187,20 +230,23 @@ class Session:
         return None
 
 
-def simulate(markets, rf, system, mode='stop', cost_bp=COST_BP, capital=CAPITAL, start=START, risk=RISK):
-    """Replay one Turtle system from cash over the sessions of `rf` from `start`.
+def simulate(markets, rf, rules, mode='stop', cost_bp=COST_BP, capital=CAPITAL, start=START, end=None,
+             label='turtle'):
+    """Replay one Turtle system from cash over the sessions of `rf` from `start` through `end`.
 
-    `markets` maps symbol -> indicator frame on the same calendar as `rf`. Returns the daily book,
-    the closed trades and an audit of open positions and rule events. An account whose equity
-    reaches zero stops trading there and stays at zero; the audit records the session and deficit.
+    `markets` maps symbol -> indicator frame on the same calendar as `rf`, with channels for every
+    window in `rules.windows` and N of length `rules.n_length`. Returns the daily book, the closed
+    trades and an audit of open positions and rule events. An account whose equity reaches zero
+    stops trading there and stays at zero; the audit records the session and deficit.
     """
-    entry_window, exit_window = SYSTEMS[system]
     index = rf.index
     first = index.searchsorted(start)
+    last = len(index) if end is None else index.searchsorted(end, side='right')
     symbols = [s for s in SYMBOLS if s in markets]
-    views = [view(markets[s], mode) for s in symbols]
+    views = [view(markets[s], mode, rules.windows) for s in symbols]
     groups = [GROUPS[s] for s in symbols]
     rate = rf.to_numpy(dtype=float)
+    ready = f'lo{max(rules.windows)}'  # every level the rules read exists once the longest one does
     positions = [None] * len(symbols)
     shadows = [None] * len(symbols)
     last_winner = [False] * len(symbols)
@@ -219,7 +265,7 @@ def simulate(markets, rf, system, mode='stop', cost_bp=COST_BP, capital=CAPITAL,
         """Whether one more unit in `direction` fits every limit."""
         complex_, sector = groups[m]
         held = positions[m]
-        if held is not None and held.units >= MAX_UNITS:
+        if held is not None and held.units >= rules.max_units:
             return False
         total = same_sector = same_complex = 0
         for k, p in enumerate(positions):
@@ -228,7 +274,8 @@ def simulate(markets, rf, system, mode='stop', cost_bp=COST_BP, capital=CAPITAL,
             total += p.units
             same_complex += p.units if groups[k][0] == complex_ else 0
             same_sector += p.units if groups[k][1] == sector else 0
-        return total < MAX_DIRECTION and same_complex < MAX_COMPLEX and same_sector < MAX_SECTOR
+        return (total < rules.max_direction and same_complex < rules.max_complex
+                and same_sector < rules.max_sector)
 
     def trade(position, shares, price):
         nonlocal cash
@@ -241,15 +288,17 @@ def simulate(markets, rf, system, mode='stop', cost_bp=COST_BP, capital=CAPITAL,
         p = positions[m]
         cost = trade(p, -p.direction * p.units * p.unit_shares, price)
         trades.append({
-            'symbol': symbols[m], 'system': system, 'direction': p.direction,
+            'symbol': symbols[m], 'system': label, 'direction': p.direction,
             'entry_day': p.entry_day.date().isoformat(), 'exit_day': day.date().isoformat(),
             'entry_price': p.entry_price, 'exit_price': price, 'units': p.units, 'reason': reason,
-            'pnl': p.cash_flow, 'r_multiple': p.cash_flow / (2 * p.n0 * p.unit_shares),
+            'pnl': p.cash_flow, 'r_multiple': p.cash_flow / (rules.stop_n * p.n0 * p.unit_shares),
         })
         positions[m] = None
         return cost
 
-    for i in range(first, len(index)):
+    entry_hi, entry_lo = f'hi{rules.entry}', f'lo{rules.entry}'
+    exit_hi, exit_lo = f'hi{rules.exit}', f'lo{rules.exit}'
+    for i in range(first, last):
         day = index[i]
         cash *= 1 + rate[i]
         if i == first or day.year != index[i - 1].year:
@@ -258,58 +307,60 @@ def simulate(markets, rf, system, mode='stop', cost_bp=COST_BP, capital=CAPITAL,
         traded_cost = 0.0
         for m, v in enumerate(views):
             o, hi, lo, n = v['open'][i], v['hi'][i], v['lo'][i], v['n'][i]
-            if math.isnan(o) or math.isnan(hi) or math.isnan(lo) or math.isnan(n) or math.isnan(v['lo55'][i]):
+            if math.isnan(o) or math.isnan(hi) or math.isnan(lo) or math.isnan(n) or math.isnan(v[ready][i]):
                 continue
             s = Session(mode, o, hi, lo)
             p = positions[m]
             if p is not None:
-                channel = v[f'lo{exit_window}'][i] if p.direction > 0 else v[f'hi{exit_window}'][i]
+                channel = v[exit_lo][i] if p.direction > 0 else v[exit_hi][i]
                 level = max(p.stop, channel) if p.direction > 0 else min(p.stop, channel)
                 fill = s.cross(-p.direction, level)
                 if fill is not None:
                     traded_cost += close(m, fill, day, 'stop' if level == p.stop else 'exit')
 
             signal = None
-            if system == 'system1':
+            if rules.skip_after_winner:
+                # Every entry breakout, taken or not, starts a hypothetical trade without added units.
                 shadow = shadows[m]
                 if shadow is not None:
-                    channel = v['lo10'][i] if shadow.direction > 0 else v['hi10'][i]
+                    channel = v[exit_lo][i] if shadow.direction > 0 else v[exit_hi][i]
                     level = max(shadow.stop, channel) if shadow.direction > 0 else min(shadow.stop, channel)
                     fill = s.cross(-shadow.direction, level)
                     if fill is not None:
                         last_winner[m] = level != shadow.stop and (fill - shadow.entry) * shadow.direction > 0
                         shadows[m] = None
                 if shadows[m] is None:
-                    breakout = s.breakout(v['hi20'][i], v['lo20'][i])
+                    breakout = s.breakout(v[entry_hi][i], v[entry_lo][i])
                     if breakout is not None:
                         direction, fill = breakout
                         if not last_winner[m]:
-                            signal = breakout
+                            signal = breakout if direction > 0 or rules.shorts else None
                         elif positions[m] is None:
                             audit['skipped_breakouts'] += 1
-                        shadows[m] = Shadow(direction, fill, fill - direction * 2 * n)
+                        shadows[m] = Shadow(direction, fill, fill - direction * rules.stop_n * n)
                         if mode == 'stop' and s.cross(-direction, shadows[m].stop) is not None:
                             last_winner[m], shadows[m] = False, None
                 if signal is None and positions[m] is None:
-                    signal = s.breakout(v[f'hi{FAILSAFE}'][i], v[f'lo{FAILSAFE}'][i])
+                    signal = s.breakout(v[f'hi{rules.failsafe}'][i],
+                                        v[f'lo{rules.failsafe}'][i] if rules.shorts else None)
                     audit['failsafe_signals'] += signal is not None
             else:
-                signal = s.breakout(v[f'hi{entry_window}'][i], v[f'lo{entry_window}'][i])
+                signal = s.breakout(v[entry_hi][i], v[entry_lo][i] if rules.shorts else None)
 
             acted = False
             if positions[m] is None and signal is not None:
                 direction, fill = signal
                 if room(m, direction):
-                    p = positions[m] = Position(direction, risk * account / n, n, 1, fill,
-                                                fill - direction * 2 * n, day, fill, 0.0)
+                    p = positions[m] = Position(direction, rules.risk * account / n, n, 1, fill,
+                                                fill - direction * rules.stop_n * n, day, fill, 0.0)
                     traded_cost += trade(p, direction * p.unit_shares, fill)
                     acted = True
                 else:
                     audit['blocked_orders'] += 1
             p = positions[m]
             if p is not None and not (acted and mode == 'close'):  # one order per open
-                while p.units < MAX_UNITS:
-                    fill = s.cross(p.direction, p.last_fill + p.direction * p.n0 / 2)
+                while p.units < rules.max_units:
+                    fill = s.cross(p.direction, p.last_fill + p.direction * p.n0 * rules.add_n)
                     if fill is None:
                         break
                     if not room(m, p.direction):
@@ -317,7 +368,7 @@ def simulate(markets, rf, system, mode='stop', cost_bp=COST_BP, capital=CAPITAL,
                         break
                     traded_cost += trade(p, p.direction * p.unit_shares, fill)
                     p.units += 1
-                    p.last_fill, p.stop = fill, fill - p.direction * 2 * p.n0
+                    p.last_fill, p.stop = fill, fill - p.direction * rules.stop_n * p.n0
                     acted = True
                     if mode == 'close':
                         break
@@ -348,7 +399,7 @@ def simulate(markets, rf, system, mode='stop', cost_bp=COST_BP, capital=CAPITAL,
 
     book = pd.DataFrame(rows, columns=['date', 'equity', 'gross_exposure', 'net_exposure', 'cost',
                                        'long_units', 'short_units']).set_index('date')
-    book = book.reindex(index[first:], fill_value=0)
+    book = book.reindex(index[first:last], fill_value=0)
     audit['open_positions'] = {symbols[m]: p.direction * p.units for m, p in enumerate(positions) if p}
     return book, pd.DataFrame(trades), audit
 
@@ -425,8 +476,8 @@ def run(bars):
         raise ValueError(f'no N on {START.date()} for {missing}')
     curves, books, trades, audits = {}, {}, {}, {}
     for case, (mode, cost_bp, risk) in CASES.items():
-        for system in SYSTEMS:
-            book, closed, audit = simulate(markets, rf, system, mode, cost_bp, risk=risk)
+        for system, rules in SYSTEMS.items():
+            book, closed, audit = simulate(markets, rf, replace(rules, risk=risk), mode, cost_bp, label=system)
             curves[system, case], books[system, case] = book.equity, book
             trades[system, case], audits[system, case] = closed, audit
         books['combined', case] = combine(books['system1', case], books['system2', case])

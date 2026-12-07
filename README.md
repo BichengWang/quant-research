@@ -17,6 +17,7 @@ The [research index](https://bichengwang.github.io/quant-research/) publishes ev
 | [Do pullbacks improve weekly stock selection?](https://bichengwang.github.io/quant-research/research/weekly-indicators/) | Result | Ranking pullbacks within momentum leaders lagged plain momentum by 9.60 bp per week in the locked sample; the interval included zero. | [`weekly-indicators.md`](docs/spikes/weekly-indicators.md) | [`experiments/weekly_indicators/`](experiments/weekly_indicators/) |
 | [Can published daily strategies reach a Sharpe ratio of 2?](https://bichengwang.github.io/quant-research/research/sharpe-scan/) | Result | No. Eight published rules and a fixed mix of them all stayed below 2 after costs in 2015–2026. Bitcoin's 50-day trend rule came closest at 1.35; the mix fell from 1.30 before 2015 to 0.65. | [`sharpe-scan.md`](docs/spikes/sharpe-scan.md) | [`experiments/sharpe_scan/`](experiments/sharpe_scan/) |
 | [Do the original Turtle rules still work on ETFs?](https://bichengwang.github.io/quant-research/research/turtle/) | Result | No. After costs, System 1 and System 2 had Sharpe ratios of 0.25 and 0.27 on 23 ETFs in 2008–2026, with intervals including zero; SPY had 0.55. At the rules' 1% risk per unit, both accounts lost more than 99.9% from their 2015 peaks. | [`turtle.md`](docs/spikes/turtle.md) | [`experiments/turtle/`](experiments/turtle/) |
+| [Can an optimizer fix the Turtle rules?](https://bichengwang.github.io/quant-research/research/turtle-optimizer/) | Result | It fixed the leverage, not the edge. Searching eight Turtle parameters on 2008–2018 picked a slow long-only 59/56 breakout at 0.3% risk (training Sharpe 0.56, SPY 0.42); on 2019–2026 it fell to 0.18 against SPY's 0.73. | [`turtle-optimizer.md`](docs/spikes/turtle-optimizer.md) | [`optimizer/turtle.py`](optimizer/turtle.py) |
 | [Which trading indicators still work after 2015?](https://bichengwang.github.io/quant-research/research/indicator-evidence/) | Review | Few, by little. Holding US stocks had a Sharpe of 0.77 in 2015–2026; momentum, profitability, quality and low beta kept 0.2–0.4 before costs. Value, size, reversal, chart rules, calendar effects and market timing failed; published anomalies lost about 60% of their return. | [`indicator-evidence.md`](docs/spikes/indicator-evidence.md) | [`experiments/indicator_review/`](experiments/indicator_review/) |
 | [Quantitative experimentation platform](https://bichengwang.github.io/quant-research/research/quant-experimentation/) | Design | The experiment loop this repo follows, a shortlist of external tools, and a TradingView parity plan for TD9. | [`quant-experimentation.md`](docs/spikes/quant-experimentation.md) | — |
 | [Weekly stock ranking with LightGBM](https://bichengwang.github.io/quant-research/research/multi-indicator-ranking/) | Design | A proposed test of whether Altair indicators improve weekly stock selection beyond TD9 and RSI after costs. Not run yet. | [`multi-indicator-ranking.md`](docs/spikes/multi-indicator-ranking.md) | — |
@@ -128,6 +129,15 @@ python3 -m optimizer timed "$snapshot" --output-dir data/reports/td9-timed-weigh
 ```
 
 The winner is written to `winner.json` before anything else is evaluated. It is then replayed on the other half of the stocks over the training window and on every stock over the holdout, with the next five training settings and the long, short, long-short, step-aside and buy-and-hold baselines (`evaluation.csv`). `trials.csv` logs every trial, `stability.csv` replays the winner with each parameter nudged, and `summary.json` holds the deflated Sharpe ratio, benchmarks and settings.
+
+`python3 -m optimizer turtle` searches the Turtle system from [`experiments/turtle/`](experiments/turtle/) on its 23 frozen ETFs (run `python3 -m experiments.turtle.study --fetch` first). Its eight parameters are the entry breakout, the exit channel as a share of it, System 1's skip-after-winner rule, risk per unit, stop and add distances in N, units per ETF, and whether to short. The original System 1 and System 2 are the first trials. It maximizes a training metric (`--maximize sharpe`, `sortino`, `cagr` or `calmar`) with the training drawdown at most `--max-drawdown` and no account wiped out:
+
+```sh
+python3 -m optimizer turtle --output-dir data/turtle-optimizer/sharpe --maximize sharpe --max-drawdown 0.35 \
+  --trials 300 --seed 7 --train-end 2018-12-31 --holdout-start 2019-01-02
+```
+
+The output has the same files as `timed`, with the holdout replayed from cash for the winner, the next five training settings, the original systems at 1% and 0.25% risk, SPY and an equal-weight basket.
 
 ## Moomoo Algo
 
