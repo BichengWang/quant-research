@@ -8,10 +8,10 @@ from datetime import date
 from pathlib import Path
 
 from .batch import replay
-from .engine import Execution, Summary, backtest
+from .engine import Execution, Summary, simulate, strategy_orders
 from .market import fetch_yahoo, load_csv, save_csv, ticker
 from .snapshot import freeze
-from .td9 import Sizing, signals_at_open
+from .td9 import Sizing, Timed, signals_at_open
 
 
 def iso_date(value):
@@ -47,11 +47,29 @@ def execution_args(parser, *, json_output=True):
         parser.add_argument("--json", action="store_true", help="emit JSON instead of a summary table")
 
 
+def exposure(value):
+    rate = float(value)
+    if not -100 <= rate <= 100:
+        raise argparse.ArgumentTypeError("exposure must be between -100 and 100 percent")
+    return rate / 100
+
+
 def sizing_args(parser):
     parser.add_argument("--period", choices=("daily", "weekly"), default="weekly")
     parser.add_argument("--buy-pct", type=percentage, default=Sizing().buy)
     parser.add_argument("--sell-pct", type=percentage, default=Sizing().sell)
     parser.add_argument("--fixed-shares", type=int, help="enter only when flat; exit the whole position")
+    timed = parser.add_argument_group("timed rule (replaces the ratio sizing when --hold is set)")
+    timed.add_argument("--hold", type=int, help="bars to hold each setup's exposure before reverting")
+    timed.add_argument("--base-pct", type=exposure, default=0.0, help="exposure between setups (default 0)")
+    timed.add_argument("--on-buy-pct", type=exposure, help="exposure after a buy setup; 100 long, -100 short")
+    timed.add_argument("--on-sell-pct", type=exposure, help="exposure after a sell setup")
+
+
+def strategy(args) -> Sizing | Timed:
+    if args.hold is None:
+        return Sizing(args.buy_pct, args.sell_pct, args.fixed_shares)
+    return Timed(args.hold, args.base_pct, args.on_buy_pct, args.on_sell_pct)
 
 
 def print_summary(symbol: str, result: Summary):
@@ -108,8 +126,7 @@ def main():
                          snapshot_dir=args.snapshot_dir, end=args.end))
             return
         if args.command == "batch":
-            manifest = replay(args.snapshot, args.output_dir, args.period,
-                              Sizing(args.buy_pct, args.sell_pct, args.fixed_shares),
+            manifest = replay(args.snapshot, args.output_dir, args.period, strategy(args),
                               Execution(args.capital, args.fee, args.slippage), args.allow_gaps)
             print(json.dumps(manifest["counts"], sort_keys=True))
             return
@@ -126,14 +143,14 @@ def main():
         markets = {symbol: load_csv(path) for symbol, path in paths.items()}
         execution = Execution(args.capital, args.fee, args.slippage)
         if args.command == "run":
-            sizing = Sizing(args.buy_pct, args.sell_pct, args.fixed_shares)
+            rules = strategy(args)
             result = {}
             if not args.json:
                 print_header()
             for symbol, bars in markets.items():
                 fills = [] if args.json else None
-                summary = backtest(bars, signals_at_open(bars, args.period), args.start,
-                                   args.end, sizing, execution, fills=fills)
+                orders = strategy_orders(rules, bars, signals_at_open(bars, args.period), args.period, execution)
+                summary = simulate(bars, orders, args.start, args.end, execution, fills=fills)
                 if args.json:
                     result[symbol] = {"summary": asdict(summary), "fills": [asdict(f) for f in fills]}
                 else:

@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from datetime import date
 from math import floor, isfinite, sqrt
 from statistics import covariance, fmean, stdev, variance
-from typing import Mapping, Sequence
+from typing import Callable, Mapping, Sequence
 
 from .market import Bar
-from .td9 import Signal, Sizing
+from .td9 import Period, Signal, Sizing, Timed
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,12 +52,64 @@ class Summary:
         return self.cagr / self.max_drawdown if self.cagr is not None and self.max_drawdown else 0.0
 
 
+# (bar, cash, shares) -> signed shares to trade at this bar's open; negative sells or shorts.
+OrderRule = Callable[[Bar, float, int], int]
+
+
+def ratio_orders(signals: Mapping[date, Signal], sizing: Sizing, execution: Execution) -> OrderRule:
+    """Buy a fraction of affordable shares on buy setups; sell a fraction of held shares on sells."""
+    def order(bar: Bar, cash: float, shares: int) -> int:
+        side = signals.get(bar.day)
+        if side == "buy":
+            affordable = max(0, floor((cash - execution.fee) / (bar.open + execution.slippage)))
+            return sizing.quantity(side, shares, affordable)
+        if side == "sell":
+            return -sizing.quantity(side, shares, 0)
+        return 0
+    return order
+
+
+def exposure_orders(targets: Mapping[date, float], execution: Execution) -> OrderRule:
+    """Trade to a target fraction of equity at each listed open.
+
+    1 is fully invested, 0 is flat, and -1 is short shares worth the account's equity.
+    """
+    def order(bar: Bar, cash: float, shares: int) -> int:
+        target = targets.get(bar.day)
+        if target is None:
+            return 0
+        if not target:
+            return -shares
+        price = bar.open + (execution.slippage if target > 0 else -execution.slippage)
+        equity = cash + shares * bar.open
+        size = floor(abs(target) * max(0.0, equity - execution.fee) / price)
+        return (size if target > 0 else -size) - shares
+    return order
+
+
+def strategy_orders(strategy: Sizing | Timed, bars: Sequence[Bar], signals: Mapping[date, Signal],
+                    period: Period, execution: Execution) -> OrderRule:
+    if isinstance(strategy, Timed):
+        return exposure_orders(strategy.targets(bars, signals, period), execution)
+    return ratio_orders(signals, strategy, execution)
+
+
 def backtest(
     bars: Sequence[Bar], signals: Mapping[date, Signal], start: date, end: date,
     sizing: Sizing, execution: Execution, *, fills: list[Fill] | None = None,
     session_index: Mapping[date, int] | None = None,
 ) -> Summary:
-    """Start flat. Credit dividends to overnight holders on the ex-date."""
+    """Replay ratio sizing on TD9 signals from cash."""
+    return simulate(bars, ratio_orders(signals, sizing, execution), start, end, execution,
+                    fills=fills, session_index=session_index)
+
+
+def simulate(
+    bars: Sequence[Bar], orders_at_open: OrderRule, start: date, end: date,
+    execution: Execution, *, fills: list[Fill] | None = None,
+    session_index: Mapping[date, int] | None = None,
+) -> Summary:
+    """Start flat. Credit dividends to overnight holders on the ex-date; short holders pay them."""
     if start > end:
         raise ValueError("start must not be after end")
     cash = nav = peak = execution.capital
@@ -84,29 +136,25 @@ def backtest(
         last = day
         sessions += 1
         cash += shares * bar.dividend
-        side = signals.get(day)
-        quantity = 0
-        if side == "buy":
-            price = bar.open + execution.slippage
-            affordable = max(0, floor((cash - execution.fee) / price))
-            quantity = sizing.quantity(side, shares, affordable)
-            if quantity:
-                cash -= quantity * price + execution.fee
-                shares += quantity
-        elif side == "sell":
-            quantity = sizing.quantity(side, shares, 0)
-            price = bar.open - execution.slippage
-            if quantity:
-                if price <= 0 or cash + quantity * price <= execution.fee:
-                    raise ValueError(f"{day}: sell price and fees must leave positive cash")
-                cash += quantity * price - execution.fee
-                shares -= quantity
-        if side is not None and quantity:
+        quantity = orders_at_open(bar, cash, shares)
+        if quantity > 0:
+            side, price = "buy", bar.open + execution.slippage
+            cash -= quantity * price + execution.fee
+            shares += quantity
+        elif quantity < 0:
+            side, price, quantity = "sell", bar.open - execution.slippage, -quantity
+            if price <= 0 or cash + quantity * price <= execution.fee:
+                raise ValueError(f"{day}: sell price and fees must leave positive cash")
+            cash += quantity * price - execution.fee
+            shares -= quantity
+        if quantity:
             orders += 1
             if fills is not None:
                 fills.append(Fill(day, side, quantity, price))
 
         equity = cash + shares * bar.close
+        if equity <= 0:
+            raise ValueError(f"{day}: a short position lost the account's equity")
         if consecutive:
             returns.append(equity / nav - 1)
             benchmark.append(bar.adjusted_close / previous_adjusted - 1)
