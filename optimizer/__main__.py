@@ -67,7 +67,7 @@ def main():
 
     args = parser.parse_args()
     try:
-        execution = Execution(args.capital, args.fee, args.slippage)
+        execution = Execution(args.capital, args.fee, args.slippage, args.borrow_apr)
         if args.command == "td9":
             result = td9.run(
                 args.snapshot, args.output_dir,

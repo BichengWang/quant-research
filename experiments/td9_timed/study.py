@@ -14,6 +14,10 @@ replay (next-open fills, $1 fee, $0.01 slippage, gap-aware counts). The summary 
 pooled event returns: the open-to-open return over `hold` bars after each setup, against
 the same security's average return over every `hold`-bar window.
 
+A second stage reruns each rule at `--target-beta` (default 1.0) using the security's beta
+from the unlevered replay: "levered" multiplies every exposure by target / beta, "overlay"
+adds (target - beta) of the stock to every exposure. Borrowed cash pays `--borrow-apr`.
+
     python3 -m experiments.td9_timed.study <snapshot> --output data/reports/td9-timed
 """
 
@@ -22,12 +26,13 @@ import csv
 import json
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
+from datetime import date
 from functools import partial
 from itertools import groupby, product
 from pathlib import Path
 from statistics import fmean, median
 
-from quant_research.batch import replay, setup_signals
+from quant_research.batch import replay, score, setup_signals
 from quant_research.engine import Execution
 from quant_research.market import load_csv
 from quant_research.snapshot import Calendar, checked_bytes
@@ -42,6 +47,8 @@ MODES = {  # base exposure, exposure after a buy setup, exposure after a sell se
     "buy-and-hold": (1.0, None, None),
 }
 METRICS = ("cagr", "sharpe", "alpha", "beta", "max_drawdown")
+SCHEMES = ("levered", "overlay")
+LEVERED_MODES = ("long", "step-aside", "buy-and-hold")  # rules whose unlevered beta is positive
 
 
 def run_mode(job, snapshot: Path, output: Path, hold: int, execution: Execution):
@@ -54,10 +61,10 @@ def run_mode(job, snapshot: Path, output: Path, hold: int, execution: Execution)
 
 
 def summarize(rows: list[dict]) -> dict:
-    """Cross-sectional medians. An account a short wiped out counts as a -100% CAGR and a 100%
+    """Cross-sectional medians. An account that lost its equity counts as a -100% CAGR and a 100%
     drawdown; Sharpe, alpha and beta use the accounts that survived."""
     scored = [r for r in rows if r["outcome"] == "scored"]
-    wiped = [r for r in rows if "lost the account" in (r["detail"] or "")]
+    wiped = [r for r in rows if "lost the account" in (r.get("detail") or "")]
     out = {"scored": len(scored), "unscored": sum(r["outcome"] == "unscored" for r in rows),
            "wiped_out": len(wiped),
            "beat_buy_and_hold": sum(float(r["total_return"]) > float(r["benchmark_return"]) for r in scored)}
@@ -115,7 +122,44 @@ def pooled(events: list[dict], side: str, hold: int) -> dict:
             "years": len(years)}
 
 
-def run(snapshot: Path, output: Path, hold: int, execution: Execution, workers: int | None = None) -> dict:
+def rebeta(exposures: tuple, beta: float, scheme: str, target: float) -> tuple | None:
+    """Rescale a rule's exposures so its beta moves from `beta` toward `target`.
+
+    levered: multiply every exposure by target / beta; a rule without positive beta cannot.
+    overlay: add (target - beta) of the stock to every exposure, i.e. run the rule on top of a
+    partial buy-and-hold position.
+    """
+    if scheme == "levered":
+        if beta <= 0:
+            return None
+        scale = target / beta
+        return tuple(None if v is None else v * scale for v in exposures)
+    return tuple(None if v is None else v + target - beta for v in exposures)
+
+
+def rebeta_member(member: dict, betas: dict, snapshot: Path, calendar: Calendar, end: date, hold: int,
+                  target: float, execution: Execution) -> list[dict]:
+    """Replay one name under each rescaled rule, using its own beta from the unlevered replay."""
+    path = snapshot / "prices" / f"{member['price_sha256']}.csv"
+    checked_bytes(path, member["price_sha256"])
+    bars = load_csv(path)
+    rows = []
+    for (period, mode), scheme in product(product(PERIODS, MODES), SCHEMES):
+        if scheme == "levered" and mode not in LEVERED_MODES:
+            continue
+        beta = betas.get((period, mode))
+        exposures = None if beta is None else rebeta(MODES[mode], beta, scheme, target)
+        if exposures is None:
+            row = dict(member, outcome="unscored", detail="no positive unlevered beta")
+        else:
+            row, _ = score(member, list(bars), calendar, end, period, Timed(hold, *exposures), execution, True)
+        rows.append(dict(row, period=period, mode=mode, scheme=scheme, unlevered_beta=beta,
+                         exposures=None if exposures is None else json.dumps(exposures)))
+    return rows
+
+
+def run(snapshot: Path, output: Path, hold: int, execution: Execution, workers: int | None = None,
+        target_beta: float = 1.0) -> dict:
     if output.exists():
         raise ValueError(f"output already exists: {output}")
     source = json.loads(checked_bytes(snapshot / "manifest.json", snapshot.name))
@@ -129,21 +173,41 @@ def run(snapshot: Path, output: Path, hold: int, execution: Execution, workers: 
         events = {period: list(pool.map(partial(event_returns, snapshot=snapshot, calendar=calendar,
                                                  period=period, hold=hold), members, chunksize=8))
                   for period in PERIODS}
+        betas = {m["symbol"]: {} for m in members}
+        for (period, mode), rows in replays.items():
+            for row in rows:
+                if row["outcome"] == "scored" and row["beta"] and row["symbol"] in betas:
+                    betas[row["symbol"]][(period, mode)] = float(row["beta"])
+        rescaled = [row for rows in pool.map(
+            partial(rebeta_member, snapshot=snapshot, calendar=calendar, end=date.fromisoformat(source["end"]),
+                    hold=hold, target=target_beta, execution=execution),
+            members, [betas[m["symbol"]] for m in members], chunksize=4) for row in rows]
     summary = {"hold": hold, "snapshot_sha256": snapshot.name, "execution": asdict(execution),
                "modes": {mode: dict(zip(("base", "on_buy", "on_sell"), MODES[mode])) for mode in MODES},
-               "replays": {}, "events": {}}
+               "replays": {}, "events": {},
+               "beta_target": {"target": target_beta, "borrow_apr": execution.borrow_apr, "results": {}}}
     for period in PERIODS:
         for mode in MODES:
             summary["replays"][f"{period}-{mode}"] = summarize(replays[(period, mode)])
         summary["events"][period] = {side: pooled(events[period], side, hold) for side in ("buy", "sell")}
+        for mode, scheme in product(MODES, SCHEMES):
+            rows = [r for r in rescaled if (r["period"], r["mode"], r["scheme"]) == (period, mode, scheme)]
+            if rows:
+                result = summarize([{k: "" if v is None else str(v) for k, v in r.items()} for r in rows])
+                result["no_unlevered_beta"] = sum(r.get("detail") == "no positive unlevered beta" for r in rows)
+                used = [r["unlevered_beta"] for r in rows if r.get("exposures")]
+                result["median_unlevered_beta"] = median(used) if used else None
+                summary["beta_target"]["results"][f"{period}-{mode}-{scheme}"] = result
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    columns = ("symbol", "period", "mode", "outcome", "detail", "first_day", "last_day", "total_return",
-               "benchmark_return", "cagr", "sharpe", "alpha", "beta", "max_drawdown", "orders")
+    columns = ("symbol", "period", "mode", "scheme", "unlevered_beta", "exposures", "outcome", "detail",
+               "first_day", "last_day", "total_return", "benchmark_return", "cagr", "sharpe", "alpha", "beta",
+               "max_drawdown", "orders")
     with (output / "metrics.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, columns, extrasaction="ignore")
         writer.writeheader()
         for (period, mode), rows in replays.items():
-            writer.writerows(dict(row, period=period, mode=mode) for row in rows)
+            writer.writerows(dict(row, period=period, mode=mode, scheme="unlevered") for row in rows)
+        writer.writerows(rescaled)
     return summary
 
 
@@ -153,8 +217,12 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--hold", type=int, default=9, help="bars to hold after each setup")
     parser.add_argument("--workers", type=int)
+    parser.add_argument("--target-beta", type=float, default=1.0, help="beta the rescaled replays aim for")
+    parser.add_argument("--borrow-apr", type=float, default=0.05, help="annual rate on borrowed cash")
     args = parser.parse_args()
-    print(json.dumps(run(args.snapshot, args.output, args.hold, Execution(), args.workers), indent=2))
+    summary = run(args.snapshot, args.output, args.hold, Execution(borrow_apr=args.borrow_apr), args.workers,
+                  args.target_beta)
+    print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":

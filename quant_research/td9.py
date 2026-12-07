@@ -60,8 +60,9 @@ def period_key(period: Period):
 class Timed:
     """Hold an exposure for ``hold`` bars after a setup, then return to ``base``.
 
-    Exposures are fractions of equity: 1 fully long, 0 flat, -1 short the account's equity.
-    ``on_buy``/``on_sell`` of None ignore that setup. A new setup restarts the clock.
+    Exposures are fractions of equity: 1 fully long, 0 flat, -1 short the account's equity, and
+    values beyond ±1 borrow. ``on_buy``/``on_sell`` of None ignore that setup. A new setup
+    restarts the clock.
     """
     hold: int = 9
     base: float = 0.0
@@ -71,8 +72,8 @@ class Timed:
     def __post_init__(self):
         if self.hold < 1:
             raise ValueError("hold must be at least one bar")
-        if not all(isfinite(v) and -1 <= v <= 1 for v in (self.base, self.on_buy, self.on_sell) if v is not None):
-            raise ValueError("exposures must be between -1 and 1")
+        if not all(isfinite(v) for v in (self.base, self.on_buy, self.on_sell) if v is not None):
+            raise ValueError("exposures must be finite")
 
     def targets(self, bars: Sequence[Bar], signals: dict[date, Signal], period: Period) -> dict[date, float]:
         """Exposure changes keyed by the session open where they trade.

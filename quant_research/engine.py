@@ -15,12 +15,13 @@ class Execution:
     capital: float = 100_000.0
     fee: float = 1.0
     slippage: float = 0.01
+    borrow_apr: float = 0.0  # simple annual rate charged on negative cash (a margin loan)
 
     def __post_init__(self):
         if not isfinite(self.capital) or self.capital <= 0:
             raise ValueError("initial capital must be positive and finite")
-        if not all(isfinite(x) and x >= 0 for x in (self.fee, self.slippage)):
-            raise ValueError("fee and slippage must be finite and nonnegative")
+        if not all(isfinite(x) and x >= 0 for x in (self.fee, self.slippage, self.borrow_apr)):
+            raise ValueError("fee, slippage and borrow rate must be finite and nonnegative")
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,7 +110,10 @@ def simulate(
     execution: Execution, *, fills: list[Fill] | None = None,
     session_index: Mapping[date, int] | None = None,
 ) -> Summary:
-    """Start flat. Credit dividends to overnight holders on the ex-date; short holders pay them."""
+    """Start flat. Credit dividends to overnight holders on the ex-date; short holders pay them.
+
+    Negative cash is a margin loan: it accrues ``borrow_apr`` per calendar day held.
+    """
     if start > end:
         raise ValueError("start must not be after end")
     cash = nav = peak = execution.capital
@@ -131,6 +135,8 @@ def simulate(
             first = day
             initial_adjusted_open = bar.open * bar.adjusted_close / bar.close
             previous_adjusted = initial_adjusted_open
+        if cash < 0 and last is not None:
+            cash += cash * execution.borrow_apr * (day - last).days / 365
         # A return spanning a missing mark is not a one-session observation.
         consecutive = last is None or session_index is None or session_index[day] == session_index[last] + 1
         last = day
@@ -143,8 +149,8 @@ def simulate(
             shares += quantity
         elif quantity < 0:
             side, price, quantity = "sell", bar.open - execution.slippage, -quantity
-            if price <= 0 or cash + quantity * price <= execution.fee:
-                raise ValueError(f"{day}: sell price and fees must leave positive cash")
+            if price <= 0 or cash + shares * price <= execution.fee:
+                raise ValueError(f"{day}: sell price and fees must leave positive equity")
             cash += quantity * price - execution.fee
             shares -= quantity
         if quantity:
@@ -154,7 +160,7 @@ def simulate(
 
         equity = cash + shares * bar.close
         if equity <= 0:
-            raise ValueError(f"{day}: a short position lost the account's equity")
+            raise ValueError(f"{day}: the position lost the account's equity")
         if consecutive:
             returns.append(equity / nav - 1)
             benchmark.append(bar.adjusted_close / previous_adjusted - 1)

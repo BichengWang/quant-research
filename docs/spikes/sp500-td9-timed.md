@@ -1,10 +1,10 @@
 # Does a 9-bar TD9 trade beat buy-and-hold on S&P 500 stocks?
 
-**No, in any of the three directions.** Holding for 9 bars after each TD9 setup was tested long after buy setups, short after sell setups, and both together, on 503 current S&P 500 stocks through December 2, 2026. Every version had a median CAGR far below buy-and-hold’s 11.5%. The long versions were invested less than a tenth of the time. Short trades lost because stocks kept rising after sell setups, and 4 daily and 22 weekly short accounts lost all their equity. The one signal with a measurable edge was the weekly buy setup: the 9 weeks after it beat the same stock’s average 9-week return by 2.56 points on average. That figure comes from today’s survivors, so it overstates the edge.
+**No, in any of the three directions, even after leveraging to a beta of 1.0.** Holding for 9 bars after each TD9 setup was tested long after buy setups, short after sell setups, and both together, on 503 current S&P 500 stocks through December 2, 2026. Every version had a median CAGR far below buy-and-hold’s 11.5%. The long versions were invested less than a tenth of the time. Short trades lost because stocks kept rising after sell setups, and 4 daily and 22 weekly short accounts lost all their equity. Raising each rule to the market risk of buy-and-hold, with borrowing at 5% a year, did not close the gap. Scaling the long rules up needed about 8× leverage and wiped out most accounts. Adding stock alongside each rule left every median CAGR below leveraged buy-and-hold. The one signal with a measurable edge was the weekly buy setup: the 9 weeks after it beat the same stock’s average 9-week return by 2.56 points on average. That figure comes from today’s survivors, so it overstates the edge.
 
 ## Results across tickers
 
-Each rule replays every stock from $100,000 in cash over its own history. The CAGR, Sharpe, alpha, beta and drawdown columns are medians across stocks. An account that a short wiped out counts as a −100% CAGR and 100% drawdown. [Download per-ticker metrics (CSV)](../../pages/research/sp500-td9-timed/metrics.csv)
+Each rule replays every stock from $100,000 in cash over its own history. The CAGR, Sharpe, alpha, beta and drawdown columns are medians across stocks. An account that lost all its equity counts as a −100% CAGR and 100% drawdown. [Download per-ticker metrics (CSV)](../../pages/research/sp500-td9-timed/metrics.csv)
 
 | Bars | Rule | CAGR | Sharpe | Alpha | Beta | Max drawdown | Beat buy-and-hold | Wiped out |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -36,17 +36,49 @@ This table isolates the signal from compounding and position sizing. Each event 
 - **Sell setups did come before weaker stretches, but not before declines.** After a sell setup, stocks still rose 0.42% over 9 days and 2.64% over 9 weeks on average. Shorting them paid the stock’s upward drift, and on weekly bars some short positions doubled against the account within 9 weeks.
 - **Weekly buy setups led the strongest stretches.** The edge held in 66% of stocks and 22 of 32 years, but this test only includes companies that are in the index today. A stock that fell nine weeks running and never recovered is less likely to be on today’s roster, so these returns are biased upward.
 
+## At a beta of 1.0 with 5% borrowing
+
+The rules above carry far less market risk than buy-and-hold, so they were rerun at each stock’s own beta of 1.0 in two ways. Both use the stock’s beta from the unlevered replay above. That beta is measured on the same history it is applied to, which flatters these results.
+
+- **Levered:** multiply every exposure by 1 ÷ beta. A long rule with a beta of 0.13 holds 7.5 times its equity while in a trade. This only works for rules with a positive beta, so the short rules are left out.
+- **Stock overlay:** hold (1 − beta) of the stock at all times and add the rule on top. The long rule then holds 0.87 of equity in the stock between trades and 1.87 during a trade; the short rule holds 1.11 and drops to 0.11 during a short.
+
+Exposure above 100% is a margin loan at 5% a year, charged per calendar day. Positions are sized when they change and are not rebalanced while held. Idle cash earns nothing. The benchmark row levers buy-and-hold the same way; on its own it has a beta of 0.92 because the engine leaves dividends in cash.
+
+| Bars | Rule | Leverage or added stock | CAGR | Sharpe | Alpha | Beta | Max drawdown | Beat buy-and-hold | Wiped out |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Daily | Buy-and-hold, levered | 1.09× | 11.87% | 0.53 | −0.07% | 0.96 | 68.69% | 42 / 503 | 11 |
+| Daily | Long, levered | 7.53× | −100.00% | 0.33 | +26.35% | 1.13 | 100.00% | 7 / 503 | 428 |
+| Daily | Step aside, levered | 1.13× | 11.17% | 0.50 | −0.39% | 1.02 | 76.35% | 138 / 503 | 18 |
+| Daily | Long + stock overlay | +0.87 | 10.57% | 0.48 | −0.96% | 1.01 | 77.21% | 118 / 503 | 14 |
+| Daily | Short + stock overlay | +1.11 | 11.50% | 0.50 | −0.33% | 1.02 | 75.37% | 141 / 503 | 12 |
+| Daily | Long-short + stock overlay | +0.98 | 9.57% | 0.46 | −0.92% | 1.00 | 80.19% | 93 / 503 | 18 |
+| Daily | Step aside + stock overlay | +0.11 | 11.50% | 0.50 | −0.36% | 1.02 | 75.59% | 144 / 503 | 15 |
+| Weekly | Buy-and-hold, levered | 1.09× | 11.87% | 0.53 | −0.07% | 0.96 | 68.72% | 42 / 503 | 11 |
+| Weekly | Long, levered | 8.59× | −100.00% | 0.50 | +35.28% | 0.92 | 100.00% | 21 / 503 | 464 |
+| Weekly | Step aside, levered | 1.17× | 10.82% | 0.50 | −0.00% | 1.04 | 79.22% | 130 / 503 | 60 |
+| Weekly | Long + stock overlay | +0.88 | 11.79% | 0.53 | +0.61% | 1.00 | 75.82% | 212 / 503 | 40 |
+| Weekly | Short + stock overlay | +1.13 | 11.30% | 0.50 | −0.02% | 1.01 | 75.48% | 136 / 503 | 31 |
+| Weekly | Long-short + stock overlay | +1.01 | 10.90% | 0.49 | +0.74% | 1.00 | 79.10% | 167 / 503 | 43 |
+| Weekly | Step aside + stock overlay | +0.14 | 11.35% | 0.50 | −0.06% | 1.03 | 77.61% | 135 / 503 | 52 |
+
+Leverage and added stock are medians. The Sharpe, alpha and beta of the levered long rules describe only the 39 daily and 33 weekly accounts that survived; the rest lost all their equity during a 9-bar trade.
+
+- **Scaling up the long rules failed.** At 7.5–8.6 times equity, a drop of 12–13% during a trade erased the account, and most stocks had one.
+- **The weekly buy overlay came closest.** Its median Sharpe nearly matched levered buy-and-hold (0.525 against 0.534), its median alpha was +0.61%, and it beat its stock’s total return in 212 stocks against 42. Its median CAGR was still lower (11.79% against 11.87%), its drawdowns were deeper, and 40 accounts were wiped out against 11. Most of that alpha comes from the survivor-biased buy-setup returns described above.
+- **Every daily rule and every short rule did worse than levered buy-and-hold** on CAGR and Sharpe.
+
 ## How the test worked
 
 A TD9 setup compares each adjusted close with the close four bars earlier. Nine consecutive lower closes complete a buy setup; nine higher closes complete a sell setup. Each rule acts at the next bar’s first session open and reverts at the open 9 bars after that, so every position lasts exactly 9 bars. Weekly bars are calendar weeks. A new setup during a hold restarts the 9 bars, and an opposite setup flips the position.
 
-Long positions use all available cash. Shorts sell shares worth the account’s equity, receive the sale proceeds as cash and pay dividends on the ex-date. Borrow fees, margin and recalls are not modeled. Fills include a $1 fee and $0.01 adverse slippage per split-adjusted share. Sharpe assumes a 0% risk-free rate; alpha is annualized against the same stock’s total-return buy-and-hold.
+Long positions use all available cash. Shorts sell shares worth the account’s equity, receive the sale proceeds as cash and pay dividends on the ex-date. Short borrow fees and recalls are not modeled. Fills include a $1 fee and $0.01 adverse slippage per split-adjusted share. Sharpe assumes a 0% risk-free rate; alpha is annualized against the same stock’s total-return buy-and-hold.
 
-To reproduce, run `python3 -m experiments.td9_timed.study <snapshot> --output <dir>` from the repository root ([`experiments/td9_timed/`](../../experiments/td9_timed/)). `--hold` changes the 9-bar hold. The same rules run on single tickers or a frozen universe with `python3 -m quant_research run` or `batch` and `--hold 9 --on-buy-pct 100 --on-sell-pct -100`.
+To reproduce, run `python3 -m experiments.td9_timed.study <snapshot> --output <dir>` from the repository root ([`experiments/td9_timed/`](../../experiments/td9_timed/)). `--hold` changes the 9-bar hold, `--target-beta` the beta of the rescaled replays and `--borrow-apr` the loan rate (default 0.05). The same rules run on single tickers or a frozen universe with `python3 -m quant_research run` or `batch` and `--hold 9 --on-buy-pct 100 --on-sell-pct -100`; exposures above 100% borrow at `--borrow-apr`.
 
 ## Coverage and limits
 
-- **Unscored accounts.** A short that lost the account’s equity stopped the replay and is counted as wiped out: 4 daily and 22 weekly accounts in both the short and long-short rules. The weekly losses included AMZN, AMD, NFLX, PLTR and SMCI. **VYLR** had too little history for weekly setups. **MNST**’s daily long replay stopped in November 1996, when its split-adjusted open fell below the $0.01 slippage.
+- **Unscored accounts.** A position that lost the account’s equity stopped the replay and is counted as wiped out. Without leverage that happened only to shorts: 4 daily and 22 weekly accounts in both the short and long-short rules. The weekly losses included AMZN, AMD, NFLX, PLTR and SMCI. Stocks whose unlevered replay was unscored or wiped out have no beta and are unscored at a beta of 1.0. **VYLR** had too little history for weekly setups. **MNST**’s daily long replay stopped in November 1996, when its split-adjusted open fell below the $0.01 slippage.
 - **Survivorship.** This replays the December 2, 2026 roster backward. It excludes former constituents, so the stocks here are the ones that did well enough to stay in the index.
 - **Unequal histories.** Each stock uses its own available history, with the earliest starting in January 1995. 74 securities have gaps; setup counts reset across them.
 - **Clustered events.** Setups bunch up in market-wide selloffs and rallies, so the event counts overstate how many independent observations there are. The year column is a rough check on that.

@@ -99,3 +99,12 @@ class TimedExitTests(TestCase):
         execution = Execution(capital=1000, fee=1, slippage=0)
         with self.assertRaisesRegex(ValueError, "lost the account"):
             simulate(bars, exposure_orders({days[0]: -1}, execution), days[0], days[1], execution)
+
+    def test_borrowed_cash_accrues_interest_per_calendar_day(self):
+        days = [date(2025, 1, 2), date(2025, 1, 3), date(2025, 1, 5)]
+        bars = [Bar(day, 10, 10, 10) for day in days]
+        execution = Execution(capital=1000, fee=0, slippage=0, borrow_apr=0.365)
+        result = simulate(bars, exposure_orders({days[0]: 2, days[2]: 0}, execution), days[0], days[2], execution)
+        # 200 shares on a 1000 loan; 0.1% per day for one day, then on 1001 for two days.
+        self.assertAlmostEqual(result.final_equity, 1000 - 1 - 1001 * 0.002)
+        self.assertEqual(result.final_shares, 0)
