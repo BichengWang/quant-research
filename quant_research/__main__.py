@@ -64,6 +64,7 @@ def sizing_args(parser):
     parser.add_argument("--fixed-shares", type=int, help="enter only when flat; exit the whole position")
     timed = parser.add_argument_group("timed rule (replaces the ratio sizing when --hold is set)")
     timed.add_argument("--hold", type=int, help="bars to hold each setup's exposure before reverting")
+    timed.add_argument("--hold-sell", type=int, help="bars to hold after a sell setup (default: --hold)")
     timed.add_argument("--base-pct", type=exposure, default=0.0, help="exposure between setups (default 0)")
     timed.add_argument("--on-buy-pct", type=exposure, help="exposure after a buy setup; 100 long, -100 short")
     timed.add_argument("--on-sell-pct", type=exposure, help="exposure after a sell setup")
@@ -72,7 +73,7 @@ def sizing_args(parser):
 def strategy(args) -> Sizing | Timed:
     if args.hold is None:
         return Sizing(args.buy_pct, args.sell_pct, args.fixed_shares)
-    return Timed(args.hold, args.base_pct, args.on_buy_pct, args.on_sell_pct)
+    return Timed(args.hold, args.base_pct, args.on_buy_pct, args.on_sell_pct, args.hold_sell)
 
 
 def print_summary(symbol: str, result: Summary):

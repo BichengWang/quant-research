@@ -10,6 +10,7 @@ The [research index](https://bichengwang.github.io/quant-research/) publishes ev
 |---|---|---|---|---|
 | [Which MarketMemo macro indicators help time SPY and QQQ?](https://bichengwang.github.io/quant-research/research/macro-regime/) | Result | None held up after 2020. A credit-spread rule frozen on 2005–2019 data trailed buy-and-hold in 2020–2026, and the all-feature models lost to it before 2020. | [`macro-regime.md`](docs/spikes/macro-regime.md) | [`experiments/macro_regime/`](experiments/macro_regime/) |
 | [Does TD9 beat buy-and-hold on S&P 500 stocks?](https://bichengwang.github.io/quant-research/research/sp500-td9/) | Result | Not for most. The variant with the highest median Sharpe beat the same stock's buy-and-hold in 77 of 503 cases. | [`sp500-td9.md`](docs/spikes/sp500-td9.md) | [`quant_research/`](quant_research/) |
+| [Can an optimizer find a TD9 rule that beats buy-and-hold?](https://bichengwang.github.io/quant-research/research/sp500-td9-optimizer/) | Result | Not convincingly. Every objective chose weekly bars, ignored buy signals and trimmed after sell signals; an 80% stock position re-sized once a year did as well on 1995–2018. | [`sp500-td9-optimizer.md`](docs/spikes/sp500-td9-optimizer.md) | [`optimizer/`](optimizer/) |
 | [Does a 9-bar TD9 trade beat buy-and-hold on S&P 500 stocks?](https://bichengwang.github.io/quant-research/research/sp500-td9-timed/) | Result | No. Long, short and long-short rules that hold 9 bars after each setup all had median CAGRs far below buy-and-hold; levering them toward a beta of 1.0, at most 3× and 5% borrowing, did not close the gap. Weekly buy setups led the next 9 weeks by 2.56 points on average in a survivor-biased roster. | [`sp500-td9-timed.md`](docs/spikes/sp500-td9-timed.md) | [`experiments/td9_timed/`](experiments/td9_timed/) |
 | [Do the candle models transfer to QQQ?](https://bichengwang.github.io/quant-research/research/qqq-backtest/) | Result | Neither the hourly nor the daily model produced a positive full-period return at a 5 bp round-trip cost. | [`qqq-backtest.md`](docs/spikes/qqq-backtest.md) | [`experiments/market_state/`](experiments/market_state/) |
 | [Can market context predict the next candle?](https://bichengwang.github.io/quant-research/research/market-state/) | Result | An hourly model of whether SPY's next candle leaves its neutral band improved three-class log loss. A learned direction did not beat historical sign frequencies. | [`market-state.md`](docs/spikes/market-state.md) | [`experiments/market_state/`](experiments/market_state/) |
@@ -87,7 +88,7 @@ Reports benchmark against buy-and-hold of the same security on the same availabl
 
 ## Tune hyperparameters
 
-[`optimizer/`](optimizer/) holds every tuning job, kept apart from the engine because it needs NumPy (`pip install -r optimizer/requirements.txt`). `optimizer/fast.py` replays ratio sizing with the engine's fill arithmetic in a few hundred microseconds per run; its tests check it against `engine.backtest`.
+[`optimizer/`](optimizer/) holds every tuning job, kept apart from the engine because it needs NumPy and Optuna (`pip install -r optimizer/requirements.txt`). `optimizer/fast.py` replays ratio sizing with the engine's fill arithmetic in a few hundred microseconds per run; its tests check it against `engine.backtest`.
 
 `python3 -m optimizer td9` searches a frozen universe over five hyperparameters: bar period, setup lag (TD9: 4), setup count (TD9: 9), the percent of affordable shares bought on each buy setup, and the percent of held shares sold on each sell setup. Each flag takes a comma-separated list:
 
@@ -99,6 +100,19 @@ python3 -m optimizer td9 "$snapshot" --output-dir data/reports/td9-tuning \
 ```
 
 Every setting replays each name from cash over the training window, and settings are ranked by cross-sectional medians of CAGR, Sharpe, alpha, Calmar and the share of names that beat their own buy-and-hold. The winners for each objective, the best sizing for standard TD9 on each period, and the published 100% / 10% baselines are then replayed from cash on the holdout. The output directory has `train_grid.csv` (every setting, training only), `best_by_setup.csv`, `holdout.csv`, `holdout_metrics.csv` (per name) and `manifest.json`.
+
+`python3 -m optimizer timed` searches the 9-bar TD9 strategy as eight parameters: three 0/1 switches (weekly bars, trade buy signals, trade sell signals), two holds in bars (after a buy signal, after a sell signal), and three positions as multiples of equity (between trades, during a buy trade, during a sell trade; negative is short, at most `--max-leverage`, default 3). Borrowed cash pays `--borrow-apr` (default 0.05 here). Optuna's TPE sampler proposes each trial; every trial replays a seeded half of the stocks over the training window, and the score is the equal-weight portfolio of those accounts:
+
+```sh
+# Highest Sortino with drawdown at most 40%, portfolio beta 0.8-1.2, at most 1% of accounts wiped out.
+python3 -m optimizer timed "$snapshot" --output-dir data/reports/td9-timed-sortino --objective constrained \
+  --maximize sortino --max-drawdown 0.40 --trials 300 --seed 7
+# Weighted: each metric divided by buy-and-hold's, which scores 1; same beta and wipe-out limits.
+python3 -m optimizer timed "$snapshot" --output-dir data/reports/td9-timed-weighted --objective weighted \
+  --weights cagr=1,sharpe=1,sortino=1,alpha=1,max_drawdown=2,wiped=1
+```
+
+The winner is written to `winner.json` before anything else is evaluated. It is then replayed on the other half of the stocks over the training window and on every stock over the holdout, with the next five training settings and the long, short, long-short, step-aside and buy-and-hold baselines (`evaluation.csv`). `trials.csv` logs every trial, `stability.csv` replays the winner with each parameter nudged, and `summary.json` holds the deflated Sharpe ratio, benchmarks and settings.
 
 ## Moomoo Algo
 
