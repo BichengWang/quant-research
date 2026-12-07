@@ -1,0 +1,483 @@
+<!doctype html>
+<!-- Generated from docs/spikes/turtle.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do the original Turtle rules still work on ETFs? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Do the original Turtle rules still work on ETFs?</h1>
+      </header>
+<p><strong>No.</strong> The original Turtle rules were run as written on 23 ETFs from January 2008 to December 2026, with the universe, rules, costs and verdict fixed before the run (<a href="https://github.com/BichengWang/quant-research/blob/main/docs/turtle-protocol.md">protocol</a>). After costs, neither system had a Sharpe ratio distinguishable from zero: System 1 scored 0.25 and System 2 0.27, both with 95% intervals running from below zero to about 0.68. Holding SPY scored 0.55. At the rules' 1% risk per unit, the accounts averaged 13 to 16 times their equity in gross exposure. System 2 grew $1 million to $49 million by January 2015, then lost more than 99.9% of that peak, ending at about $5,000. Both systems made most of their money before 2015 and gave it back afterwards.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#robustness">Robustness</a></li>
+          <li><a href="#by-year">By year</a></li>
+          <li><a href="#trades">Trades</a></li>
+          <li><a href="#how-the-test-worked">How the test worked</a></li>
+          <li><a href="#coverage-and-limits">Coverage and limits</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+<p><img src="equity.png" alt="Growth of $1 for each system, both systems together, SPY and an equal-weight basket of the 23 ETFs, January 2008 to December 2026, on a log scale." /></p>
+<h2 id="results">Results</h2>
+<p>Sharpe ratios use daily returns over the 13-week T-bill, annualized with √252, after 5 bp per side. The interval is a 95% circular block bootstrap with 21-session blocks. CAGR is total return, T-bill included. Gross exposure is the value of all positions, long plus short, as a multiple of equity. <a href="metrics.csv" download="">Download every case (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Strategy</th>
+<th style="text-align:right" scope="col">Sharpe 2008–2026</th>
+<th style="text-align:right" scope="col">95% interval</th>
+<th style="text-align:right" scope="col">Sharpe 2015–2026</th>
+<th style="text-align:right" scope="col">CAGR</th>
+<th style="text-align:right" scope="col">Volatility</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Average gross exposure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System 1: 20-day breakout, 10-day exit</td>
+<td style="text-align:right">0.25</td>
+<td style="text-align:right">−0.19 to 0.68</td>
+<td style="text-align:right">0.07</td>
+<td style="text-align:right">−26.1%</td>
+<td style="text-align:right">108%</td>
+<td style="text-align:right">&gt;99.9%</td>
+<td style="text-align:right">15.8×</td>
+</tr>
+<tr>
+<td>System 2: 55-day breakout, 20-day exit</td>
+<td style="text-align:right">0.27</td>
+<td style="text-align:right">−0.15 to 0.68</td>
+<td style="text-align:right">−0.11</td>
+<td style="text-align:right">−24.3%</td>
+<td style="text-align:right">107%</td>
+<td style="text-align:right">&gt;99.9%</td>
+<td style="text-align:right">13.3×</td>
+</tr>
+<tr>
+<td>Both systems, half the capital each</td>
+<td style="text-align:right">0.23</td>
+<td style="text-align:right">−0.17 to 0.64</td>
+<td style="text-align:right">−0.12</td>
+<td style="text-align:right">−25.1%</td>
+<td style="text-align:right">103%</td>
+<td style="text-align:right">&gt;99.9%</td>
+<td style="text-align:right">13.5×</td>
+</tr>
+<tr>
+<td>SPY held throughout</td>
+<td style="text-align:right">0.55</td>
+<td style="text-align:right">0.15 to 0.98</td>
+<td style="text-align:right">0.66</td>
+<td style="text-align:right">10.9%</td>
+<td style="text-align:right">20%</td>
+<td style="text-align:right">52.3%</td>
+<td style="text-align:right">1.0×</td>
+</tr>
+<tr>
+<td>Equal-weight basket of the 23 ETFs</td>
+<td style="text-align:right">0.22</td>
+<td style="text-align:right">−0.22 to 0.67</td>
+<td style="text-align:right">0.29</td>
+<td style="text-align:right">3.3%</td>
+<td style="text-align:right">11%</td>
+<td style="text-align:right">35.1%</td>
+<td style="text-align:right">1.0×</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>The protocol's verdict is no for all three.</strong> A system needed a 95% interval above zero to count as working. None had one, and none had a Sharpe ratio above SPY's.</li>
+<li><strong>The rules' leverage turned a small edge into ruin.</strong> One unit risks 1% of the account per N, the average daily range, and the rules allow up to 12 units long and 12 short. A unit in a currency or bond fund was typically worth 1.4 to 2.1 times the account, and up to 5 times. System 1 ran at 108% annual volatility. At that volatility a Sharpe ratio of 0.25 earns about 27% a year over the T-bill before compounding, and volatility drag, about σ²/2, takes 58%.</li>
+<li><strong>The sizing rule raised leverage in losing years.</strong> Units are sized from the year's opening equity, cut 20% for each 10% the account is below it. The cuts end at a 90% loss. In 2025 System 1's account fell 98% from its January level while still sizing units on 13% of it, and its exposure reached 188 times what it had left.</li>
+<li><strong>Costs took about 0.2 off every Sharpe ratio.</strong> Before costs the three systems scored 0.47, 0.45 and 0.44, each with an interval just above zero. At 5 bp per side, trading cost 31% of equity a year in System 1 and 19% in System 2.</li>
+<li><strong>The edge was concentrated before 2015.</strong> Trades closed before 2015 averaged +0.15 R in System 1 and +0.44 R in System 2, where R is the loss at the first unit's 2N stop. Trades closed from 2015 on averaged −0.05 R and −0.01 R.</li>
+</ul>
+<h2 id="robustness">Robustness</h2>
+<p>Sharpe ratios over 2008–2026, with CAGR in brackets. The lower-risk rows were added after the frozen run had lost almost all of its capital, to separate the signal from the leverage; they are not part of the verdict.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Case</th>
+<th style="text-align:right" scope="col">System 1</th>
+<th style="text-align:right" scope="col">System 2</th>
+<th style="text-align:right" scope="col">Both systems</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>As run: stop orders, 5 bp per side, 1% risk per unit</td>
+<td style="text-align:right">0.25 (−26.1%)</td>
+<td style="text-align:right">0.27 (−24.3%)</td>
+<td style="text-align:right">0.23 (−25.1%)</td>
+</tr>
+<tr>
+<td>No costs</td>
+<td style="text-align:right">0.47 (−0.7%)</td>
+<td style="text-align:right">0.45 (−5.1%)</td>
+<td style="text-align:right">0.44 (−2.5%)</td>
+</tr>
+<tr>
+<td>10 bp per side</td>
+<td style="text-align:right">−0.10 (account lost)</td>
+<td style="text-align:right">0.11 (−39.8%)</td>
+<td style="text-align:right">0.06 (−42.0%)</td>
+</tr>
+<tr>
+<td>Triggers on the close, filled at the next open</td>
+<td style="text-align:right">0.21 (−28.0%)</td>
+<td style="text-align:right">0.19 (−27.9%)</td>
+<td style="text-align:right">0.16 (−27.9%)</td>
+</tr>
+<tr>
+<td>0.5% risk per unit</td>
+<td style="text-align:right">0.12 (−7.5%)</td>
+<td style="text-align:right">0.20 (−4.4%)</td>
+<td style="text-align:right">0.16 (−5.8%)</td>
+</tr>
+<tr>
+<td>0.25% risk per unit</td>
+<td style="text-align:right">0.08 (−1.3%)</td>
+<td style="text-align:right">0.17 (+1.4%)</td>
+<td style="text-align:right">0.12 (+0.2%)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>At 10 bp per side System 1 lost its whole account</strong>, on November 25, 2025.</li>
+<li><strong>Acting on the close did not change the answer.</strong> It also removes the one assumption a daily bar forces: 5.7% of trades entered or added a unit in a session whose range also reached the new stop, and the main run counts those as stopped out.</li>
+<li><strong>A quarter of the risk kept the account alive but earned nothing.</strong> Both systems at 0.25% per unit averaged 4.3× gross exposure, had a 78% maximum drawdown, and ended at $1.04 million from $1 million. SPY ended at $7.0 million.</li>
+</ul>
+<h2 id="by-year">By year</h2>
+<p>Total return by calendar year, after costs. 2026 runs to December 4. <a href="yearly.csv" download="">Download every year (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Year</th>
+<th style="text-align:right" scope="col">System 1</th>
+<th style="text-align:right" scope="col">System 2</th>
+<th style="text-align:right" scope="col">Both</th>
+<th style="text-align:right" scope="col">Both at 0.25% risk</th>
+<th style="text-align:right" scope="col">SPY</th>
+<th style="text-align:right" scope="col">Basket</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2008</td>
+<td style="text-align:right">−20%</td>
+<td style="text-align:right">+212%</td>
+<td style="text-align:right">+96%</td>
+<td style="text-align:right">+36%</td>
+<td style="text-align:right">−37%</td>
+<td style="text-align:right">−17%</td>
+</tr>
+<tr>
+<td>2009</td>
+<td style="text-align:right">−40%</td>
+<td style="text-align:right">0%</td>
+<td style="text-align:right">−9%</td>
+<td style="text-align:right">−3%</td>
+<td style="text-align:right">+26%</td>
+<td style="text-align:right">+16%</td>
+</tr>
+<tr>
+<td>2010</td>
+<td style="text-align:right">+81%</td>
+<td style="text-align:right">+24%</td>
+<td style="text-align:right">+31%</td>
+<td style="text-align:right">+23%</td>
+<td style="text-align:right">+15%</td>
+<td style="text-align:right">+13%</td>
+</tr>
+<tr>
+<td>2011</td>
+<td style="text-align:right">−39%</td>
+<td style="text-align:right">−58%</td>
+<td style="text-align:right">−54%</td>
+<td style="text-align:right">−14%</td>
+<td style="text-align:right">+2%</td>
+<td style="text-align:right">−1%</td>
+</tr>
+<tr>
+<td>2012</td>
+<td style="text-align:right">+47%</td>
+<td style="text-align:right">+44%</td>
+<td style="text-align:right">+45%</td>
+<td style="text-align:right">+14%</td>
+<td style="text-align:right">+16%</td>
+<td style="text-align:right">+6%</td>
+</tr>
+<tr>
+<td>2013</td>
+<td style="text-align:right">+32%</td>
+<td style="text-align:right">+154%</td>
+<td style="text-align:right">+124%</td>
+<td style="text-align:right">+27%</td>
+<td style="text-align:right">+32%</td>
+<td style="text-align:right">+1%</td>
+</tr>
+<tr>
+<td>2014</td>
+<td style="text-align:right">+78%</td>
+<td style="text-align:right">+407%</td>
+<td style="text-align:right">+359%</td>
+<td style="text-align:right">+70%</td>
+<td style="text-align:right">+13%</td>
+<td style="text-align:right">−4%</td>
+</tr>
+<tr>
+<td>2015</td>
+<td style="text-align:right">−29%</td>
+<td style="text-align:right">−63%</td>
+<td style="text-align:right">−61%</td>
+<td style="text-align:right">−11%</td>
+<td style="text-align:right">+1%</td>
+<td style="text-align:right">−9%</td>
+</tr>
+<tr>
+<td>2016</td>
+<td style="text-align:right">−85%</td>
+<td style="text-align:right">−62%</td>
+<td style="text-align:right">−65%</td>
+<td style="text-align:right">−24%</td>
+<td style="text-align:right">+12%</td>
+<td style="text-align:right">+6%</td>
+</tr>
+<tr>
+<td>2017</td>
+<td style="text-align:right">−78%</td>
+<td style="text-align:right">−91%</td>
+<td style="text-align:right">−91%</td>
+<td style="text-align:right">−37%</td>
+<td style="text-align:right">+22%</td>
+<td style="text-align:right">+9%</td>
+</tr>
+<tr>
+<td>2018</td>
+<td style="text-align:right">+137%</td>
+<td style="text-align:right">+107%</td>
+<td style="text-align:right">+110%</td>
+<td style="text-align:right">+23%</td>
+<td style="text-align:right">−5%</td>
+<td style="text-align:right">−5%</td>
+</tr>
+<tr>
+<td>2019</td>
+<td style="text-align:right">−48%</td>
+<td style="text-align:right">+29%</td>
+<td style="text-align:right">+20%</td>
+<td style="text-align:right">+1%</td>
+<td style="text-align:right">+31%</td>
+<td style="text-align:right">+13%</td>
+</tr>
+<tr>
+<td>2020</td>
+<td style="text-align:right">+132%</td>
+<td style="text-align:right">+3%</td>
+<td style="text-align:right">+10%</td>
+<td style="text-align:right">+15%</td>
+<td style="text-align:right">+18%</td>
+<td style="text-align:right">+6%</td>
+</tr>
+<tr>
+<td>2021</td>
+<td style="text-align:right">−74%</td>
+<td style="text-align:right">−55%</td>
+<td style="text-align:right">−57%</td>
+<td style="text-align:right">−14%</td>
+<td style="text-align:right">+29%</td>
+<td style="text-align:right">+10%</td>
+</tr>
+<tr>
+<td>2022</td>
+<td style="text-align:right">+133%</td>
+<td style="text-align:right">+38%</td>
+<td style="text-align:right">+44%</td>
+<td style="text-align:right">+29%</td>
+<td style="text-align:right">−18%</td>
+<td style="text-align:right">−8%</td>
+</tr>
+<tr>
+<td>2023</td>
+<td style="text-align:right">−65%</td>
+<td style="text-align:right">−49%</td>
+<td style="text-align:right">−50%</td>
+<td style="text-align:right">−13%</td>
+<td style="text-align:right">+26%</td>
+<td style="text-align:right">+5%</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align:right">+76%</td>
+<td style="text-align:right">−60%</td>
+<td style="text-align:right">−50%</td>
+<td style="text-align:right">−3%</td>
+<td style="text-align:right">+25%</td>
+<td style="text-align:right">+6%</td>
+</tr>
+<tr>
+<td>2025</td>
+<td style="text-align:right">−93%</td>
+<td style="text-align:right">−76%</td>
+<td style="text-align:right">−80%</td>
+<td style="text-align:right">−31%</td>
+<td style="text-align:right">+18%</td>
+<td style="text-align:right">+17%</td>
+</tr>
+<tr>
+<td>2026</td>
+<td style="text-align:right">+1%</td>
+<td style="text-align:right">−83%</td>
+<td style="text-align:right">−75%</td>
+<td style="text-align:right">−23%</td>
+<td style="text-align:right">+8%</td>
+<td style="text-align:right">+5%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The rules gained in 2008 and 2022, when SPY fell, as trend following is known to. Both systems together turned $1 million into $15.9 million over 2008–2014, then lost 98.7% of it in 2015–2017.</p>
+<h2 id="trades">Trades</h2>
+<p>Results per closed trade, in R: a trade's profit after costs divided by the loss at the first unit's 2N stop. R does not depend on account size, so early and late trades count the same. Win rate counts trades with a profit after costs. <a href="summary.json">Download the summary (JSON)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Complex</th>
+<th style="text-align:right" scope="col">System 1 trades</th>
+<th style="text-align:right" scope="col">Win rate</th>
+<th style="text-align:right" scope="col">Mean R</th>
+<th style="text-align:right" scope="col">System 2 trades</th>
+<th style="text-align:right" scope="col">Win rate</th>
+<th style="text-align:right" scope="col">Mean R</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equities</td>
+<td style="text-align:right">777</td>
+<td style="text-align:right">24%</td>
+<td style="text-align:right">−0.25</td>
+<td style="text-align:right">466</td>
+<td style="text-align:right">23%</td>
+<td style="text-align:right">+0.05</td>
+</tr>
+<tr>
+<td>Rates</td>
+<td style="text-align:right">495</td>
+<td style="text-align:right">26%</td>
+<td style="text-align:right">+0.18</td>
+<td style="text-align:right">323</td>
+<td style="text-align:right">22%</td>
+<td style="text-align:right">+0.34</td>
+</tr>
+<tr>
+<td>Metals</td>
+<td style="text-align:right">221</td>
+<td style="text-align:right">27%</td>
+<td style="text-align:right">+0.61</td>
+<td style="text-align:right">139</td>
+<td style="text-align:right">17%</td>
+<td style="text-align:right">+0.10</td>
+</tr>
+<tr>
+<td>Energy</td>
+<td style="text-align:right">353</td>
+<td style="text-align:right">28%</td>
+<td style="text-align:right">+0.31</td>
+<td style="text-align:right">212</td>
+<td style="text-align:right">22%</td>
+<td style="text-align:right">+0.83</td>
+</tr>
+<tr>
+<td>Agriculture</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">20%</td>
+<td style="text-align:right">−0.24</td>
+<td style="text-align:right">82</td>
+<td style="text-align:right">21%</td>
+<td style="text-align:right">+0.14</td>
+</tr>
+<tr>
+<td>Currencies</td>
+<td style="text-align:right">670</td>
+<td style="text-align:right">22%</td>
+<td style="text-align:right">−0.09</td>
+<td style="text-align:right">393</td>
+<td style="text-align:right">18%</td>
+<td style="text-align:right">−0.34</td>
+</tr>
+<tr>
+<td>All</td>
+<td style="text-align:right">2,644</td>
+<td style="text-align:right">24%</td>
+<td style="text-align:right">+0.02</td>
+<td style="text-align:right">1,615</td>
+<td style="text-align:right">21%</td>
+<td style="text-align:right">+0.13</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>The profile is classic trend following.</strong> About one trade in four or five made money, and the average win was 3.0 (System 1) to 3.8 (System 2) times the average loss.</li>
+<li><strong>Longs carried the result; shorts lost.</strong> Long trades averaged +0.18 R in System 1 and +0.42 R in System 2, short trades −0.16 R and −0.18 R. Sixteen of the 23 ETFs rose over the period, and the short side of the rules paid for that.</li>
+<li><strong>Currencies lost in both systems.</strong> Like the bond funds, the currency funds move little each day, so their units were among the largest. On January 15, 2015, when the Swiss central bank dropped its euro floor, the franc fund gapped 17% through a short position's stop and that trade lost 20 R.</li>
+</ul>
+<h2 id="how-the-test-worked">How the test worked</h2>
+<p>The <a href="https://github.com/BichengWang/quant-research/blob/main/docs/turtle-protocol.md">protocol</a> fixed the universe, rules, costs and verdict before the run, following Curtis Faith's <em>The Original Turtle Trading Rules</em>. The 23 ETFs stand in for the Turtles' futures: US and international equity, real estate, Treasuries, credit, precious metals, energy, agriculture and six currencies. Prices are adjusted for distributions, so long positions earn them and short positions pay them.</p>
+<ul>
+<li><strong>N</strong> is the 20-day Wilder average of the daily true range. A unit is 1% of the sizing account divided by N, in shares.</li>
+<li><strong>System 1</strong> buys a break above the prior 20-day high (shorts a break below the 20-day low) and exits at the opposite 10-day channel. It skips a breakout when the previous one in that ETF, taken or not, would have made money, and then waits for a 55-day breakout instead.</li>
+<li><strong>System 2</strong> trades every 55-day breakout and exits at the opposite 20-day channel.</li>
+<li><strong>Both</strong> add a unit every ½N in the trade's favour up to 4 units, and move every stop to 2N behind the latest fill. Portfolio limits allow 6 units in one direction per sector, 10 per group of sectors and 12 in total.</li>
+<li><strong>Orders</strong> are stops that fill at the trigger price, or at the open when the market gaps through it. Cash earns the T-bill and borrowing pays it, so positions earn their return over the T-bill, as futures do. There is no margin limit.</li>
+</ul>
+<p>Each run starts with $1 million on January 2, 2008, the first year all 23 ETFs had enough history. The benchmarks hold SPY, or the 23 ETFs in equal weights rebalanced daily, with no costs.</p>
+<p>To reproduce, run from the repository root with the research requirements (<code>experiments/market_state/requirements.txt</code>) installed:</p>
+<pre><code class="language-sh">python -m experiments.turtle.study --fetch
+python -m unittest experiments.turtle.test_study
+</code></pre>
+<p><code>--fetch</code> downloads the Yahoo bars into <code>data/turtle/raw/</code>; later runs without it read those files. Yahoo revises its history, so compare the input hashes in <a href="summary.json"><code>summary.json</code></a> before comparing results. Output goes to <code>data/turtle/run/</code>, including every trade and each strategy's daily equity.</p>
+<h2 id="coverage-and-limits">Coverage and limits</h2>
+<ul>
+<li><strong>ETFs are not the Turtles' futures.</strong> Commodity ETFs such as USO and UNG lose value when they roll their futures, so their trends differ from a back-adjusted futures series. Unit sizes would not shrink in futures: a currency or Treasury contract moves about as much relative to its value as the fund that tracks it, so its units are as large.</li>
+<li><strong>The leverage is not available to most accounts.</strong> Average gross exposure of 13× and peaks above 50× need futures or portfolio margin. The run charges no margin interest above the T-bill and no short borrow fees, so real costs would be higher.</li>
+<li><strong>One market history.</strong> Nineteen years and 23 correlated ETFs give wide intervals: the Sharpe ratios above could each be off by about 0.4.</li>
+<li><strong>Rule details the sources leave open</strong> were fixed in the protocol: what counts as a winning breakout for the System 1 skip rule, the order of orders inside a daily bar, and processing ETFs in table order when limits bind.</li>
+<li><strong>Ruin.</strong> The protocol did not say what happens if an account reaches zero. The run stops trading it at that session and counts the account as worth zero from then on. Only System 1 at 10 bp per side reached zero.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Curtis Faith, <em>The Original Turtle Trading Rules</em> (2003)</li>
+<li>Curtis Faith, <em>Way of the Turtle</em> (McGraw-Hill, 2007)</li>
+<li>Yahoo Finance daily bars for the 23 ETFs and the 13-week T-bill (^IRX)</li>
+</ul>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/turtle.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

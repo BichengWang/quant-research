@@ -1,0 +1,327 @@
+{
+  "protocol": "docs/turtle-protocol.md",
+  "inputs": {
+    "SPY": {
+      "file": "SPY.csv",
+      "sha256": "525914b66bad43963adbd71c677619a3e62c56dbadacf612bc237fcd69feb427",
+      "first": "1993-01-29",
+      "last": "2026-12-04"
+    },
+    "QQQ": {
+      "file": "QQQ.csv",
+      "sha256": "e0b1ff78e5756cf4756602cba776c2d63aa9a70224c95c9339d998017e31cf19",
+      "first": "1999-03-10",
+      "last": "2026-12-04"
+    },
+    "IWM": {
+      "file": "IWM.csv",
+      "sha256": "67af7518596e820ec6ae638e40e23f69bf8a38f8090a77d6eccd7d0d52420ff9",
+      "first": "2000-05-26",
+      "last": "2026-12-04"
+    },
+    "EFA": {
+      "file": "EFA.csv",
+      "sha256": "d8b4e3159af9997ea8be838e4c39a23e9a5d9a0f8eb54ccc3291c014def9bc28",
+      "first": "2001-08-27",
+      "last": "2026-12-04"
+    },
+    "EEM": {
+      "file": "EEM.csv",
+      "sha256": "a16400cb882e9b1c0c9a7ecc5506eb88393b1623fc55fc0b64fd4cb1365a3dc8",
+      "first": "2003-04-14",
+      "last": "2026-12-04"
+    },
+    "EWJ": {
+      "file": "EWJ.csv",
+      "sha256": "6141458f13b48695719d9c97ef6c0510c8510b31aa05526565d2b0b770fe1134",
+      "first": "1996-03-18",
+      "last": "2026-12-04"
+    },
+    "VNQ": {
+      "file": "VNQ.csv",
+      "sha256": "4571ee5e04ff7031eb06f635bf581869a24b56a6a3c7a97b92871932de6849a2",
+      "first": "2004-09-29",
+      "last": "2026-12-04"
+    },
+    "TLT": {
+      "file": "TLT.csv",
+      "sha256": "6d1b5f942083743c967de16dffb4930c9317a05947cb718cbaf02b3623b8a283",
+      "first": "2002-07-30",
+      "last": "2026-12-04"
+    },
+    "IEF": {
+      "file": "IEF.csv",
+      "sha256": "4b789f7d6e3a9c6f0b1f191a37947f48aff4b0d371773fb66c90fab2549c06d0",
+      "first": "2002-07-30",
+      "last": "2026-12-04"
+    },
+    "LQD": {
+      "file": "LQD.csv",
+      "sha256": "2ca082433cd0e37cff144b29ca81d43585392e0fa738e83883654cdf070e7794",
+      "first": "2002-07-30",
+      "last": "2026-12-04"
+    },
+    "HYG": {
+      "file": "HYG.csv",
+      "sha256": "42b915f26721ff5151876736b0c71dad12af839c63194413d0a5d15e00631101",
+      "first": "2007-04-11",
+      "last": "2026-12-04"
+    },
+    "GLD": {
+      "file": "GLD.csv",
+      "sha256": "fd02eb50260d2686542c13064997cf0084b29784763bd935ea45e40f64054f25",
+      "first": "2004-11-18",
+      "last": "2026-12-04"
+    },
+    "SLV": {
+      "file": "SLV.csv",
+      "sha256": "58a96ba65dd1c23f9e160b5a96c35aa6c64600a4e01b1a9bf20fd3658e92ac1e",
+      "first": "2006-04-28",
+      "last": "2026-12-04"
+    },
+    "USO": {
+      "file": "USO.csv",
+      "sha256": "a752689b406484ee4db810d7ab2ab5993c324e5a7e0afc18ed485644ac1bc238",
+      "first": "2006-04-10",
+      "last": "2026-12-04"
+    },
+    "UNG": {
+      "file": "UNG.csv",
+      "sha256": "71982ea7db1de2ec176b575f73e695c7f8ece908505edb48f9013824b650fc1c",
+      "first": "2007-04-18",
+      "last": "2026-12-04"
+    },
+    "DBC": {
+      "file": "DBC.csv",
+      "sha256": "3cc7c76f2c96996ca1d81b6d6dd3fb0bad942c885ff387e5df04b5de74f9f963",
+      "first": "2006-02-06",
+      "last": "2026-12-04"
+    },
+    "DBA": {
+      "file": "DBA.csv",
+      "sha256": "ddb68d52fa69786595eafa972dac453a0c64dbce80d9b3f678f507b765c2cd42",
+      "first": "2007-01-05",
+      "last": "2026-12-04"
+    },
+    "FXE": {
+      "file": "FXE.csv",
+      "sha256": "8b4a9bc1b50b093e81bdf573ced96a0f21c5b5b0e854d44908755c131f574b57",
+      "first": "2005-12-12",
+      "last": "2026-12-04"
+    },
+    "FXB": {
+      "file": "FXB.csv",
+      "sha256": "501edc7a7ee71689734edb73eadf38febb9ef83c0c48f324771a1e2b280267f5",
+      "first": "2006-06-26",
+      "last": "2026-12-04"
+    },
+    "FXF": {
+      "file": "FXF.csv",
+      "sha256": "5ae3916621db410078955bedcf43cf4bf6f4c2bcfdd11e3b0225ad0d89ed0175",
+      "first": "2006-06-26",
+      "last": "2026-12-04"
+    },
+    "FXA": {
+      "file": "FXA.csv",
+      "sha256": "2e15460aa3368017c163309395f57a2f66a79b2c749b9f35b12dc4c945d09bb8",
+      "first": "2006-06-26",
+      "last": "2026-12-04"
+    },
+    "FXC": {
+      "file": "FXC.csv",
+      "sha256": "a644dba4db8f1fb153ab16eefde8564e53f9e42002798a3fb4d42ea3ed38ead2",
+      "first": "2006-06-26",
+      "last": "2026-12-04"
+    },
+    "FXY": {
+      "file": "FXY.csv",
+      "sha256": "a8dead8ce0df303c3dfd539ccbb9785a1be3730b93376be660df1a6bf3c22548",
+      "first": "2007-02-13",
+      "last": "2026-12-04"
+    },
+    "^IRX": {
+      "file": "IRX.csv",
+      "sha256": "8ab66c3003abbc77c2e4b29585cb2fc5dd52bd650428c16c37c6d59419095ae5",
+      "first": "1990-01-02",
+      "last": "2026-12-04"
+    }
+  },
+  "verdicts": {
+    "system1": {
+      "sharpe": 0.24828411809738657,
+      "interval_95": [
+        -0.1916640697793117,
+        0.6811930575441046
+      ],
+      "works": false,
+      "beats_buy_and_hold": false
+    },
+    "system2": {
+      "sharpe": 0.2652934818908075,
+      "interval_95": [
+        -0.14857150598267319,
+        0.6801023989077514
+      ],
+      "works": false,
+      "beats_buy_and_hold": false
+    },
+    "combined": {
+      "sharpe": 0.22606633533878775,
+      "interval_95": [
+        -0.17160307322345894,
+        0.6351930510910554
+      ],
+      "works": false,
+      "beats_buy_and_hold": false
+    }
+  },
+  "audits": {
+    "system1/net": {
+      "same_session_stops": 149,
+      "blocked_orders": 20449,
+      "skipped_breakouts": 1814,
+      "failsafe_signals": 7083,
+      "open_positions": {
+        "FXE": -4,
+        "FXB": -1,
+        "FXF": -1,
+        "FXA": -4
+      }
+    },
+    "system2/net": {
+      "same_session_stops": 93,
+      "blocked_orders": 19084,
+      "skipped_breakouts": 0,
+      "failsafe_signals": 0,
+      "open_positions": {
+        "EEM": -3,
+        "EWJ": -2,
+        "SLV": -3,
+        "FXE": -3,
+        "FXA": -1
+      }
+    },
+    "system1/gross": {
+      "same_session_stops": 149,
+      "blocked_orders": 20449,
+      "skipped_breakouts": 1814,
+      "failsafe_signals": 7083,
+      "open_positions": {
+        "FXE": -4,
+        "FXB": -1,
+        "FXF": -1,
+        "FXA": -4
+      }
+    },
+    "system2/gross": {
+      "same_session_stops": 93,
+      "blocked_orders": 19084,
+      "skipped_breakouts": 0,
+      "failsafe_signals": 0,
+      "open_positions": {
+        "EEM": -3,
+        "EWJ": -2,
+        "SLV": -3,
+        "FXE": -3,
+        "FXA": -1
+      }
+    },
+    "system1/cost_2x": {
+      "same_session_stops": 141,
+      "blocked_orders": 19433,
+      "skipped_breakouts": 1728,
+      "failsafe_signals": 6728,
+      "ruined": "2025-11-25",
+      "deficit": -2.567779607424413,
+      "open_positions": {}
+    },
+    "system2/cost_2x": {
+      "same_session_stops": 93,
+      "blocked_orders": 19084,
+      "skipped_breakouts": 0,
+      "failsafe_signals": 0,
+      "open_positions": {
+        "EEM": -3,
+        "EWJ": -2,
+        "SLV": -3,
+        "FXE": -3,
+        "FXA": -1
+      }
+    },
+    "system1/close_confirmed": {
+      "same_session_stops": 0,
+      "blocked_orders": 16879,
+      "skipped_breakouts": 1350,
+      "failsafe_signals": 4114,
+      "open_positions": {
+        "FXE": -4,
+        "FXB": -1,
+        "FXF": -1,
+        "FXA": -3,
+        "FXY": -1
+      }
+    },
+    "system2/close_confirmed": {
+      "same_session_stops": 0,
+      "blocked_orders": 16224,
+      "skipped_breakouts": 0,
+      "failsafe_signals": 0,
+      "open_positions": {
+        "EEM": -4,
+        "EWJ": -2,
+        "SLV": -3,
+        "FXE": -3
+      }
+    },
+    "system1/risk_0.5pct": {
+      "same_session_stops": 149,
+      "blocked_orders": 20449,
+      "skipped_breakouts": 1814,
+      "failsafe_signals": 7083,
+      "open_positions": {
+        "FXE": -4,
+        "FXB": -1,
+        "FXF": -1,
+        "FXA": -4
+      }
+    },
+    "system2/risk_0.5pct": {
+      "same_session_stops": 93,
+      "blocked_orders": 19084,
+      "skipped_breakouts": 0,
+      "failsafe_signals": 0,
+      "open_positions": {
+        "EEM": -3,
+        "EWJ": -2,
+        "SLV": -3,
+        "FXE": -3,
+        "FXA": -1
+      }
+    },
+    "system1/risk_0.25pct": {
+      "same_session_stops": 149,
+      "blocked_orders": 20449,
+      "skipped_breakouts": 1814,
+      "failsafe_signals": 7083,
+      "open_positions": {
+        "FXE": -4,
+        "FXB": -1,
+        "FXF": -1,
+        "FXA": -4
+      }
+    },
+    "system2/risk_0.25pct": {
+      "same_session_stops": 93,
+      "blocked_orders": 19084,
+      "skipped_breakouts": 0,
+      "failsafe_signals": 0,
+      "open_positions": {
+        "EEM": -3,
+        "EWJ": -2,
+        "SLV": -3,
+        "FXE": -3,
+        "FXA": -1
+      }
+    }
+  }
+}
