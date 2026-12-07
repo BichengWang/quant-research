@@ -19,19 +19,20 @@
         <p class="kicker">Study</p>
         <h1>Does a 9-bar TD9 trade beat buy-and-hold on S&amp;P 500 stocks?</h1>
       </header>
-<p><strong>No, in any of the three directions.</strong> Holding for 9 bars after each TD9 setup was tested long after buy setups, short after sell setups, and both together, on 503 current S&amp;P 500 stocks through December 2, 2026. Every version had a median CAGR far below buy-and-hold’s 11.5%. The long versions were invested less than a tenth of the time. Short trades lost because stocks kept rising after sell setups, and 4 daily and 22 weekly short accounts lost all their equity. The one signal with a measurable edge was the weekly buy setup: the 9 weeks after it beat the same stock’s average 9-week return by 2.56 points on average. That figure comes from today’s survivors, so it overstates the edge.</p>
+<p><strong>No, in any of the three directions, even after leveraging to a beta of 1.0.</strong> Holding for 9 bars after each TD9 setup was tested long after buy setups, short after sell setups, and both together, on 503 current S&amp;P 500 stocks through December 2, 2026. Every version had a median CAGR far below buy-and-hold’s 11.5%. The long versions were invested less than a tenth of the time. Short trades lost because stocks kept rising after sell setups, and 4 daily and 22 weekly short accounts lost all their equity. Raising each rule to the market risk of buy-and-hold, with borrowing at 5% a year, did not close the gap. Scaling the long rules up needed about 8× leverage and wiped out most accounts. Adding stock alongside each rule left every median CAGR below leveraged buy-and-hold. The one signal with a measurable edge was the weekly buy setup: the 9 weeks after it beat the same stock’s average 9-week return by 2.56 points on average. That figure comes from today’s survivors, so it overstates the edge.</p>
       <nav aria-label="On this page">
         <strong>On this page</strong>
         <ul>
           <li><a href="#results-across-tickers">Results across tickers</a></li>
           <li><a href="#what-each-signal-did-over-the-next-9-bars">What each signal did over the next 9 bars</a></li>
+          <li><a href="#at-a-beta-of-10-with-5-borrowing">At a beta of 1.0 with 5% borrowing</a></li>
           <li><a href="#how-the-test-worked">How the test worked</a></li>
           <li><a href="#coverage-and-limits">Coverage and limits</a></li>
           <li><a href="#sources">Sources</a></li>
         </ul>
       </nav>
 <h2 id="results-across-tickers">Results across tickers</h2>
-<p>Each rule replays every stock from $100,000 in cash over its own history. The CAGR, Sharpe, alpha, beta and drawdown columns are medians across stocks. An account that a short wiped out counts as a −100% CAGR and 100% drawdown. <a href="metrics.csv" download="">Download per-ticker metrics (CSV)</a></p>
+<p>Each rule replays every stock from $100,000 in cash over its own history. The CAGR, Sharpe, alpha, beta and drawdown columns are medians across stocks. An account that lost all its equity counts as a −100% CAGR and 100% drawdown. <a href="metrics.csv" download="">Download per-ticker metrics (CSV)</a></p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
 <table>
 <thead>
@@ -227,13 +228,214 @@
 <li><strong>Sell setups did come before weaker stretches, but not before declines.</strong> After a sell setup, stocks still rose 0.42% over 9 days and 2.64% over 9 weeks on average. Shorting them paid the stock’s upward drift, and on weekly bars some short positions doubled against the account within 9 weeks.</li>
 <li><strong>Weekly buy setups led the strongest stretches.</strong> The edge held in 66% of stocks and 22 of 32 years, but this test only includes companies that are in the index today. A stock that fell nine weeks running and never recovered is less likely to be on today’s roster, so these returns are biased upward.</li>
 </ul>
+<h2 id="at-a-beta-of-10-with-5-borrowing">At a beta of 1.0 with 5% borrowing</h2>
+<p>The rules above carry far less market risk than buy-and-hold, so they were rerun at each stock’s own beta of 1.0 in two ways. Both use the stock’s beta from the unlevered replay above. That beta is measured on the same history it is applied to, which flatters these results.</p>
+<ul>
+<li><strong>Levered:</strong> multiply every exposure by 1 ÷ beta. A long rule with a beta of 0.13 holds 7.5 times its equity while in a trade. This only works for rules with a positive beta, so the short rules are left out.</li>
+<li><strong>Stock overlay:</strong> hold (1 − beta) of the stock at all times and add the rule on top. The long rule then holds 0.87 of equity in the stock between trades and 1.87 during a trade; the short rule holds 1.11 and drops to 0.11 during a short.</li>
+</ul>
+<p>Exposure above 100% is a margin loan at 5% a year, charged per calendar day. Positions are sized when they change and are not rebalanced while held. Idle cash earns nothing. The benchmark row levers buy-and-hold the same way; on its own it has a beta of 0.92 because the engine leaves dividends in cash.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Bars</th>
+<th scope="col">Rule</th>
+<th style="text-align:right" scope="col">Leverage or added stock</th>
+<th style="text-align:right" scope="col">CAGR</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Alpha</th>
+<th style="text-align:right" scope="col">Beta</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Beat buy-and-hold</th>
+<th style="text-align:right" scope="col">Wiped out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Daily</td>
+<td>Buy-and-hold, levered</td>
+<td style="text-align:right">1.09×</td>
+<td style="text-align:right">11.87%</td>
+<td style="text-align:right">0.53</td>
+<td style="text-align:right">−0.07%</td>
+<td style="text-align:right">0.96</td>
+<td style="text-align:right">68.69%</td>
+<td style="text-align:right">42 / 503</td>
+<td style="text-align:right">11</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>Long, levered</td>
+<td style="text-align:right">7.53×</td>
+<td style="text-align:right">−100.00%</td>
+<td style="text-align:right">0.33</td>
+<td style="text-align:right">+26.35%</td>
+<td style="text-align:right">1.13</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">7 / 503</td>
+<td style="text-align:right">428</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>Step aside, levered</td>
+<td style="text-align:right">1.13×</td>
+<td style="text-align:right">11.17%</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">−0.39%</td>
+<td style="text-align:right">1.02</td>
+<td style="text-align:right">76.35%</td>
+<td style="text-align:right">138 / 503</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>Long + stock overlay</td>
+<td style="text-align:right">+0.87</td>
+<td style="text-align:right">10.57%</td>
+<td style="text-align:right">0.48</td>
+<td style="text-align:right">−0.96%</td>
+<td style="text-align:right">1.01</td>
+<td style="text-align:right">77.21%</td>
+<td style="text-align:right">118 / 503</td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>Short + stock overlay</td>
+<td style="text-align:right">+1.11</td>
+<td style="text-align:right">11.50%</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">−0.33%</td>
+<td style="text-align:right">1.02</td>
+<td style="text-align:right">75.37%</td>
+<td style="text-align:right">141 / 503</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>Long-short + stock overlay</td>
+<td style="text-align:right">+0.98</td>
+<td style="text-align:right">9.57%</td>
+<td style="text-align:right">0.46</td>
+<td style="text-align:right">−0.92%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">80.19%</td>
+<td style="text-align:right">93 / 503</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>Step aside + stock overlay</td>
+<td style="text-align:right">+0.11</td>
+<td style="text-align:right">11.50%</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">−0.36%</td>
+<td style="text-align:right">1.02</td>
+<td style="text-align:right">75.59%</td>
+<td style="text-align:right">144 / 503</td>
+<td style="text-align:right">15</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>Buy-and-hold, levered</td>
+<td style="text-align:right">1.09×</td>
+<td style="text-align:right">11.87%</td>
+<td style="text-align:right">0.53</td>
+<td style="text-align:right">−0.07%</td>
+<td style="text-align:right">0.96</td>
+<td style="text-align:right">68.72%</td>
+<td style="text-align:right">42 / 503</td>
+<td style="text-align:right">11</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>Long, levered</td>
+<td style="text-align:right">8.59×</td>
+<td style="text-align:right">−100.00%</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">+35.28%</td>
+<td style="text-align:right">0.92</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">21 / 503</td>
+<td style="text-align:right">464</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>Step aside, levered</td>
+<td style="text-align:right">1.17×</td>
+<td style="text-align:right">10.82%</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">−0.00%</td>
+<td style="text-align:right">1.04</td>
+<td style="text-align:right">79.22%</td>
+<td style="text-align:right">130 / 503</td>
+<td style="text-align:right">60</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>Long + stock overlay</td>
+<td style="text-align:right">+0.88</td>
+<td style="text-align:right">11.79%</td>
+<td style="text-align:right">0.53</td>
+<td style="text-align:right">+0.61%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">75.82%</td>
+<td style="text-align:right">212 / 503</td>
+<td style="text-align:right">40</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>Short + stock overlay</td>
+<td style="text-align:right">+1.13</td>
+<td style="text-align:right">11.30%</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">−0.02%</td>
+<td style="text-align:right">1.01</td>
+<td style="text-align:right">75.48%</td>
+<td style="text-align:right">136 / 503</td>
+<td style="text-align:right">31</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>Long-short + stock overlay</td>
+<td style="text-align:right">+1.01</td>
+<td style="text-align:right">10.90%</td>
+<td style="text-align:right">0.49</td>
+<td style="text-align:right">+0.74%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">79.10%</td>
+<td style="text-align:right">167 / 503</td>
+<td style="text-align:right">43</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>Step aside + stock overlay</td>
+<td style="text-align:right">+0.14</td>
+<td style="text-align:right">11.35%</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">−0.06%</td>
+<td style="text-align:right">1.03</td>
+<td style="text-align:right">77.61%</td>
+<td style="text-align:right">135 / 503</td>
+<td style="text-align:right">52</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Leverage and added stock are medians. The Sharpe, alpha and beta of the levered long rules describe only the 39 daily and 33 weekly accounts that survived; the rest lost all their equity during a 9-bar trade.</p>
+<ul>
+<li><strong>Scaling up the long rules failed.</strong> At 7.5–8.6 times equity, a drop of 12–13% during a trade erased the account, and most stocks had one.</li>
+<li><strong>The weekly buy overlay came closest.</strong> Its median Sharpe nearly matched levered buy-and-hold (0.525 against 0.534), its median alpha was +0.61%, and it beat its stock’s total return in 212 stocks against 42. Its median CAGR was still lower (11.79% against 11.87%), its drawdowns were deeper, and 40 accounts were wiped out against 11. Most of that alpha comes from the survivor-biased buy-setup returns described above.</li>
+<li><strong>Every daily rule and every short rule did worse than levered buy-and-hold</strong> on CAGR and Sharpe.</li>
+</ul>
 <h2 id="how-the-test-worked">How the test worked</h2>
 <p>A TD9 setup compares each adjusted close with the close four bars earlier. Nine consecutive lower closes complete a buy setup; nine higher closes complete a sell setup. Each rule acts at the next bar’s first session open and reverts at the open 9 bars after that, so every position lasts exactly 9 bars. Weekly bars are calendar weeks. A new setup during a hold restarts the 9 bars, and an opposite setup flips the position.</p>
-<p>Long positions use all available cash. Shorts sell shares worth the account’s equity, receive the sale proceeds as cash and pay dividends on the ex-date. Borrow fees, margin and recalls are not modeled. Fills include a $1 fee and $0.01 adverse slippage per split-adjusted share. Sharpe assumes a 0% risk-free rate; alpha is annualized against the same stock’s total-return buy-and-hold.</p>
-<p>To reproduce, run <code>python3 -m experiments.td9_timed.study &lt;snapshot&gt; --output &lt;dir&gt;</code> from the repository root (<a href="https://github.com/BichengWang/quant-research/blob/main/experiments/td9_timed"><code>experiments/td9_timed/</code></a>). <code>--hold</code> changes the 9-bar hold. The same rules run on single tickers or a frozen universe with <code>python3 -m quant_research run</code> or <code>batch</code> and <code>--hold 9 --on-buy-pct 100 --on-sell-pct -100</code>.</p>
+<p>Long positions use all available cash. Shorts sell shares worth the account’s equity, receive the sale proceeds as cash and pay dividends on the ex-date. Short borrow fees and recalls are not modeled. Fills include a $1 fee and $0.01 adverse slippage per split-adjusted share. Sharpe assumes a 0% risk-free rate; alpha is annualized against the same stock’s total-return buy-and-hold.</p>
+<p>To reproduce, run <code>python3 -m experiments.td9_timed.study &lt;snapshot&gt; --output &lt;dir&gt;</code> from the repository root (<a href="https://github.com/BichengWang/quant-research/blob/main/experiments/td9_timed"><code>experiments/td9_timed/</code></a>). <code>--hold</code> changes the 9-bar hold, <code>--target-beta</code> the beta of the rescaled replays and <code>--borrow-apr</code> the loan rate (default 0.05). The same rules run on single tickers or a frozen universe with <code>python3 -m quant_research run</code> or <code>batch</code> and <code>--hold 9 --on-buy-pct 100 --on-sell-pct -100</code>; exposures above 100% borrow at <code>--borrow-apr</code>.</p>
 <h2 id="coverage-and-limits">Coverage and limits</h2>
 <ul>
-<li><strong>Unscored accounts.</strong> A short that lost the account’s equity stopped the replay and is counted as wiped out: 4 daily and 22 weekly accounts in both the short and long-short rules. The weekly losses included AMZN, AMD, NFLX, PLTR and SMCI. <strong>VYLR</strong> had too little history for weekly setups. <strong>MNST</strong>’s daily long replay stopped in November 1996, when its split-adjusted open fell below the $0.01 slippage.</li>
+<li><strong>Unscored accounts.</strong> A position that lost the account’s equity stopped the replay and is counted as wiped out. Without leverage that happened only to shorts: 4 daily and 22 weekly accounts in both the short and long-short rules. The weekly losses included AMZN, AMD, NFLX, PLTR and SMCI. Stocks whose unlevered replay was unscored or wiped out have no beta and are unscored at a beta of 1.0. <strong>VYLR</strong> had too little history for weekly setups. <strong>MNST</strong>’s daily long replay stopped in November 1996, when its split-adjusted open fell below the $0.01 slippage.</li>
 <li><strong>Survivorship.</strong> This replays the December 2, 2026 roster backward. It excludes former constituents, so the stocks here are the ones that did well enough to stay in the index.</li>
 <li><strong>Unequal histories.</strong> Each stock uses its own available history, with the earliest starting in January 1995. 74 securities have gaps; setup counts reset across them.</li>
 <li><strong>Clustered events.</strong> Setups bunch up in market-wide selloffs and rallies, so the event counts overstate how many independent observations there are. The year column is a rough check on that.</li>

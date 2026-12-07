@@ -5,6 +5,7 @@ import csv
 import json
 from dataclasses import asdict
 from datetime import date
+from math import isfinite
 from pathlib import Path
 
 from .batch import replay
@@ -43,14 +44,16 @@ def execution_args(parser, *, json_output=True):
     parser.add_argument("--capital", type=float, default=defaults.capital)
     parser.add_argument("--fee", type=float, default=defaults.fee, help="dollars per filled order")
     parser.add_argument("--slippage", type=float, default=defaults.slippage, help="dollars per share")
+    parser.add_argument("--borrow-apr", type=float, default=defaults.borrow_apr,
+                        help="annual rate on borrowed cash, e.g. 0.05 (used only above 100%% exposure)")
     if json_output:
         parser.add_argument("--json", action="store_true", help="emit JSON instead of a summary table")
 
 
 def exposure(value):
     rate = float(value)
-    if not -100 <= rate <= 100:
-        raise argparse.ArgumentTypeError("exposure must be between -100 and 100 percent")
+    if not isfinite(rate):
+        raise argparse.ArgumentTypeError("exposure must be a finite percentage")
     return rate / 100
 
 
@@ -127,7 +130,7 @@ def main():
             return
         if args.command == "batch":
             manifest = replay(args.snapshot, args.output_dir, args.period, strategy(args),
-                              Execution(args.capital, args.fee, args.slippage), args.allow_gaps)
+                              Execution(args.capital, args.fee, args.slippage, args.borrow_apr), args.allow_gaps)
             print(json.dumps(manifest["counts"], sort_keys=True))
             return
         paths = {symbol: args.data_dir / f"{symbol}.csv" for symbol in args.tickers}
@@ -141,7 +144,7 @@ def main():
             return
 
         markets = {symbol: load_csv(path) for symbol, path in paths.items()}
-        execution = Execution(args.capital, args.fee, args.slippage)
+        execution = Execution(args.capital, args.fee, args.slippage, args.borrow_apr)
         if args.command == "run":
             rules = strategy(args)
             result = {}
