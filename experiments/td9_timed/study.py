@@ -16,7 +16,8 @@ the same security's average return over every `hold`-bar window.
 
 A second stage reruns each rule at `--target-beta` (default 1.0) using the security's beta
 from the unlevered replay: "levered" multiplies every exposure by target / beta, "overlay"
-adds (target - beta) of the stock to every exposure. Borrowed cash pays `--borrow-apr`.
+adds (target - beta) of the stock to every exposure. No exposure exceeds `--max-leverage` (default 3)
+times equity, and borrowed cash pays `--borrow-apr`.
 
     python3 -m experiments.td9_timed.study <snapshot> --output data/reports/td9-timed
 """
@@ -46,7 +47,7 @@ MODES = {  # base exposure, exposure after a buy setup, exposure after a sell se
     "step-aside": (1.0, None, 0.0),
     "buy-and-hold": (1.0, None, None),
 }
-METRICS = ("cagr", "sharpe", "alpha", "beta", "max_drawdown")
+METRICS = ("cagr", "sharpe", "sortino", "alpha", "beta", "max_drawdown")
 SCHEMES = ("levered", "overlay")
 LEVERED_MODES = ("long", "step-aside", "buy-and-hold")  # rules whose unlevered beta is positive
 
@@ -122,23 +123,28 @@ def pooled(events: list[dict], side: str, hold: int) -> dict:
             "years": len(years)}
 
 
-def rebeta(exposures: tuple, beta: float, scheme: str, target: float) -> tuple | None:
+def rebeta(exposures: tuple, beta: float, scheme: str, target: float, cap: float) -> tuple[tuple, bool] | None:
     """Rescale a rule's exposures so its beta moves from `beta` toward `target`.
 
     levered: multiply every exposure by target / beta; a rule without positive beta cannot.
     overlay: add (target - beta) of the stock to every exposure, i.e. run the rule on top of a
     partial buy-and-hold position.
+    No exposure may exceed `cap` times equity in either direction; the flag reports whether the
+    cap bound, in which case the rule falls short of the target beta.
     """
     if scheme == "levered":
         if beta <= 0:
             return None
-        scale = target / beta
-        return tuple(None if v is None else v * scale for v in exposures)
-    return tuple(None if v is None else v + target - beta for v in exposures)
+        largest = max(abs(v) for v in exposures if v is not None)
+        scale = min(target / beta, cap / largest)
+        return tuple(None if v is None else v * scale for v in exposures), scale < target / beta
+    shifted = [None if v is None else v + target - beta for v in exposures]
+    capped = tuple(None if v is None else max(-cap, min(cap, v)) for v in shifted)
+    return capped, capped != tuple(shifted)
 
 
 def rebeta_member(member: dict, betas: dict, snapshot: Path, calendar: Calendar, end: date, hold: int,
-                  target: float, execution: Execution) -> list[dict]:
+                  target: float, cap: float, execution: Execution) -> list[dict]:
     """Replay one name under each rescaled rule, using its own beta from the unlevered replay."""
     path = snapshot / "prices" / f"{member['price_sha256']}.csv"
     checked_bytes(path, member["price_sha256"])
@@ -148,18 +154,19 @@ def rebeta_member(member: dict, betas: dict, snapshot: Path, calendar: Calendar,
         if scheme == "levered" and mode not in LEVERED_MODES:
             continue
         beta = betas.get((period, mode))
-        exposures = None if beta is None else rebeta(MODES[mode], beta, scheme, target)
-        if exposures is None:
-            row = dict(member, outcome="unscored", detail="no positive unlevered beta")
+        rescaled = None if beta is None else rebeta(MODES[mode], beta, scheme, target, cap)
+        if rescaled is None:
+            row, exposures, capped = dict(member, outcome="unscored", detail="no positive unlevered beta"), None, None
         else:
+            exposures, capped = rescaled
             row, _ = score(member, list(bars), calendar, end, period, Timed(hold, *exposures), execution, True)
-        rows.append(dict(row, period=period, mode=mode, scheme=scheme, unlevered_beta=beta,
+        rows.append(dict(row, period=period, mode=mode, scheme=scheme, unlevered_beta=beta, capped=capped,
                          exposures=None if exposures is None else json.dumps(exposures)))
     return rows
 
 
 def run(snapshot: Path, output: Path, hold: int, execution: Execution, workers: int | None = None,
-        target_beta: float = 1.0) -> dict:
+        target_beta: float = 1.0, max_leverage: float = 3.0) -> dict:
     if output.exists():
         raise ValueError(f"output already exists: {output}")
     source = json.loads(checked_bytes(snapshot / "manifest.json", snapshot.name))
@@ -180,12 +187,13 @@ def run(snapshot: Path, output: Path, hold: int, execution: Execution, workers: 
                     betas[row["symbol"]][(period, mode)] = float(row["beta"])
         rescaled = [row for rows in pool.map(
             partial(rebeta_member, snapshot=snapshot, calendar=calendar, end=date.fromisoformat(source["end"]),
-                    hold=hold, target=target_beta, execution=execution),
+                    hold=hold, target=target_beta, cap=max_leverage, execution=execution),
             members, [betas[m["symbol"]] for m in members], chunksize=4) for row in rows]
     summary = {"hold": hold, "snapshot_sha256": snapshot.name, "execution": asdict(execution),
                "modes": {mode: dict(zip(("base", "on_buy", "on_sell"), MODES[mode])) for mode in MODES},
                "replays": {}, "events": {},
-               "beta_target": {"target": target_beta, "borrow_apr": execution.borrow_apr, "results": {}}}
+               "beta_target": {"target": target_beta, "max_leverage": max_leverage,
+                               "borrow_apr": execution.borrow_apr, "results": {}}}
     for period in PERIODS:
         for mode in MODES:
             summary["replays"][f"{period}-{mode}"] = summarize(replays[(period, mode)])
@@ -197,10 +205,14 @@ def run(snapshot: Path, output: Path, hold: int, execution: Execution, workers: 
                 result["no_unlevered_beta"] = sum(r.get("detail") == "no positive unlevered beta" for r in rows)
                 used = [r["unlevered_beta"] for r in rows if r.get("exposures")]
                 result["median_unlevered_beta"] = median(used) if used else None
+                result["capped"] = sum(bool(r.get("capped")) for r in rows)
+                scales = [max(abs(v) for v in json.loads(r["exposures"]) if v is not None)
+                          for r in rows if r.get("exposures")]
+                result["median_max_exposure"] = median(scales) if scales else None
                 summary["beta_target"]["results"][f"{period}-{mode}-{scheme}"] = result
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    columns = ("symbol", "period", "mode", "scheme", "unlevered_beta", "exposures", "outcome", "detail",
-               "first_day", "last_day", "total_return", "benchmark_return", "cagr", "sharpe", "alpha", "beta",
+    columns = ("symbol", "period", "mode", "scheme", "unlevered_beta", "exposures", "capped", "outcome", "detail",
+               "first_day", "last_day", "total_return", "benchmark_return", "cagr", "sharpe", "sortino", "alpha", "beta",
                "max_drawdown", "orders")
     with (output / "metrics.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, columns, extrasaction="ignore")
@@ -219,9 +231,11 @@ def main():
     parser.add_argument("--workers", type=int)
     parser.add_argument("--target-beta", type=float, default=1.0, help="beta the rescaled replays aim for")
     parser.add_argument("--borrow-apr", type=float, default=0.05, help="annual rate on borrowed cash")
+    parser.add_argument("--max-leverage", type=float, default=3.0,
+                        help="largest exposure, long or short, as a multiple of equity")
     args = parser.parse_args()
     summary = run(args.snapshot, args.output, args.hold, Execution(borrow_apr=args.borrow_apr), args.workers,
-                  args.target_beta)
+                  args.target_beta, args.max_leverage)
     print(json.dumps(summary, indent=2))
 
 

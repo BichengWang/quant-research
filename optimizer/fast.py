@@ -17,7 +17,7 @@ import numpy as np
 from quant_research.engine import Execution
 from quant_research.market import Bar
 
-METRICS = ("total_return", "benchmark_return", "cagr", "sharpe", "alpha", "beta",
+METRICS = ("total_return", "benchmark_return", "cagr", "sharpe", "sortino", "alpha", "beta",
            "max_drawdown", "orders")
 BUY, SELL = 1, 2
 
@@ -120,14 +120,16 @@ def _metrics(prices: Prices, equity: np.ndarray, a: int, b: int, capital: float,
     benchmark = float(adjusted[-1] / base[0] - 1)
     years = (prices.days[b - 1] - prices.days[a]).days / 365.2425
     cagr = (1 + total) ** (1 / years) - 1 if years and total > -1 else nan
-    sharpe = alpha = beta = nan
+    sharpe = sortino = alpha = beta = nan
     if len(returns) > 1:
         average = float(returns.mean())
         volatility = float(returns.std(ddof=1))
         sharpe = sqrt(252) * average / volatility if volatility else 0.0
+        downside = sqrt(float(np.mean(np.minimum(returns, 0.0) ** 2)))
+        sortino = sqrt(252) * average / downside if downside else 0.0
         centered = market - market.mean()
         variance = float(centered @ centered)
         if variance:
             beta = float((returns - average) @ centered) / variance
             alpha = 252 * (average - beta * float(market.mean()))
-    return total, benchmark, cagr, sharpe, alpha, beta, drawdown, orders
+    return total, benchmark, cagr, sharpe, sortino, alpha, beta, drawdown, orders

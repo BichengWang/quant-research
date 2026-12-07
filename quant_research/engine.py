@@ -44,6 +44,7 @@ class Summary:
     cagr: float | None
     max_drawdown: float
     sharpe: float | None
+    sortino: float | None  # mean over downside deviation below 0, annualized like Sharpe
     alpha: float | None
     beta: float | None
     orders: int
@@ -174,16 +175,19 @@ def simulate(
     total_return = nav / execution.capital - 1
     years = (last - first).days / 365.2425
     cagr = (1 + total_return) ** (1 / years) - 1 if years else None
-    sharpe = alpha = beta = None
+    sharpe = sortino = alpha = beta = None
     if len(returns) > 1:
         average = fmean(returns)
         volatility = stdev(returns)
         if volatility:
             sharpe = sqrt(252) * average / volatility
+        downside = sqrt(fmean([min(r, 0.0) ** 2 for r in returns]))
+        if downside:
+            sortino = sqrt(252) * average / downside
         market_variance = variance(benchmark)
         if market_variance:
             beta = covariance(returns, benchmark) / market_variance
             alpha = 252 * (average - beta * fmean(benchmark))
     return Summary(first, last, sessions, nav, shares, total_return,
                    previous_adjusted / initial_adjusted_open - 1, cagr, drawdown,
-                   sharpe, alpha, beta, orders)
+                   sharpe, sortino, alpha, beta, orders)

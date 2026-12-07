@@ -42,6 +42,7 @@
       "beat_buy_and_hold": 11,
       "cagr": 0.00620128453650004,
       "sharpe": 0.117149294177875,
+      "sortino": 0.16973364589299267,
       "alpha": -0.009430697134592039,
       "beta": 0.1328367952990402,
       "max_drawdown": 0.45561277032948566,
@@ -54,6 +55,7 @@
       "beat_buy_and_hold": 8,
       "cagr": -0.02352076913709711,
       "sharpe": -0.1531923651356318,
+      "sortino": -0.21959117111546927,
       "alpha": 0.0024278376160497567,
       "beta": -0.10709490756382395,
       "max_drawdown": 0.6244060162530072,
@@ -66,6 +68,7 @@
       "beat_buy_and_hold": 11,
       "cagr": -0.019201311404302368,
       "sharpe": -0.021537711262704685,
+      "sortino": -0.029575219583450742,
       "alpha": -0.007327542893720039,
       "beta": 0.024372500218741575,
       "max_drawdown": 0.6759642421491467,
@@ -78,6 +81,7 @@
       "beat_buy_and_hold": 115,
       "cagr": 0.11169318662131977,
       "sharpe": 0.5066838468578951,
+      "sortino": 0.7442080383356953,
       "alpha": -0.00031789399824354216,
       "beta": 0.888005759767807,
       "max_drawdown": 0.6907922279874972,
@@ -90,6 +94,7 @@
       "beat_buy_and_hold": 21,
       "cagr": 0.11488167871806931,
       "sharpe": 0.5258365407920229,
+      "sortino": 0.7696746060017677,
       "alpha": -0.0022415572670345984,
       "beta": 0.916706343325014,
       "max_drawdown": 0.660188074165589,
@@ -102,6 +107,7 @@
       "beat_buy_and_hold": 20,
       "cagr": 0.01617925334267345,
       "sharpe": 0.21306087289355677,
+      "sortino": 0.3268784128456062,
       "alpha": 0.0026459535573422313,
       "beta": 0.11640440616809876,
       "max_drawdown": 0.3820166538145702,
@@ -114,6 +120,7 @@
       "beat_buy_and_hold": 6,
       "cagr": -0.03025687537869548,
       "sharpe": -0.16073032524507264,
+      "sortino": -0.2254848962129355,
       "alpha": 0.0028731276758985087,
       "beta": -0.12962953009800468,
       "max_drawdown": 0.6711959576580195,
@@ -126,6 +133,7 @@
       "beat_buy_and_hold": 10,
       "cagr": -0.017913790483915726,
       "sharpe": 0.010419364611623528,
+      "sortino": 0.015254174935010446,
       "alpha": 0.0066158693457959395,
       "beta": -0.013767586203402793,
       "max_drawdown": 0.6721856837453449,
@@ -138,6 +146,7 @@
       "beat_buy_and_hold": 90,
       "cagr": 0.10707109845265472,
       "sharpe": 0.49392540105626404,
+      "sortino": 0.7250940033436934,
       "alpha": -0.0013567295494882243,
       "beta": 0.8564507115772254,
       "max_drawdown": 0.6845692658593544,
@@ -150,6 +159,7 @@
       "beat_buy_and_hold": 21,
       "cagr": 0.11463311650796981,
       "sharpe": 0.5256394549155989,
+      "sortino": 0.769507462763328,
       "alpha": -0.0022421913436191637,
       "beta": 0.9166957565748957,
       "max_drawdown": 0.660201461304213,
@@ -212,21 +222,25 @@
   },
   "beta_target": {
     "target": 1.0,
+    "max_leverage": 3.0,
     "borrow_apr": 0.05,
     "results": {
       "daily-long-levered": {
-        "scored": 39,
-        "unscored": 464,
-        "wiped_out": 428,
-        "beat_buy_and_hold": 7,
-        "cagr": -1.0,
-        "sharpe": 0.33355615090912166,
-        "alpha": 0.26352337835194933,
-        "beta": 1.1326352137368338,
-        "max_drawdown": 1.0,
-        "orders": 82,
+        "scored": 399,
+        "unscored": 104,
+        "wiped_out": 92,
+        "beat_buy_and_hold": 17,
+        "cagr": -0.03934121495402254,
+        "sharpe": 0.16802713421769863,
+        "sortino": 0.2818848188658463,
+        "alpha": -0.006875906173028424,
+        "beta": 0.40580321621503807,
+        "max_drawdown": 0.9298253137478627,
+        "orders": 152,
         "no_unlevered_beta": 2,
-        "median_unlevered_beta": 0.1328367952990402
+        "median_unlevered_beta": 0.1328367952990402,
+        "capped": 500,
+        "median_max_exposure": 3.0
       },
       "daily-long-overlay": {
         "scored": 485,
@@ -235,12 +249,15 @@
         "beat_buy_and_hold": 118,
         "cagr": 0.10566305860208858,
         "sharpe": 0.47917865955068323,
+        "sortino": 0.711617247747591,
         "alpha": -0.009585110956861598,
         "beta": 1.0100194455648674,
         "max_drawdown": 0.7720718875051715,
         "orders": 153,
         "no_unlevered_beta": 2,
-        "median_unlevered_beta": 0.1328367952990402
+        "median_unlevered_beta": 0.1328367952990402,
+        "capped": 0,
+        "median_max_exposure": 1.8671632047009599
       },
       "daily-short-overlay": {
         "scored": 484,
@@ -249,12 +266,15 @@
         "beat_buy_and_hold": 141,
         "cagr": 0.11498913478803596,
         "sharpe": 0.5035213708237178,
+        "sortino": 0.7455803495534095,
         "alpha": -0.0032953061716631386,
         "beta": 1.0158017533931036,
         "max_drawdown": 0.7536943481812657,
         "orders": 237.0,
         "no_unlevered_beta": 7,
-        "median_unlevered_beta": -0.10709490756382395
+        "median_unlevered_beta": -0.10709490756382395,
+        "capped": 0,
+        "median_max_exposure": 1.1070949075638241
       },
       "daily-long-short-overlay": {
         "scored": 478,
@@ -263,12 +283,15 @@
         "beat_buy_and_hold": 93,
         "cagr": 0.09565933417900552,
         "sharpe": 0.4551297984082129,
+        "sortino": 0.6751488287853872,
         "alpha": -0.00916691648098115,
         "beta": 1.0038561178277563,
         "max_drawdown": 0.8018583775665349,
         "orders": 392.0,
         "no_unlevered_beta": 6,
-        "median_unlevered_beta": 0.024372500218741575
+        "median_unlevered_beta": 0.024372500218741575,
+        "capped": 0,
+        "median_max_exposure": 1.9756274997812584
       },
       "daily-step-aside-levered": {
         "scored": 484,
@@ -277,12 +300,15 @@
         "beat_buy_and_hold": 138,
         "cagr": 0.11168987255193796,
         "sharpe": 0.49841185236194374,
+        "sortino": 0.7378441444657873,
         "alpha": -0.003890695572597821,
         "beta": 1.0242616887865,
         "max_drawdown": 0.7634580128131999,
         "orders": 237.0,
         "no_unlevered_beta": 1,
-        "median_unlevered_beta": 0.888005759767807
+        "median_unlevered_beta": 0.888005759767807,
+        "capped": 0,
+        "median_max_exposure": 1.126118822117228
       },
       "daily-step-aside-overlay": {
         "scored": 487,
@@ -291,12 +317,15 @@
         "beat_buy_and_hold": 144,
         "cagr": 0.11502600616312697,
         "sharpe": 0.5031745185062927,
+        "sortino": 0.7458440478123135,
         "alpha": -0.0035884898529720357,
         "beta": 1.0203778770870167,
         "max_drawdown": 0.7559111021895817,
         "orders": 237,
         "no_unlevered_beta": 1,
-        "median_unlevered_beta": 0.888005759767807
+        "median_unlevered_beta": 0.888005759767807,
+        "capped": 0,
+        "median_max_exposure": 1.111994240232193
       },
       "daily-buy-and-hold-levered": {
         "scored": 492,
@@ -305,12 +334,15 @@
         "beat_buy_and_hold": 42,
         "cagr": 0.11868439211062731,
         "sharpe": 0.5337223186930485,
+        "sortino": 0.7850257757822188,
         "alpha": -0.0007042992326799912,
         "beta": 0.96399286915047,
         "max_drawdown": 0.6868830391350705,
         "orders": 1.0,
         "no_unlevered_beta": 0,
-        "median_unlevered_beta": 0.916706343325014
+        "median_unlevered_beta": 0.916706343325014,
+        "capped": 0,
+        "median_max_exposure": 1.0908618744502945
       },
       "daily-buy-and-hold-overlay": {
         "scored": 496,
@@ -319,26 +351,32 @@
         "beat_buy_and_hold": 28,
         "cagr": 0.11849226198864393,
         "sharpe": 0.5319374304156665,
+        "sortino": 0.7845958899155157,
         "alpha": -0.000994719676051338,
         "beta": 0.9556751738448195,
         "max_drawdown": 0.6831109711622081,
         "orders": 1.0,
         "no_unlevered_beta": 0,
-        "median_unlevered_beta": 0.916706343325014
+        "median_unlevered_beta": 0.916706343325014,
+        "capped": 0,
+        "median_max_exposure": 1.083293656674986
       },
       "weekly-long-levered": {
-        "scored": 33,
-        "unscored": 470,
-        "wiped_out": 464,
-        "beat_buy_and_hold": 21,
-        "cagr": -1.0,
-        "sharpe": 0.4951335405560282,
-        "alpha": 0.35283705113680885,
-        "beta": 0.9207757643320936,
-        "max_drawdown": 1.0,
-        "orders": 19,
+        "scored": 330,
+        "unscored": 173,
+        "wiped_out": 167,
+        "beat_buy_and_hold": 34,
+        "cagr": -0.0028244195196301947,
+        "sharpe": 0.2816015855819166,
+        "sortino": 0.5011566936138303,
+        "alpha": 0.04202257538100847,
+        "beta": 0.3200537532628456,
+        "max_drawdown": 0.8982183803722578,
+        "orders": 22.0,
         "no_unlevered_beta": 4,
-        "median_unlevered_beta": 0.11640440616809876
+        "median_unlevered_beta": 0.11640440616809876,
+        "capped": 497,
+        "median_max_exposure": 3.0
       },
       "weekly-long-overlay": {
         "scored": 459,
@@ -347,12 +385,15 @@
         "beat_buy_and_hold": 212,
         "cagr": 0.1179461001888682,
         "sharpe": 0.525055253343394,
+        "sortino": 0.7956039801289315,
         "alpha": 0.006084168523459269,
         "beta": 1.0029058714871224,
         "max_drawdown": 0.7581883486902844,
         "orders": 23,
         "no_unlevered_beta": 4,
-        "median_unlevered_beta": 0.11640440616809876
+        "median_unlevered_beta": 0.11640440616809876,
+        "capped": 0,
+        "median_max_exposure": 1.8835955938319013
       },
       "weekly-short-overlay": {
         "scored": 447,
@@ -361,12 +402,15 @@
         "beat_buy_and_hold": 136,
         "cagr": 0.1130041868696724,
         "sharpe": 0.5026650909341258,
+        "sortino": 0.743193137136425,
         "alpha": -0.00022065611275601336,
         "beta": 1.0149219049810418,
         "max_drawdown": 0.7548228208723162,
         "orders": 59,
         "no_unlevered_beta": 25,
-        "median_unlevered_beta": -0.12962953009800468
+        "median_unlevered_beta": -0.12962953009800468,
+        "capped": 0,
+        "median_max_exposure": 1.1296295300980046
       },
       "weekly-long-short-overlay": {
         "scored": 436,
@@ -375,12 +419,15 @@
         "beat_buy_and_hold": 167,
         "cagr": 0.10895563385970797,
         "sharpe": 0.4909037346979157,
+        "sortino": 0.7523334175907489,
         "alpha": 0.007384016187807445,
         "beta": 1.001439870967535,
         "max_drawdown": 0.7910302571856085,
         "orders": 83.0,
         "no_unlevered_beta": 23,
-        "median_unlevered_beta": -0.013767586203402793
+        "median_unlevered_beta": -0.013767586203402793,
+        "capped": 0,
+        "median_max_exposure": 2.013767586203403
       },
       "weekly-step-aside-levered": {
         "scored": 441,
@@ -389,12 +436,15 @@
         "beat_buy_and_hold": 130,
         "cagr": 0.10817400491303286,
         "sharpe": 0.4963062853839978,
+        "sortino": 0.744456326852101,
         "alpha": -1.0495335512570973e-05,
         "beta": 1.0425841960525373,
         "max_drawdown": 0.7922373507430212,
         "orders": 59,
         "no_unlevered_beta": 1,
-        "median_unlevered_beta": 0.8564507115772254
+        "median_unlevered_beta": 0.8564507115772254,
+        "capped": 0,
+        "median_max_exposure": 1.1676095548696648
       },
       "weekly-step-aside-overlay": {
         "scored": 450,
@@ -403,12 +453,15 @@
         "beat_buy_and_hold": 135,
         "cagr": 0.1134542299295015,
         "sharpe": 0.5048072446735583,
+        "sortino": 0.7514197759443706,
         "alpha": -0.0006335497106540037,
         "beta": 1.031930626057143,
         "max_drawdown": 0.7760553210705308,
         "orders": 59.0,
         "no_unlevered_beta": 1,
-        "median_unlevered_beta": 0.8564507115772254
+        "median_unlevered_beta": 0.8564507115772254,
+        "capped": 0,
+        "median_max_exposure": 1.1435492884227747
       },
       "weekly-buy-and-hold-levered": {
         "scored": 491,
@@ -417,12 +470,15 @@
         "beat_buy_and_hold": 42,
         "cagr": 0.11865558077825977,
         "sharpe": 0.5336840115066066,
+        "sortino": 0.7849950249840408,
         "alpha": -0.0006850182381286313,
         "beta": 0.963515357340701,
         "max_drawdown": 0.6872383709219148,
         "orders": 1,
         "no_unlevered_beta": 1,
-        "median_unlevered_beta": 0.9166957565748957
+        "median_unlevered_beta": 0.9166957565748957,
+        "capped": 0,
+        "median_max_exposure": 1.0908744727582618
       },
       "weekly-buy-and-hold-overlay": {
         "scored": 495,
@@ -431,12 +487,15 @@
         "beat_buy_and_hold": 28,
         "cagr": 0.11840996981260432,
         "sharpe": 0.5301908493247266,
+        "sortino": 0.7844340261986792,
         "alpha": -0.0009830767326867449,
         "beta": 0.9553543616456387,
         "max_drawdown": 0.6837213544372696,
         "orders": 1,
         "no_unlevered_beta": 1,
-        "median_unlevered_beta": 0.9166957565748957
+        "median_unlevered_beta": 0.9166957565748957,
+        "capped": 0,
+        "median_max_exposure": 1.0833042434251043
       }
     }
   }

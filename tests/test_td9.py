@@ -56,6 +56,10 @@ class TD9Tests(TestCase):
         self.assertAlmostEqual(result.beta, 1)
         self.assertAlmostEqual(result.alpha, 0)
         self.assertAlmostEqual(result.max_drawdown, 2 / 11)
+        # Daily returns 0, +10%, -2/11: only the loss counts toward downside deviation.
+        returns = (0, 0.1, -2 / 11)
+        downside = (sum(min(r, 0) ** 2 for r in returns) / 3) ** 0.5
+        self.assertAlmostEqual(result.sortino, 252 ** 0.5 * sum(returns) / 3 / downside)
 
 
 class TimedExitTests(TestCase):
