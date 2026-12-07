@@ -8,23 +8,14 @@ from unittest import TestCase
 import numpy as np
 
 from optimizer import timed
-from optimizer.td9 import Split, Universe
-from optimizer.test_fast import random_walk, sessions
+from optimizer.universe import Split, Universe
 from quant_research.batch import setup_signals
 from quant_research.engine import Execution, Mark, exposure_orders, simulate
-from quant_research.market import Bar, save_csv
-from quant_research.snapshot import Calendar, freeze
+from quant_research.market import Bar
+from quant_research.snapshot import Calendar
 from quant_research.td9 import Timed
 
-
-def snapshot(root: Path, markets: dict, days: list) -> Path:
-    root.mkdir(parents=True, exist_ok=True)
-    (root / "calendar.csv").write_text("day\n" + "\n".join(map(str, days)))
-    (root / "roster.csv").write_text("security_id,symbol\n" + "".join(f"{i},{s}\n" for i, s in enumerate(markets)))
-    for symbol, bars in markets.items():
-        save_csv(root / f"{symbol}.csv", bars)
-    return freeze(roster=root / "roster.csv", as_of=days[-1], universe_source="test", price_source="test",
-                  data_dir=root, calendar_path=root / "calendar.csv", snapshot_dir=root / "snapshots", end=days[-1])
+from .synthetic import random_walk, sessions, snapshot
 
 
 class Parameters(TestCase):
@@ -144,6 +135,10 @@ class Evaluation(TestCase):
         with (self.root / "out-a" / "trials.csv").open() as a, (self.root / "out-b" / "trials.csv").open() as b:
             self.assertEqual(list(csv.reader(a)), list(csv.reader(b)))
         self.assertEqual(run_a["summary"]["winner"]["params"], run_b["summary"]["winner"]["params"])
+        report = (self.root / "out-a" / "report.html").read_text()
+        for section in ("Settings", "Frozen winner", "Holdout results", "Training check", "Neighbour check",
+                        "Best trials", "Downloads", "Columns"):
+            self.assertIn(f">{section}</h2>", report)
         holdout = {r["role"]: r["holdout_cagr"] for r in run_a["evaluation"]}
         shocked_holdout = {r["role"]: r["holdout_cagr"] for r in run_b["evaluation"]}
         self.assertNotEqual(holdout, shocked_holdout)

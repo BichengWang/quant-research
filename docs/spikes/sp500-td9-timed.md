@@ -92,6 +92,30 @@ This table isolates the signal from position sizing. Each event is the open-to-o
 - **Sell signals came before weaker stretches, but not before declines.** After a sell signal, stocks still rose 0.42% over 9 days and 2.64% over 9 weeks on average, so shorting them lost money.
 - **Weekly buy signals led the strongest stretches.** The edge held in 66% of stocks and 22 of 32 years, but this test only includes companies that are in the index today. A stock that fell nine weeks running and never recovered is less likely to be on today’s roster, so these returns are biased upward.
 
+## Columns
+
+| Column | What it means |
+|---|---|
+| Bars | Daily: each bar is a trading day. Weekly: each bar is a calendar week, and trades fill at the week’s first open. |
+| Strategy | Long, short, long-short or buy-and-hold, as defined in the first table. |
+| Size | 1×: 100% of equity per trade. Scaled: the trade size multiplied by 1 ÷ the stock’s 1× beta, at most 3×. Stock + strategy: (1 − beta) of the stock held at all times, with the strategy on top. |
+| CAGR | Median across stocks of the account’s compound annual growth rate: (ending equity ÷ $100,000) ^ (1 ÷ years) − 1. A wiped-out account counts as −100%. |
+| Sharpe | Median of each account’s mean daily return ÷ standard deviation of daily returns × √252, with a 0% risk-free rate. |
+| Sortino | Median of each account’s mean daily return ÷ downside deviation × √252. Downside deviation is the root mean square of daily returns with gains counted as zero. |
+| Alpha per year | Median of 252 × (mean daily return − beta × the stock’s mean daily total return), in percent: annual return that beta to the same stock does not explain. |
+| Beta | Median of the covariance of the account’s daily returns with the stock’s total return ÷ the variance of the stock’s. |
+| Max drawdown | Median of each account’s largest fall from a running peak, as a share of that peak. A wiped-out account counts as 100%. |
+| Beat buy-and-hold | Accounts whose total return beat the stock’s own total return with dividends reinvested, out of all accounts replayed. |
+| Wiped out | Accounts whose position lost all their equity; the replay stops there. |
+| Leverage or added stock | Median position as a multiple of equity: during a scaled trade, or the stock held under the strategy. |
+| Events | TD9 signals with 9 bars of prices after them. |
+| Share of bars in a trade | Events × 9 ÷ all bars: roughly the share of time a strategy acting on that signal holds a position. |
+| Mean return | Average open-to-open return over the 9 bars after a signal, before costs. |
+| Mean excess | Mean return minus the same stock’s average return over every 9-bar window. |
+| Hit rate | Share of events whose 9-bar return was positive after buy signals, or negative after sell signals. |
+| Stocks with favorable excess | Share of stocks whose average excess was positive after buy signals, or negative after sell signals. |
+| Years with favorable excess | Calendar years whose average excess had the favorable sign, out of years with events. |
+
 ## How the test worked
 
 Signals use adjusted closes; trades fill at the opening price with a $1 fee and $0.01 adverse slippage per split-adjusted share. Long trades use all available equity. Shorts sell shares worth the account’s equity, receive the sale proceeds as cash and pay dividends on the ex-date; short borrow fees and recalls are not modeled. Sharpe and Sortino assume a 0% risk-free rate; alpha and beta are measured against the same stock’s total-return buy-and-hold.

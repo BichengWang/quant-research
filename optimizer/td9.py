@@ -11,7 +11,7 @@ import csv
 import json
 import warnings
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from datetime import date
 from functools import partial
 from itertools import product
@@ -22,9 +22,10 @@ import numpy as np
 from quant_research.batch import setup_signals
 from quant_research.engine import Execution
 from quant_research.market import load_csv
-from quant_research.snapshot import Calendar, checked_bytes, digest
+from quant_research.snapshot import checked_bytes, digest
 
 from .fast import METRICS, Prices, hold, simulate
+from .universe import Split, Universe
 
 # Statistics aggregated per setting. "beat" is the share of names whose total return beat
 # the same name's buy-and-hold over the same window; "calmar" is CAGR over max drawdown.
@@ -66,17 +67,6 @@ class Space:
 
 
 @dataclass(frozen=True)
-class Split:
-    train_end: date = date(2018, 12, 31)
-    holdout_start: date = date(2019, 1, 2)
-    min_sessions: int = 252  # a name needs this many sessions in a window to count there
-
-    def __post_init__(self):
-        if self.train_end >= self.holdout_start:
-            raise ValueError("the holdout must start after training ends")
-
-
-@dataclass(frozen=True)
 class Config:
     period: str
     lag: int
@@ -87,24 +77,6 @@ class Config:
     @property
     def label(self) -> str:
         return f"{self.period} lag {self.lag} count {self.count} · {self.buy:.0%} buy / {self.sell:.0%} sell"
-
-
-@dataclass
-class Universe:
-    snapshot: Path
-    calendar: Calendar
-    end: date
-    members: list[dict] = field(default_factory=list)
-
-    @classmethod
-    def load(cls, snapshot: Path, limit: int | None = None):
-        source = json.loads(checked_bytes(snapshot / "manifest.json", snapshot.name))
-        if source["schema"] != 1:
-            raise ValueError("unsupported snapshot schema")
-        checked_bytes(snapshot / "calendar.csv", source["calendar_sha256"])
-        members = [m for m in source["members"] if m["input_status"] in ("ready", "gapped")]
-        return cls(snapshot, Calendar.read(snapshot / "calendar.csv"), date.fromisoformat(source["end"]),
-                   members[:limit])
 
 
 def load_member(universe: Universe, member: dict):

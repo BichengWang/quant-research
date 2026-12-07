@@ -28,13 +28,28 @@ Every study uses one slug in the same places:
 | Path | Contents |
 |---|---|
 | `docs/spikes/<slug>.md` | The article: question, result, method, and how to reproduce it |
-| `pages/research/<slug>/` | The published page, generated from the article, with its figures and result files |
-| [`experiments/`](experiments/) | Study code that needs research dependencies, with its tests and pinned requirements |
-| [`quant_research/`](quant_research/) | The standard-library backtest engine and CLI that studies share |
-| [`optimizer/`](optimizer/) | Hyperparameter search: train/holdout splits, search spaces and objectives for engine strategies |
+| `docs/<slug>-protocol.md` | A pre-registered protocol, for studies that fix their rules before the run |
+| `pages/research/<slug>/` | The published page, generated from the article, with its reports, figures and result files |
+| [`experiments/<study>/`](experiments/) | Self-contained study code with its own pinned `requirements.txt` and its tests beside it |
+| [`quant_research/`](quant_research/) | The standard-library backtest engine, the standard HTML report and the CLI that studies share |
+| [`optimizer/`](optimizer/) | Parameter searches over engine strategies: shared universe and split, search spaces, objectives and run reports |
+| [`tests/<package>/`](tests/) | Tests for the shared packages: `quant_research`, `optimizer` and the published `pages` |
+| [`scripts/`](scripts/) | Site tooling, such as the article renderer |
 | [`moomoo/`](moomoo/) | Broker-specific strategy scripts |
 
 To add or edit a study, write `docs/spikes/<slug>.md`, run `uv run scripts/build_spike_pages.py`, and commit the generated HTML. For a new study, also link it from [`pages/index.html`](pages/index.html) and the table above. To preview, run `python3 -m http.server --bind 127.0.0.1 --directory pages 8000` and open `http://127.0.0.1:8000/`. GitHub Actions deploys only `pages/` from `main`; raw market data and vendor exports stay out of it.
+
+### Standard reports
+
+[`quant_research/report.py`](quant_research/report.py) renders every generated HTML report the same way: a summary, an "On this page" list, sections of tables, downloads, and a closing "Columns" section that defines each column once. Every column carries its definition, which also shows as a tooltip on its header; shared statistics such as CAGR, Sharpe, Sortino, alpha, beta and drawdown use one wording everywhere. `batch` writes one per screen, and each `optimizer timed` run writes `report.html` beside its CSV files. Re-render a run's report for the site with `python3 -m optimizer report <run-dir> --output pages/research/<slug>/<run>/report.html --site-root ../../../`, which links the site's stylesheet and index.
+
+### Tests
+
+```sh
+python3 -m pip install -r optimizer/requirements.txt  # the optimizer tests need NumPy and Optuna
+python3 -m unittest discover -s tests -t .
+python3 -m unittest discover -s experiments/<study>   # each study's own tests, with its requirements
+```
 
 ## Backtest engine
 
@@ -88,7 +103,7 @@ Reports benchmark against buy-and-hold of the same security on the same availabl
 
 ## Tune hyperparameters
 
-[`optimizer/`](optimizer/) holds every tuning job, kept apart from the engine because it needs NumPy and Optuna (`pip install -r optimizer/requirements.txt`). `optimizer/fast.py` replays ratio sizing with the engine's fill arithmetic in a few hundred microseconds per run; its tests check it against `engine.backtest`.
+[`optimizer/`](optimizer/) holds every tuning job, kept apart from the engine because it needs NumPy and Optuna (`pip install -r optimizer/requirements.txt`). Each subcommand has one module of the same name (`td9.py`, `pairs.py`, `timed.py`); `universe.py` holds the frozen roster and train/holdout split they share, `fast.py` replays ratio sizing with the engine's fill arithmetic in a few hundred microseconds per run (its tests check it against `engine.backtest`), and `timed_report.py` writes the standard report of a `timed` run.
 
 `python3 -m optimizer td9` searches a frozen universe over five hyperparameters: bar period, setup lag (TD9: 4), setup count (TD9: 9), the percent of affordable shares bought on each buy setup, and the percent of held shares sold on each sell setup. Each flag takes a comma-separated list:
 
@@ -126,8 +141,3 @@ Paste a script from `moomoo/` into a new **Python code strategy**. The platform 
 For the hourly or fixed weekly variant, change both `BarType.K_DAY` occurrences in `td9_fixed.py` to `BarType.K_60M` or `BarType.K_WEEK`, respectively, and set the corresponding **1h** or **1W** trigger. To replay a completed weekly fixed signal with daily execution, use `K_WEEK` and the **1D** trigger. Both scripts read the completed bar via `select=2`. Keep the ratio variant on **1W**; a faster trigger can act on the same weekly signal more than once.
 
 Use **Backtest**, not **Live Trade**. Compare the available history in Moomoo's run view with the dates requested before treating a result as an inception-to-date test.
-
-```sh
-python3 -m unittest discover -s tests
-python3 -m unittest discover -s optimizer -t .
-```

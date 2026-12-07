@@ -25,6 +25,7 @@
         <ul>
           <li><a href="#results-across-tickers">Results across tickers</a></li>
           <li><a href="#tuning-the-setup-and-the-buy-and-sell-percentages">Tuning the setup and the buy and sell percentages</a></li>
+          <li><a href="#columns">Columns</a></li>
           <li><a href="#how-the-test-worked">How the test worked</a></li>
           <li><a href="#coverage-and-limits">Coverage and limits</a></li>
           <li><a href="#sources">Sources</a></li>
@@ -340,6 +341,67 @@
 </ul>
 <p>On the holdout, the tuned daily settings were within 0.01 of the published daily 100% / 10% setting on median Sharpe (0.48–0.50 against 0.50) and had larger drawdowns. A search this wide on one sample would favor lucky settings; that the winners still trailed buy-and-hold is the robust part of the result. <a href="train_grid.csv" download="">Download every training setting (CSV)</a> · <a href="best_by_setup.csv" download="">Best sizing for each setup (CSV)</a> · <a href="holdout.csv" download="">Holdout summary (CSV)</a></p>
 <p>To reproduce, run <code>python3 -m optimizer td9 &lt;snapshot&gt; --output-dir &lt;dir&gt;</code> from the repository root (<a href="https://github.com/BichengWang/quant-research/blob/main/optimizer"><code>optimizer/</code></a>).</p>
+<h2 id="columns">Columns</h2>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Column</th>
+<th scope="col">What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strategy</td>
+<td>Bar period and sizing: “100% / 10%” buys with 100% of available cash on a buy signal and sells 10% of the shares held on a sell signal.</td>
+</tr>
+<tr>
+<td>CAGR</td>
+<td>Median across stocks of the account’s compound annual growth rate: (ending equity ÷ starting capital) ^ (1 ÷ years) − 1.</td>
+</tr>
+<tr>
+<td>Sharpe</td>
+<td>Median of each account’s mean daily return ÷ standard deviation of daily returns × √252, with a 0% risk-free rate.</td>
+</tr>
+<tr>
+<td>Sortino</td>
+<td>Median of each account’s mean daily return ÷ downside deviation × √252. Downside deviation is the root mean square of daily returns with gains counted as zero.</td>
+</tr>
+<tr>
+<td>Alpha per year</td>
+<td>Median of 252 × (mean daily return − beta × the stock’s mean daily total return), in percent.</td>
+</tr>
+<tr>
+<td>Beta</td>
+<td>Median of the covariance of the account’s daily returns with the stock’s total return ÷ the variance of the stock’s.</td>
+</tr>
+<tr>
+<td>Max drawdown</td>
+<td>Median of each account’s largest fall from a running peak, as a share of that peak.</td>
+</tr>
+<tr>
+<td>Beat buy-and-hold</td>
+<td>Stocks whose account beat the stock’s own total return with dividends reinvested; in the tuning table, the share of stocks.</td>
+</tr>
+<tr>
+<td>Parameter, Values searched, TD9</td>
+<td>A tuned setting, the values tried, and standard TD9’s value.</td>
+</tr>
+<tr>
+<td>Setting, Chosen as</td>
+<td>The tuned rule and the objective it won on the training years.</td>
+</tr>
+<tr>
+<td>Train CAGR, Train Sharpe</td>
+<td>Medians over 1995–2018, the years used to choose.</td>
+</tr>
+<tr>
+<td>Holdout CAGR, Sharpe, Sortino, Alpha per year, Beta, Max drawdown</td>
+<td>Medians over January 2, 2019 to December 2, 2026, replayed from cash after the choice was fixed.</td>
+</tr>
+</tbody>
+</table>
+</div>
 <h2 id="how-the-test-worked">How the test worked</h2>
 <p>A TD9 setup compares each adjusted close with the close four periods earlier. Nine consecutive lower closes signal a buy; nine higher closes signal a sell. The simulator fills at the next period’s first session open, not at the close that confirmed the signal. Ratio buys use a percentage of available cash; ratio sells trim a percentage of shares held. The fixed-share variant enters only when flat and exits the whole position.</p>
 <p>Each stock started flat with $100,000 and used its own available history. The earliest starts were in January 1995. Fills include a $1 fee and $0.01 adverse slippage per split-adjusted share. Sharpe assumes a 0% risk-free rate. Alpha is annualized; alpha and beta use the same stock’s total-return buy-and-hold as the benchmark, not SPY.</p>

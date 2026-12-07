@@ -53,7 +53,8 @@ from quant_research.market import load_csv
 from quant_research.snapshot import Calendar, checked_bytes, digest
 from quant_research.td9 import Timed, period_key
 
-from .td9 import Split, Universe
+from . import timed_report
+from .universe import Split, Universe
 
 EULER_GAMMA = 0.5772156649015329
 
@@ -550,14 +551,17 @@ def run(snapshot: Path, output: Path, objective: Objective, *, space: Space | No
     summary = {
         "objective": asdict(objective), "space": asdict(space), "split": asdict(split),
         "execution": asdict(execution), "seed": seed, "trials": len(results), "stocks": evaluator.loaded,
-        "train_benchmark_A": bench, "holdout_benchmark": holdout_bench, "winner": frozen,
+        "holdout_end": str(universe.end), "train_benchmark_A": bench, "holdout_benchmark": holdout_bench,
+        "winner": frozen,
         "stability": {"neighbours": len(stability),
                       "feasible": sum(s["feasible"] for s in stability),
                       "median_value": median(s["value"] for s in stability) if stability else None},
         "minutes": (time.monotonic() - began) / 60, "snapshot_sha256": snapshot.name,
-        "code_sha256": {name: digest(Path(__file__).with_name(name).read_bytes()) for name in ("timed.py",)},
+        "code_sha256": {name: digest(Path(__file__).with_name(name).read_bytes())
+                        for name in ("timed.py", "timed_report.py", "universe.py")},
     }
     (output / "summary.json").write_text(json.dumps(summary, indent=2, default=str) + "\n", encoding="utf-8")
+    timed_report.build(output)
     return {"summary": summary, "evaluation": rows}
 
 
