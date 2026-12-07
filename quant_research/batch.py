@@ -70,7 +70,8 @@ def describe(strategy: Sizing | Timed) -> str:
             ("buy setup", strategy.on_buy, strategy.hold), ("sell setup", strategy.on_sell, hold_sell))
             if value is not None]
         held = f"{', '.join(legs)}, otherwise" if legs else "constant exposure"
-        return f"{held} {strategy.base:+.0%}"
+        resized = f", re-sized every {strategy.rebalance} weeks" if strategy.rebalance else ""
+        return f"{held} {strategy.base:+.0%}{resized}"
     return (f"{strategy.buy:.0%} buy / {strategy.sell:.0%} sell "
             f"(fixed shares: {strategy.fixed_shares or 'off'})")
 

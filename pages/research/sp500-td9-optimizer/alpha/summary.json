@@ -17,6 +17,7 @@
   },
   "space": {
     "hold_max": 26,
+    "rebalance_max": 52,
     "base_max": 1.5,
     "size_max": 3.0,
     "sell_min": -3.0,
@@ -35,8 +36,10 @@
     "borrow_apr": 0.05
   },
   "seed": 7,
+  "seeded": 14,
   "trials": 300,
   "stocks": 503,
+  "holdout_end": "2026-12-02",
   "train_benchmark_A": {
     "cagr": 0.15904524149498966,
     "sharpe": 0.8336363516764951,
@@ -50,51 +53,53 @@
     "max_drawdown": 0.3770854687372087
   },
   "winner": {
-    "trial": 237,
+    "trial": 86,
     "params": {
       "b_weekly": 1,
-      "b_buy": 0,
-      "b_sell": 1,
-      "x_base": 1.0,
-      "h_sell": 7,
-      "x_sell": -0.1499999999999999
+      "b_buy": 1,
+      "b_sell": 0,
+      "x_base": 0.8500000000000001,
+      "h_buy": 19,
+      "x_buy": 0.6000000000000001,
+      "b_rebalance": 0
     },
-    "label": "weekly: sell \u2192 -0.15\u00d7 for 7; between 1.00\u00d7",
-    "train_value": 0.007594076044078465,
+    "label": "weekly: buy \u2192 +0.60\u00d7 for 19; between 0.85\u00d7",
+    "train_value": 0.005362290691139528,
     "feasible": true,
     "train_metrics": {
-      "cagr": 0.13911114577023365,
-      "sharpe": 0.8502319376612065,
-      "sortino": 1.241208011390029,
-      "alpha": 0.007594076044078465,
-      "beta": 0.8169083746170727,
-      "max_drawdown": 0.3861082427719942,
+      "cagr": 0.13712080818919326,
+      "sharpe": 0.8613173067173768,
+      "sortino": 1.2441375884307502,
+      "alpha": 0.005362290691139528,
+      "beta": 0.814600977079572,
+      "max_drawdown": 0.40024385965655107,
       "wiped_share": 0.0,
       "time_in_market": 1.0,
-      "gross_exposure": 0.8756218305370287,
-      "median_stock_cagr": 0.10425620227886401,
-      "median_stock_drawdown": 0.6614066474287983,
-      "beat_share": 0.24166666666666667,
+      "gross_exposure": 0.8266166111105161,
+      "median_stock_cagr": 0.1052047466714966,
+      "median_stock_drawdown": 0.5931179049346509,
+      "beat_share": 0.16666666666666666,
       "stocks": 240
     },
     "deflated_sharpe": {
       "n_trials": 300,
-      "sharpe": 0.8502319376612064,
-      "skew": 0.027905142305365387,
-      "kurtosis": 9.447264558289671,
-      "dsr": 0.8720132539464076,
-      "expected_max_sharpe": 0.6176920798389212
+      "sharpe": 0.8613173067173768,
+      "skew": -0.086385620652017,
+      "kurtosis": 7.546871911419614,
+      "dsr": 0.47218235875630993,
+      "expected_max_sharpe": 0.8756379593643931
     }
   },
   "stability": {
     "neighbours": 11,
-    "feasible": 4,
-    "median_value": 0.004505053242440275
+    "feasible": 6,
+    "median_value": 0.004652509348502921
   },
-  "minutes": 4.139526402084933,
+  "minutes": 4.544211820835092,
   "snapshot_sha256": "05b1f296434bc5b4e772f164be88a688c18790fe96c7d8dcf0b167142a76e924",
   "code_sha256": {
-    "timed.py": "3140454a323c161a63226da2be47195b72e2fe713288f57f6026680ee7b52f18"
-  },
-  "holdout_end": "2026-12-02"
+    "timed.py": "9f26a7997c9a264a7c95808fac91cb9af24f7593f93969834d19b1724c491650",
+    "timed_report.py": "046911ca34a7315893fbfcb2dd5ecf7e6a166a7838a5dc5f667ae7436739ed9a",
+    "universe.py": "57e260d214353e1dd071893967b6a927f90ec9c4c1d7f6e15ae2d12e0e9e9887"
+  }
 }

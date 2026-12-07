@@ -10,6 +10,8 @@ Strategy parameters (θ):
     x_base    float  position between trades, x equity (0 cash, 1 the stock)
     x_buy     float  position during a buy trade                   (only when b_buy = 1)
     x_sell    float  position during a sell trade, < 0 is a short  (only when b_sell = 1)
+    b_rebalance 0/1  re-size the position on a schedule, so it does not drift
+    w_rebalance int  weeks between re-sizings                       (only when b_rebalance = 1)
 
 Long, short, long-short, step-aside and buy-and-hold are all points of this space. Every
 position is capped at `size_max` times equity; borrowed cash pays `Execution.borrow_apr`.
@@ -40,7 +42,6 @@ import warnings
 from bisect import bisect_left, bisect_right
 from dataclasses import asdict, dataclass, field, replace
 from datetime import date
-from itertools import groupby
 from math import e, sqrt
 from pathlib import Path
 from statistics import NormalDist, fmean, median
@@ -51,7 +52,7 @@ from quant_research.batch import setup_signals
 from quant_research.engine import Execution, Mark, exposure_orders, simulate
 from quant_research.market import load_csv
 from quant_research.snapshot import Calendar, checked_bytes, digest
-from quant_research.td9 import Timed, period_key
+from quant_research.td9 import Timed
 
 from . import timed_report
 from .universe import Split, Universe
@@ -62,6 +63,7 @@ EULER_GAMMA = 0.5772156649015329
 @dataclass(frozen=True)
 class Space:
     hold_max: int = 26
+    rebalance_max: int = 52
     base_max: float = 1.5
     size_max: float = 3.0
     sell_min: float = -3.0
@@ -69,8 +71,8 @@ class Space:
     step: float = 0.05
 
     def __post_init__(self):
-        if self.hold_max < 1 or not 0 <= self.base_max <= self.size_max:
-            raise ValueError("hold_max must be positive and base_max within [0, size_max]")
+        if self.hold_max < 1 or self.rebalance_max < 1 or not 0 <= self.base_max <= self.size_max:
+            raise ValueError("hold_max and rebalance_max must be positive and base_max within [0, size_max]")
         if not -self.size_max <= self.sell_min <= self.sell_max <= self.size_max:
             raise ValueError("sell sizes must lie within ±size_max")
 
@@ -85,9 +87,11 @@ class Params:
     x_base: float = 0.0
     x_buy: float = 1.0
     x_sell: float = -1.0
+    b_rebalance: int = 0
+    w_rebalance: int = 52
 
     def __post_init__(self):
-        if {self.b_weekly, self.b_buy, self.b_sell} - {0, 1}:
+        if {self.b_weekly, self.b_buy, self.b_sell, self.b_rebalance} - {0, 1}:
             raise ValueError("binary parameters must be 0 or 1")
 
     @property
@@ -96,7 +100,8 @@ class Params:
 
     def timed(self) -> Timed:
         return Timed(self.h_buy if self.b_buy else self.h_sell, self.x_base,
-                     self.x_buy if self.b_buy else None, self.x_sell if self.b_sell else None, self.h_sell)
+                     self.x_buy if self.b_buy else None, self.x_sell if self.b_sell else None, self.h_sell,
+                     self.w_rebalance if self.b_rebalance else None)
 
     def active(self) -> dict:
         """The parameters that change behaviour; disabled legs drop their hold and size."""
@@ -105,6 +110,9 @@ class Params:
             out.update(h_buy=self.h_buy, x_buy=self.x_buy)
         if self.b_sell:
             out.update(h_sell=self.h_sell, x_sell=self.x_sell)
+        out["b_rebalance"] = self.b_rebalance
+        if self.b_rebalance:
+            out["w_rebalance"] = self.w_rebalance
         return out
 
     @property
@@ -114,7 +122,8 @@ class Params:
             legs.append(f"buy → {self.x_buy:+.2f}× for {self.h_buy}")
         if self.b_sell:
             legs.append(f"sell → {self.x_sell:+.2f}× for {self.h_sell}")
-        return f"{self.period}: {'; '.join(legs) or 'no trades'}; between {self.x_base:.2f}×"
+        resized = f"; re-sized every {self.w_rebalance} weeks" if self.b_rebalance else ""
+        return f"{self.period}: {'; '.join(legs) or 'no trades'}; between {self.x_base:.2f}×{resized}"
 
     @classmethod
     def suggest(cls, trial, space: Space) -> "Params":
@@ -129,6 +138,8 @@ class Params:
         if b_sell:
             params = replace(params, h_sell=trial.suggest_int("h_sell", 1, space.hold_max),
                              x_sell=trial.suggest_float("x_sell", space.sell_min, space.sell_max, step=space.step))
+        if trial.suggest_int("b_rebalance", 0, 1):
+            params = replace(params, b_rebalance=1, w_rebalance=trial.suggest_int("w_rebalance", 1, space.rebalance_max))
         return params
 
 
@@ -145,35 +156,13 @@ BASELINES = {  # strategies from the 9-bar study, on daily and weekly bars
 }
 
 
-@dataclass(frozen=True)
-class Resized:
-    """Control with no signal: hold `exposure` of the stock and re-size the position to that
-    fraction of equity every `weeks` weeks. It trims after rallies the way a sell-signal rule does."""
-    exposure: float
-    weeks: int
-    period: str = "weekly"
-
-    @property
-    def label(self) -> str:
-        return f"{self.exposure:.0%} stock, re-sized every {self.weeks} weeks"
-
-    def timed(self) -> "Resized":
-        return self
-
-    def active(self) -> dict:
-        return {"control": self.label}
-
-    def targets(self, bars, signals, period) -> dict:
-        opens = [next(group).day for _, group in groupby(bars, key=period_key("weekly"))]
-        return dict.fromkeys(opens[::self.weeks], self.exposure)
-
-
-CONTROLS = {  # evaluated after the search; not part of the parameter space
-    "80% stock, never re-sized": Params(b_buy=0, x_base=0.8),
-    "80% stock, re-sized yearly": Resized(0.8, 52),
-    "90% stock, re-sized yearly": Resized(0.9, 52),
-    "80% stock, re-sized quarterly": Resized(0.8, 13),
+CONTROLS = {  # no signal: a constant stock position, never re-sized or re-sized on a schedule
+    "80% stock, never re-sized": Params(1, 0, 0, x_base=0.8),
+    "80% stock, re-sized yearly": Params(1, 0, 0, x_base=0.8, b_rebalance=1, w_rebalance=52),
+    "90% stock, re-sized yearly": Params(1, 0, 0, x_base=0.9, b_rebalance=1, w_rebalance=52),
+    "80% stock, re-sized quarterly": Params(1, 0, 0, x_base=0.8, b_rebalance=1, w_rebalance=13),
 }
+SEEDS = {**BASELINES, **CONTROLS}  # enqueued as the search's first trials
 
 
 # --- objectives -----------------------------------------------------------------------------
@@ -498,9 +487,9 @@ def run(snapshot: Path, output: Path, objective: Objective, *, space: Space | No
         sampler = optuna.samplers.TPESampler(seed=seed, multivariate=True, group=True,
                                              n_startup_trials=min(30, trials))
         study = optuna.create_study(direction="maximize", sampler=sampler)
-        for params in BASELINES.values():
+        for params in SEEDS.values():
             study.enqueue_trial(params.active())
-        study.optimize(score, n_trials=max(trials, len(BASELINES)))
+        study.optimize(score, n_trials=max(trials, len(SEEDS)))
 
         ranked = sorted(results.items(), key=lambda kv: (kv[1]["feasible"], kv[1]["value"]), reverse=True)
         if not ranked[0][1]["feasible"]:  # no feasible trial: take the smallest total violation
@@ -525,7 +514,7 @@ def run(snapshot: Path, output: Path, objective: Objective, *, space: Space | No
             if key not in seen:
                 seen.add(key)
                 chosen[result["params"].label] = (f"training rank {len(chosen) + 1}", result["params"])
-        for name, params in {**BASELINES, **CONTROLS}.items():
+        for name, params in SEEDS.items():
             chosen.setdefault(params.label, (name, params))
         rows = []
         for label, (role, params) in chosen.items():
@@ -550,7 +539,7 @@ def run(snapshot: Path, output: Path, objective: Objective, *, space: Space | No
 
     summary = {
         "objective": asdict(objective), "space": asdict(space), "split": asdict(split),
-        "execution": asdict(execution), "seed": seed, "trials": len(results), "stocks": evaluator.loaded,
+        "execution": asdict(execution), "seed": seed, "seeded": len(SEEDS), "trials": len(results), "stocks": evaluator.loaded,
         "holdout_end": str(universe.end), "train_benchmark_A": bench, "holdout_benchmark": holdout_bench,
         "winner": frozen,
         "stability": {"neighbours": len(stability),

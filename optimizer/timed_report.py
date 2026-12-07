@@ -45,6 +45,8 @@ PARAMETERS = {
     "x_base": "Position between trades, as a multiple of equity",
     "x_buy": "Position after a buy signal, as a multiple of equity",
     "x_sell": "Position after a sell signal, as a multiple of equity; below 0 is a short",
+    "b_rebalance": "1 re-sizes the position to its target on a schedule, so it does not drift",
+    "w_rebalance": "Weeks between re-sizings",
 }
 
 
@@ -74,10 +76,12 @@ def build(run: Path, target: Path | None = None, site_root: str | None = None) -
 
     settings = [
         ("Objective", describe(objective)),
-        ("Trials", f"{summary['trials']} (seed {summary['seed']}); the first 10 are the 9-bar study's strategies"),
+        ("Trials", (f"{summary['trials']} (seed {summary['seed']}); the first {summary.get('seeded', 10)} are the "
+                    "9-bar study's strategies and the signal-free controls")),
         ("Search data", f"Half A of the stocks, {train}"),
         ("Checks", f"Half B {train}; all {summary['stocks']} stocks, {holdout}"),
-        ("Holds", f"1–{space['hold_max']} bars"),
+        ("Holds", f"1–{space['hold_max']} bars" + (f"; re-sizing every 1–{space['rebalance_max']} weeks or never"
+                                                    if "rebalance_max" in space else "")),
         ("Positions", (f"between trades 0–{space['base_max']:g}×; after a buy signal 0–{space['size_max']:g}×; "
                        f"after a sell signal {space['sell_min']:g}× to {space['sell_max']:g}×, in steps of "
                        f"{space['step']:g}×")),
@@ -131,7 +135,8 @@ def build(run: Path, target: Path | None = None, site_root: str | None = None) -
                                                   "Whether the setting met every constraint"),
                            *(metric(k) for k in ("sortino", "alpha", "beta", "max_drawdown"))), stability)),
             Section("Best trials", ("The 20 highest-scoring trials on half A, those that met the constraints first.",),
-                    Table((Column("trial", "Trial", "int", "Optuna trial number; 0–9 are the 9-bar strategies"),
+                    Table((Column("trial", "Trial", "int",
+                                  "Optuna trial number; the first trials are the seeded strategies (see Settings)"),
                            SETTING, value, Column("feasible", "Meets limits", "flag",
                                                   "Whether the setting met every constraint"),
                            *(metric(k) for k in ("cagr", "sharpe", "sortino", "alpha", "beta", "max_drawdown"))),
