@@ -1,0 +1,36 @@
+category,predictors,share_t_above_2_since_2015,median_t_since_2015
+default risk,1,1,2.25932
+informed trading,3,0.666667,2.39944
+earnings event,2,0.5,1.16334
+payout indicator,4,0.5,1.81137
+earnings growth,4,0.5,2.26709
+ownership,2,0.5,2.09692
+short sale constraints,5,0.4,1.08025
+momentum,11,0.363636,1.12292
+external financing,12,0.333333,1.55205
+profitability,8,0.25,1.49589
+optionrisk,4,0.25,1.24039
+R&D,5,0.2,-0.383375
+accruals,5,0.2,-0.00636695
+risk,6,0.166667,1.20515
+volume,6,0.166667,-0.111623
+earnings forecast,8,0.125,0.639861
+valuation,17,0.0588235,0.699545
+other,26,0.0384615,0.357458
+lead lag,9,0,-0.224477
+recommendation,3,0,0.877474
+volatility,6,0,0.298821
+size,1,0,-1.31599
+short-term reversal,1,0,0.610417
+asset composition,5,0,0.149729
+sales growth,6,0,0.0194165
+cash flow risk,1,0,1.38799
+profitability alt,2,0,0.601406
+leverage,4,0,0.0899427
+composite accounting,5,0,-0.677616
+info proxy,1,0,-0.811846
+investment,8,0,0.808417
+investment alt,10,0,0.228417
+long term reversal,6,0,0.371168
+investment growth,3,0,0.779257
+liquidity,9,0,-0.333862

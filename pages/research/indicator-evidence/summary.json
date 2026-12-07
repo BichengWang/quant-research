@@ -1,0 +1,57 @@
+{
+  "predictors": 209,
+  "last_month": "2025-12",
+  "median_sample_mean": 0.07198337347008764,
+  "median_after_mean": 0.028314233857106373,
+  "median_sample_t": 3.3129035635913757,
+  "median_after_t": 1.1580580743697335,
+  "share_sample_t_above_2": 0.8851674641148325,
+  "share_after_t_above_2": 0.2583732057416268,
+  "share_lower_after": 0.8660287081339713,
+  "inputs": {
+    "ff5.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_CSV.zip",
+      "sha256": "17d7a575e71d6764a70ddec3f8d887756c0eebf3a60f64d6ba95d2adde3fed26"
+    },
+    "mom.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Momentum_Factor_CSV.zip",
+      "sha256": "27ed60e5b2caa9ea334a261cddfa864a9926f6bf45e9677c95dfd835c5abb315"
+    },
+    "st_rev.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_ST_Reversal_Factor_CSV.zip",
+      "sha256": "7ddb68bbaa507ec0b298ceaecf99e719ef051367d93de3d1f89150e3fbb61740"
+    },
+    "lt_rev.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_LT_Reversal_Factor_CSV.zip",
+      "sha256": "baad3163e4c0a72ea124a83248f2a7518f95d50418bac6167e0a903ce1881624"
+    },
+    "dev5.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_5_Factors_CSV.zip",
+      "sha256": "9fd8b06619ebc0351a7825a3fde095bf9acbdada26cd4ba1c406bc69a0f74249"
+    },
+    "dev_mom.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_Mom_Factor_CSV.zip",
+      "sha256": "d76402c62e8177533a7f32fe66b64a97ed69fa90ec6240441e229db7d3e44f0b"
+    },
+    "tsmom.xlsx": {
+      "url": "https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Time-Series-Momentum-Factors-Monthly.xlsx",
+      "sha256": "33470930e2269c0d97be4732ec2d9c27ddbc69ac8133b059a263e27400263eeb"
+    },
+    "qmj.xlsx": {
+      "url": "https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Quality-Minus-Junk-Factors-Monthly.xlsx",
+      "sha256": "22b465bdd8d873c7d1f5eaf99c8ab1fdf3e9b626d802c0fc8862ae18796e5c64"
+    },
+    "bab.xlsx": {
+      "url": "https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Betting-Against-Beta-Equity-Factors-Monthly.xlsx",
+      "sha256": "fa7974dffc089a8cd947368d757d62e8c1ee4748729c527dee149dcea8490ebf"
+    },
+    "osap_returns.parquet": {
+      "url": "https://huggingface.co/datasets/OpenSourceAP/CrossSection/resolve/main/Portfolios/Full%20Sets%20OP/PredictorLSretWide.parquet",
+      "sha256": "fc01df25d4383153cb3ae9e0dd730cc34b6d15a5207abeff09f34beda45bca58"
+    },
+    "osap_signals.csv": {
+      "url": "https://huggingface.co/datasets/OpenSourceAP/CrossSection/resolve/main/SignalDoc.csv",
+      "sha256": "0ceb11020c2138c2477b732948beaac2e67ccaad8428753e3a79af2bb5ea0178"
+    }
+  }
+}
