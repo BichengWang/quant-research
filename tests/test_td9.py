@@ -1,9 +1,9 @@
 from datetime import date, timedelta
 from unittest import TestCase
 
-from quant_research.engine import Execution, backtest
+from quant_research.engine import Execution, backtest, exposure_orders, simulate
 from quant_research.market import Bar
-from quant_research.td9 import Sizing, signals_at_open
+from quant_research.td9 import Sizing, Timed, signals_at_open
 
 
 class TD9Tests(TestCase):
@@ -56,3 +56,46 @@ class TD9Tests(TestCase):
         self.assertAlmostEqual(result.beta, 1)
         self.assertAlmostEqual(result.alpha, 0)
         self.assertAlmostEqual(result.max_drawdown, 2 / 11)
+
+
+class TimedExitTests(TestCase):
+    def test_exposure_lasts_exactly_hold_bars_and_a_new_setup_restarts_it(self):
+        days = [date(2025, 1, 1) + timedelta(days=i) for i in range(30)]
+        bars = [Bar(day, 10, 10, 10) for day in days]
+        both = Timed(hold=5, on_buy=1, on_sell=-1)
+        self.assertEqual(both.targets(bars, {days[3]: "buy", days[20]: "sell"}, "daily"),
+                         {days[3]: 1, days[8]: 0, days[20]: -1, days[25]: 0})
+        self.assertEqual(both.targets(bars, {days[3]: "buy", days[6]: "buy"}, "daily"),
+                         {days[3]: 1, days[11]: 0})
+        long_only = Timed(hold=5)
+        self.assertEqual(long_only.targets(bars, {days[3]: "sell"}, "daily"), {})
+        step_aside = Timed(hold=5, base=1, on_buy=None, on_sell=0)
+        self.assertEqual(step_aside.targets(bars, {days[10]: "sell"}, "daily"),
+                         {days[0]: 1, days[10]: 0, days[15]: 1})
+
+    def test_weekly_hold_counts_weeks_and_exits_at_the_first_session_after_a_holiday(self):
+        monday = date(2025, 1, 6)
+        bars = [Bar(monday + timedelta(weeks=w, days=d), 10, 10, 10) for w in range(6) for d in (0, 4)]
+        holiday = monday + timedelta(weeks=3)
+        bars = [bar for bar in bars if bar.day != holiday]
+        targets = Timed(hold=2).targets(bars, {monday + timedelta(weeks=1): "buy"}, "weekly")
+        self.assertEqual(targets, {monday + timedelta(weeks=1): 1, holiday + timedelta(days=4): 0})
+
+    def test_short_profits_from_a_fall_and_pays_the_dividend(self):
+        days = [date(2025, 1, 2) + timedelta(days=i) for i in range(3)]
+        bars = [Bar(days[0], 10, 10, 10), Bar(days[1], 8, 8, 8, 0.5), Bar(days[2], 6, 6, 6)]
+        execution = Execution(capital=1000, fee=1, slippage=0)
+        fills = []
+        result = simulate(bars, exposure_orders({days[0]: -1, days[2]: 0}, execution), days[0], days[2],
+                          execution, fills=fills)
+        self.assertEqual([(f.side, f.shares, f.price) for f in fills], [("sell", 99, 10), ("buy", 99, 6)])
+        # 1000 + 99 * 10 - 1 fee, minus the 0.5 dividend on 99 shares, minus 99 * 6 + 1 to cover.
+        self.assertAlmostEqual(result.final_equity, 1344.5)
+        self.assertEqual(result.final_shares, 0)
+
+    def test_short_that_loses_the_account_is_an_error_not_a_negative_return(self):
+        days = [date(2025, 1, 2), date(2025, 1, 3)]
+        bars = [Bar(days[0], 10, 10, 10), Bar(days[1], 21, 21, 21)]
+        execution = Execution(capital=1000, fee=1, slippage=0)
+        with self.assertRaisesRegex(ValueError, "lost the account"):
+            simulate(bars, exposure_orders({days[0]: -1}, execution), days[0], days[1], execution)

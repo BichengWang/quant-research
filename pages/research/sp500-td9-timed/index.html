@@ -1,0 +1,253 @@
+<!doctype html>
+<!-- Generated from docs/spikes/sp500-td9-timed.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Does a 9-bar TD9 trade beat buy-and-hold on S&amp;P 500 stocks? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Does a 9-bar TD9 trade beat buy-and-hold on S&amp;P 500 stocks?</h1>
+      </header>
+<p><strong>No, in any of the three directions.</strong> Holding for 9 bars after each TD9 setup was tested long after buy setups, short after sell setups, and both together, on 503 current S&amp;P 500 stocks through December 2, 2026. Every version had a median CAGR far below buy-and-hold’s 11.5%. The long versions were invested less than a tenth of the time. Short trades lost because stocks kept rising after sell setups, and 4 daily and 22 weekly short accounts lost all their equity. The one signal with a measurable edge was the weekly buy setup: the 9 weeks after it beat the same stock’s average 9-week return by 2.56 points on average. That figure comes from today’s survivors, so it overstates the edge.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#results-across-tickers">Results across tickers</a></li>
+          <li><a href="#what-each-signal-did-over-the-next-9-bars">What each signal did over the next 9 bars</a></li>
+          <li><a href="#how-the-test-worked">How the test worked</a></li>
+          <li><a href="#coverage-and-limits">Coverage and limits</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+<h2 id="results-across-tickers">Results across tickers</h2>
+<p>Each rule replays every stock from $100,000 in cash over its own history. The CAGR, Sharpe, alpha, beta and drawdown columns are medians across stocks. An account that a short wiped out counts as a −100% CAGR and 100% drawdown. <a href="metrics.csv" download="">Download per-ticker metrics (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Bars</th>
+<th scope="col">Rule</th>
+<th style="text-align:right" scope="col">CAGR</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Alpha</th>
+<th style="text-align:right" scope="col">Beta</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Beat buy-and-hold</th>
+<th style="text-align:right" scope="col">Wiped out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Daily</td>
+<td>Long: buy setup → long 9 bars</td>
+<td style="text-align:right">0.62%</td>
+<td style="text-align:right">0.12</td>
+<td style="text-align:right">−0.94%</td>
+<td style="text-align:right">0.13</td>
+<td style="text-align:right">45.56%</td>
+<td style="text-align:right">11 / 501</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>Short: sell setup → short 9 bars, buy back</td>
+<td style="text-align:right">−2.35%</td>
+<td style="text-align:right">−0.15</td>
+<td style="text-align:right">+0.24%</td>
+<td style="text-align:right">−0.11</td>
+<td style="text-align:right">62.44%</td>
+<td style="text-align:right">8 / 496</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>Long-short: both legs</td>
+<td style="text-align:right">−1.92%</td>
+<td style="text-align:right">−0.02</td>
+<td style="text-align:right">−0.73%</td>
+<td style="text-align:right">0.02</td>
+<td style="text-align:right">67.60%</td>
+<td style="text-align:right">11 / 497</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>Step aside: hold; sell setup → out 9 bars</td>
+<td style="text-align:right">11.17%</td>
+<td style="text-align:right">0.51</td>
+<td style="text-align:right">−0.03%</td>
+<td style="text-align:right">0.89</td>
+<td style="text-align:right">69.08%</td>
+<td style="text-align:right">115 / 502</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>Buy-and-hold in the same engine</td>
+<td style="text-align:right">11.49%</td>
+<td style="text-align:right">0.53</td>
+<td style="text-align:right">−0.22%</td>
+<td style="text-align:right">0.92</td>
+<td style="text-align:right">66.02%</td>
+<td style="text-align:right">21 / 503</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>Long: buy setup → long 9 bars</td>
+<td style="text-align:right">1.62%</td>
+<td style="text-align:right">0.21</td>
+<td style="text-align:right">+0.26%</td>
+<td style="text-align:right">0.12</td>
+<td style="text-align:right">38.20%</td>
+<td style="text-align:right">20 / 499</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>Short: sell setup → short 9 bars, buy back</td>
+<td style="text-align:right">−3.03%</td>
+<td style="text-align:right">−0.16</td>
+<td style="text-align:right">+0.29%</td>
+<td style="text-align:right">−0.13</td>
+<td style="text-align:right">67.12%</td>
+<td style="text-align:right">6 / 478</td>
+<td style="text-align:right">22</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>Long-short: both legs</td>
+<td style="text-align:right">−1.79%</td>
+<td style="text-align:right">0.01</td>
+<td style="text-align:right">+0.66%</td>
+<td style="text-align:right">−0.01</td>
+<td style="text-align:right">67.22%</td>
+<td style="text-align:right">10 / 480</td>
+<td style="text-align:right">22</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>Step aside: hold; sell setup → out 9 bars</td>
+<td style="text-align:right">10.71%</td>
+<td style="text-align:right">0.49</td>
+<td style="text-align:right">−0.14%</td>
+<td style="text-align:right">0.86</td>
+<td style="text-align:right">68.46%</td>
+<td style="text-align:right">90 / 502</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>Buy-and-hold in the same engine</td>
+<td style="text-align:right">11.46%</td>
+<td style="text-align:right">0.53</td>
+<td style="text-align:right">−0.22%</td>
+<td style="text-align:right">0.92</td>
+<td style="text-align:right">66.02%</td>
+<td style="text-align:right">21 / 502</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The benchmark is each stock’s total return with dividends reinvested. The engine leaves dividends in cash and pays fees, so its own buy-and-hold beat the benchmark in only 21 stocks and has a beta of 0.92. “Step aside” is the long-only reading of “sell on a sell setup and buy back 9 bars later”. It beat the engine’s buy-and-hold in 224 of 502 stocks on daily bars and 187 of 502 on weekly bars.</p>
+<h2 id="what-each-signal-did-over-the-next-9-bars">What each signal did over the next 9 bars</h2>
+<p>This table isolates the signal from compounding and position sizing. Each event is the open-to-open return over the 9 bars after a setup, on adjusted prices and before costs. Excess subtracts the same stock’s average return over every 9-bar window. A favorable sign means positive for buy setups and negative for sell setups.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Setup</th>
+<th style="text-align:right" scope="col">Events</th>
+<th style="text-align:right" scope="col">Share of bars held</th>
+<th style="text-align:right" scope="col">Mean return</th>
+<th style="text-align:right" scope="col">Mean excess</th>
+<th style="text-align:right" scope="col">Hit rate</th>
+<th style="text-align:right" scope="col">Stocks with favorable excess</th>
+<th style="text-align:right" scope="col">Years with favorable excess</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Daily buy</td>
+<td style="text-align:right">34,655</td>
+<td style="text-align:right">9.32%</td>
+<td style="text-align:right">+0.68%</td>
+<td style="text-align:right">+0.02%</td>
+<td style="text-align:right">54.8%</td>
+<td style="text-align:right">49%</td>
+<td style="text-align:right">20 / 32</td>
+</tr>
+<tr>
+<td>Daily sell</td>
+<td style="text-align:right">52,654</td>
+<td style="text-align:right">14.15%</td>
+<td style="text-align:right">+0.42%</td>
+<td style="text-align:right">−0.25%</td>
+<td style="text-align:right">45.6%</td>
+<td style="text-align:right">70%</td>
+<td style="text-align:right">21 / 32</td>
+</tr>
+<tr>
+<td>Weekly buy</td>
+<td style="text-align:right">5,720</td>
+<td style="text-align:right">7.44%</td>
+<td style="text-align:right">+5.80%</td>
+<td style="text-align:right">+2.56%</td>
+<td style="text-align:right">62.9%</td>
+<td style="text-align:right">66%</td>
+<td style="text-align:right">22 / 32</td>
+</tr>
+<tr>
+<td>Weekly sell</td>
+<td style="text-align:right">13,349</td>
+<td style="text-align:right">17.36%</td>
+<td style="text-align:right">+2.64%</td>
+<td style="text-align:right">−0.56%</td>
+<td style="text-align:right">40.7%</td>
+<td style="text-align:right">63%</td>
+<td style="text-align:right">18 / 32</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Daily buy setups had no edge.</strong> The 9 days after one returned about what any 9 days did.</li>
+<li><strong>Sell setups did come before weaker stretches, but not before declines.</strong> After a sell setup, stocks still rose 0.42% over 9 days and 2.64% over 9 weeks on average. Shorting them paid the stock’s upward drift, and on weekly bars some short positions doubled against the account within 9 weeks.</li>
+<li><strong>Weekly buy setups led the strongest stretches.</strong> The edge held in 66% of stocks and 22 of 32 years, but this test only includes companies that are in the index today. A stock that fell nine weeks running and never recovered is less likely to be on today’s roster, so these returns are biased upward.</li>
+</ul>
+<h2 id="how-the-test-worked">How the test worked</h2>
+<p>A TD9 setup compares each adjusted close with the close four bars earlier. Nine consecutive lower closes complete a buy setup; nine higher closes complete a sell setup. Each rule acts at the next bar’s first session open and reverts at the open 9 bars after that, so every position lasts exactly 9 bars. Weekly bars are calendar weeks. A new setup during a hold restarts the 9 bars, and an opposite setup flips the position.</p>
+<p>Long positions use all available cash. Shorts sell shares worth the account’s equity, receive the sale proceeds as cash and pay dividends on the ex-date. Borrow fees, margin and recalls are not modeled. Fills include a $1 fee and $0.01 adverse slippage per split-adjusted share. Sharpe assumes a 0% risk-free rate; alpha is annualized against the same stock’s total-return buy-and-hold.</p>
+<p>To reproduce, run <code>python3 -m experiments.td9_timed.study &lt;snapshot&gt; --output &lt;dir&gt;</code> from the repository root (<a href="https://github.com/BichengWang/quant-research/blob/main/experiments/td9_timed"><code>experiments/td9_timed/</code></a>). <code>--hold</code> changes the 9-bar hold. The same rules run on single tickers or a frozen universe with <code>python3 -m quant_research run</code> or <code>batch</code> and <code>--hold 9 --on-buy-pct 100 --on-sell-pct -100</code>.</p>
+<h2 id="coverage-and-limits">Coverage and limits</h2>
+<ul>
+<li><strong>Unscored accounts.</strong> A short that lost the account’s equity stopped the replay and is counted as wiped out: 4 daily and 22 weekly accounts in both the short and long-short rules. The weekly losses included AMZN, AMD, NFLX, PLTR and SMCI. <strong>VYLR</strong> had too little history for weekly setups. <strong>MNST</strong>’s daily long replay stopped in November 1996, when its split-adjusted open fell below the $0.01 slippage.</li>
+<li><strong>Survivorship.</strong> This replays the December 2, 2026 roster backward. It excludes former constituents, so the stocks here are the ones that did well enough to stay in the index.</li>
+<li><strong>Unequal histories.</strong> Each stock uses its own available history, with the earliest starting in January 1995. 74 securities have gaps; setup counts reset across them.</li>
+<li><strong>Clustered events.</strong> Setups bunch up in market-wide selloffs and rallies, so the event counts overstate how many independent observations there are. The year column is a rough check on that.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy">State Street SPY holdings</a> and <a href="https://press.spglobal.com/2026-12-01-Rocket-Companies-Set-to-Join-S-P-500">S&amp;P DJI’s TECH effective-date notice</a> for the roster</li>
+<li><a href="https://github.com/Johnbrick123/sp500-data/releases/tag/data">S&amp;P 500 historical dataset release</a> for price history and the SPY session calendar</li>
+<li><a href="../sp500-td9/index.html">Does TD9 beat buy-and-hold on S&amp;P 500 stocks?</a>, the ratio-sizing study on the same snapshot</li>
+</ul>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/sp500-td9-timed.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
