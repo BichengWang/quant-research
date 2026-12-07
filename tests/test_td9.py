@@ -76,6 +76,9 @@ class TimedExitTests(TestCase):
         step_aside = Timed(hold=5, base=1, on_buy=None, on_sell=0)
         self.assertEqual(step_aside.targets(bars, {days[10]: "sell"}, "daily"),
                          {days[0]: 1, days[10]: 0, days[15]: 1})
+        separate = Timed(hold=5, on_buy=1, on_sell=-1, hold_sell=2)
+        self.assertEqual(separate.targets(bars, {days[3]: "buy", days[20]: "sell"}, "daily"),
+                         {days[3]: 1, days[8]: 0, days[20]: -1, days[22]: 0})
 
     def test_weekly_hold_counts_weeks_and_exits_at_the_first_session_after_a_holiday(self):
         monday = date(2025, 1, 6)
@@ -97,12 +100,17 @@ class TimedExitTests(TestCase):
         self.assertAlmostEqual(result.final_equity, 1344.5)
         self.assertEqual(result.final_shares, 0)
 
-    def test_short_that_loses_the_account_is_an_error_not_a_negative_return(self):
+    def test_short_that_loses_the_account_is_an_error_and_ends_the_curve_at_minus_100(self):
         days = [date(2025, 1, 2), date(2025, 1, 3)]
         bars = [Bar(days[0], 10, 10, 10), Bar(days[1], 21, 21, 21)]
         execution = Execution(capital=1000, fee=1, slippage=0)
+        curve = []
         with self.assertRaisesRegex(ValueError, "lost the account"):
-            simulate(bars, exposure_orders({days[0]: -1}, execution), days[0], days[1], execution)
+            simulate(bars, exposure_orders({days[0]: -1}, execution), days[0], days[1], execution, curve=curve)
+        # Day one: 1000 + 99 * 10 - 1 cash, short 99 at a close of 10.
+        self.assertEqual([(m.day, m.equity, m.position) for m in curve], [(days[0], 999, -990), (days[1], 0.0, -2079)])
+        self.assertAlmostEqual(curve[0].ret, -0.001)
+        self.assertEqual((curve[1].ret, curve[1].benchmark), (-1.0, 1.1))
 
     def test_borrowed_cash_accrues_interest_per_calendar_day(self):
         days = [date(2025, 1, 2), date(2025, 1, 3), date(2025, 1, 5)]

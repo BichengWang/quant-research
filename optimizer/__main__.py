@@ -17,7 +17,7 @@ from quant_research.__main__ import (
 from quant_research.engine import Execution
 from quant_research.market import load_csv
 
-from . import td9
+from . import td9, timed
 from .pairs import optimize
 
 
@@ -32,6 +32,13 @@ def values(kind):
 
 def percentages(text):
     return tuple(round(v / 100, 10) for v in values(float)(text))
+
+
+def weights(text):
+    try:
+        return {name.strip(): float(value) for name, value in (item.split("=") for item in text.split(","))}
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"expected name=weight pairs, got {text!r}") from exc
 
 
 def main():
@@ -65,9 +72,46 @@ def main():
     ):
         pairs.add_argument(f"--{flag}", type=iso_date, default=date.fromisoformat(fallback))
 
+    strat = commands.add_parser("timed", help="search the parameterized 9-bar TD9 strategy with Optuna")
+    strat.add_argument("snapshot", type=Path)
+    strat.add_argument("--output-dir", type=Path, required=True)
+    defaults = timed.Objective()
+    strat.add_argument("--objective", choices=("constrained", "weighted"), default=defaults.kind)
+    strat.add_argument("--maximize", choices=("sortino", "sharpe", "alpha", "cagr"), default=defaults.maximize,
+                       help="portfolio metric a constrained search maximizes")
+    strat.add_argument("--max-drawdown", type=float, default=defaults.max_drawdown)
+    strat.add_argument("--max-wiped", type=float, default=defaults.max_wiped,
+                       help="largest share of stock accounts allowed to lose all their equity")
+    strat.add_argument("--min-beta", type=float, default=defaults.min_beta, help="lowest portfolio beta allowed")
+    strat.add_argument("--max-beta", type=float, default=defaults.max_beta, help="highest portfolio beta allowed")
+    strat.add_argument("--weights", type=weights, default=defaults.weights,
+                       help="weighted objective, e.g. cagr=1,sharpe=1,sortino=1,alpha=1,max_drawdown=2,wiped=1")
+    strat.add_argument("--trials", type=int, default=300)
+    strat.add_argument("--seed", type=int, default=7)
+    strat.add_argument("--max-leverage", type=float, default=timed.Space().size_max)
+    strat.add_argument("--max-hold", type=int, default=timed.Space().hold_max)
+    strat.add_argument("--train-end", type=iso_date, default=split.train_end)
+    strat.add_argument("--holdout-start", type=iso_date, default=split.holdout_start)
+    strat.add_argument("--min-sessions", type=int, default=split.min_sessions)
+    strat.add_argument("--workers", type=int)
+    strat.add_argument("--limit", type=int, help="first N roster names only, for a pilot")
+    execution_args(strat, json_output=False)
+    strat.set_defaults(borrow_apr=0.05)
+
     args = parser.parse_args()
     try:
         execution = Execution(args.capital, args.fee, args.slippage, args.borrow_apr)
+        if args.command == "timed":
+            result = timed.run(
+                args.snapshot, args.output_dir,
+                timed.Objective(args.objective, args.maximize, args.max_drawdown, args.max_wiped,
+                                args.min_beta, args.max_beta, args.weights),
+                space=timed.Space(hold_max=args.max_hold, base_max=min(1.5, args.max_leverage),
+                                  size_max=args.max_leverage, sell_min=-args.max_leverage),
+                split=td9.Split(args.train_end, args.holdout_start, args.min_sessions),
+                execution=execution, trials=args.trials, seed=args.seed, workers=args.workers, limit=args.limit)
+            print_timed(result)
+            return
         if args.command == "td9":
             result = td9.run(
                 args.snapshot, args.output_dir,
@@ -106,6 +150,17 @@ def print_holdout(summary):
         print(f"{row['setting']:52} {row['holdout_cagr']:7.2%} {row['holdout_sharpe']:6.2f} {row['holdout_sortino']:7.2f} "
               f"{row['holdout_alpha']:+7.2%} {row['holdout_beta']:5.2f} {row['holdout_max_drawdown']:6.1%} "
               f"{row['holdout_beat']:5.0%}  {row['role']}")
+
+
+def print_timed(result):
+    winner = result["summary"]["winner"]
+    print(f"Winner (trial {winner['trial']}): {winner['label']}")
+    print(f"Deflated Sharpe probability: {winner['deflated_sharpe']['dsr']}")
+    print(f"{'Setting':58} {'CAGR':>7} {'Sharpe':>6} {'Sortino':>7} {'Alpha':>7} {'Beta':>5} {'MaxDD':>6}  (holdout)")
+    for row in result["evaluation"]:
+        print(f"{row['setting'][:58]:58} {row['holdout_cagr']:7.2%} {row['holdout_sharpe']:6.2f} "
+              f"{row['holdout_sortino']:7.2f} {row['holdout_alpha']:+7.2%} {row['holdout_beta']:5.2f} "
+              f"{row['holdout_max_drawdown']:6.1%}  {row['role']}")
 
 
 if __name__ == "__main__":

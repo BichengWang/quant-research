@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 from math import floor, isfinite, sqrt
 from statistics import covariance, fmean, stdev, variance
-from typing import Callable, Mapping, Sequence
+from typing import Callable, Mapping, NamedTuple, Sequence
 
 from .market import Bar
 from .td9 import Period, Signal, Sizing, Timed
@@ -106,14 +106,25 @@ def backtest(
                     fills=fills, session_index=session_index)
 
 
+class Mark(NamedTuple):
+    """One session's close: account equity, signed position value, and the one-session strategy
+    and benchmark returns (None when the return spans a missing session)."""
+    day: date
+    equity: float
+    position: float
+    ret: float | None
+    benchmark: float | None
+
+
 def simulate(
     bars: Sequence[Bar], orders_at_open: OrderRule, start: date, end: date,
     execution: Execution, *, fills: list[Fill] | None = None,
-    session_index: Mapping[date, int] | None = None,
+    session_index: Mapping[date, int] | None = None, curve: list[Mark] | None = None,
 ) -> Summary:
     """Start flat. Credit dividends to overnight holders on the ex-date; short holders pay them.
 
-    Negative cash is a margin loan: it accrues ``borrow_apr`` per calendar day held.
+    Negative cash is a margin loan: it accrues ``borrow_apr`` per calendar day held. A position
+    that loses the account's equity raises ValueError; ``curve`` then ends with a -100% mark.
     """
     if start > end:
         raise ValueError("start must not be after end")
@@ -160,11 +171,18 @@ def simulate(
                 fills.append(Fill(day, side, quantity, price))
 
         equity = cash + shares * bar.close
+        market = bar.adjusted_close / previous_adjusted - 1
         if equity <= 0:
+            if curve is not None:
+                curve.append(Mark(day, 0.0, shares * bar.close, -1.0 if consecutive else None,
+                                  market if consecutive else None))
             raise ValueError(f"{day}: the position lost the account's equity")
         if consecutive:
             returns.append(equity / nav - 1)
-            benchmark.append(bar.adjusted_close / previous_adjusted - 1)
+            benchmark.append(market)
+        if curve is not None:
+            curve.append(Mark(day, equity, shares * bar.close, returns[-1] if consecutive else None,
+                              market if consecutive else None))
         previous_adjusted = bar.adjusted_close
         nav = equity
         peak = max(peak, nav)

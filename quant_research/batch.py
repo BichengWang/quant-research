@@ -65,9 +65,11 @@ def setup_signals(bars: list[Bar], calendar: Calendar, period: Period,
 
 def describe(strategy: Sizing | Timed) -> str:
     if isinstance(strategy, Timed):
-        legs = [f"{name} → {value:+.0%}" for name, value in (("buy setup", strategy.on_buy),
-                                                            ("sell setup", strategy.on_sell)) if value is not None]
-        held = f"{', '.join(legs)} for {strategy.hold} bars, otherwise" if legs else "constant exposure"
+        hold_sell = strategy.hold if strategy.hold_sell is None else strategy.hold_sell
+        legs = [f"{name} → {value:+.0%} for {bars} bars" for name, value, bars in (
+            ("buy setup", strategy.on_buy, strategy.hold), ("sell setup", strategy.on_sell, hold_sell))
+            if value is not None]
+        held = f"{', '.join(legs)}, otherwise" if legs else "constant exposure"
         return f"{held} {strategy.base:+.0%}"
     return (f"{strategy.buy:.0%} buy / {strategy.sell:.0%} sell "
             f"(fixed shares: {strategy.fixed_shares or 'off'})")

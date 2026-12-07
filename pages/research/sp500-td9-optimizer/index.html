@@ -1,0 +1,350 @@
+<!doctype html>
+<!-- Generated from docs/spikes/sp500-td9-optimizer.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can an optimizer find a TD9 rule that beats buy-and-hold? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Can an optimizer find a TD9 rule that beats buy-and-hold?</h1>
+      </header>
+<p><strong>Not convincingly.</strong> The 9-bar TD9 strategy was turned into eight parameters and searched with an optimizer on 1995–2018 data, at a portfolio beta between 0.8 and 1.2. All three objectives picked the same kind of rule: weekly bars, ignore buy signals, hold most of the stock, and cut the position for a few months after each sell signal. On 2019–2026, which the search never scored, those rules beat buy-and-hold on Sharpe (0.93–0.98 against 0.92) and Sortino (1.31–1.40 against 1.29), with lower return (16.0–16.7% against 18.5% a year) and smaller drawdowns. A plain 80% stock position re-sized once a year, with no TD9 signal at all, did as well on 1995–2018. It also matched the rules on the half of the stocks the search did not use, and came close on 2019–2026. Most of the improvement is that re-sizing, not the signal.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#the-parameters">The parameters</a></li>
+          <li><a href="#how-the-search-worked">How the search worked</a></li>
+          <li><a href="#what-the-optimizer-chose">What the optimizer chose</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#downloads">Downloads</a></li>
+          <li><a href="#reproduce">Reproduce</a></li>
+          <li><a href="#limits">Limits</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+<h2 id="the-parameters">The parameters</h2>
+<p>Every strategy from the <a href="../sp500-td9-timed/index.html">9-bar study</a> is a point in this space. Long, short, long-short, step aside and buy-and-hold were seeded into the search as its first trials.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Kind</th>
+<th scope="col">Parameter</th>
+<th scope="col">Range</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0/1</td>
+<td>Weekly bars</td>
+<td>0 or 1</td>
+<td>0 = daily bars, 1 = weekly bars</td>
+</tr>
+<tr>
+<td>0/1</td>
+<td>Trade buy signals</td>
+<td>0 or 1</td>
+<td>Act on TD9 buy signals</td>
+</tr>
+<tr>
+<td>0/1</td>
+<td>Trade sell signals</td>
+<td>0 or 1</td>
+<td>Act on TD9 sell signals</td>
+</tr>
+<tr>
+<td>Bars</td>
+<td>Hold after a buy signal</td>
+<td>1–26</td>
+<td>How long the buy-signal position lasts</td>
+</tr>
+<tr>
+<td>Bars</td>
+<td>Hold after a sell signal</td>
+<td>1–26</td>
+<td>How long the sell-signal position lasts</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>Position between trades</td>
+<td>0 to 1.5× equity</td>
+<td>0 is cash, 1 is fully in the stock</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>Position after a buy signal</td>
+<td>0 to 3×</td>
+<td>Above 1× borrows</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>Position after a sell signal</td>
+<td>−3 to 1×</td>
+<td>Below 0 is a short</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A TD9 buy signal is nine bars in a row that each close below the close four bars earlier; a sell signal is nine in a row above it. Positions change at the next bar’s open, are sized from the account’s equity at that moment, and are not adjusted while held. Borrowing costs 5% a year; each fill pays a $1 fee and $0.01 slippage per share.</p>
+<h2 id="how-the-search-worked">How the search worked</h2>
+<ul>
+<li><strong>Portfolio.</strong> Each of the 503 current S&amp;P 500 stocks gets its own account with the same starting capital, and the portfolio is the sum of the accounts, never rebalanced. The benchmark holds each stock’s total return the same way. Alpha and beta are measured against it, and alpha is shown in percent per year.</li>
+<li><strong>Training data.</strong> The search sees 1995 through December 31, 2018, and a seeded random half of the stocks (half A, 240 stocks with enough history). Each trial replays all of them, about one second per trial on 10 processes.</li>
+<li><strong>Optimizer.</strong> <a href="https://optuna.org/">Optuna</a>’s TPE sampler models which parameter values score well and proposes the next trial; it handles the 0/1, whole-number and continuous parameters together. 300 trials, seed 7.</li>
+<li><strong>Constraints, for every objective.</strong> Portfolio beta between 0.8 and 1.2, and at most 1% of the stock accounts wiped out. Without the beta limit, every objective chose a 5% stock position: Sharpe and Sortino barely change when you hold less of the stock, while the drawdown shrinks.</li>
+<li><strong>Checks after the winner was frozen.</strong> The winner was written to disk first. It was then replayed on the other half of the stocks (half B) over 1995–2018, and on all stocks over January 2, 2019 to December 2, 2026. The winner’s Sharpe was deflated for 300 trials (<a href="https://doi.org/10.3905/jpm.2014.40.5.094">Bailey and López de Prado</a>), and each parameter was nudged to see whether the result sits on a spike.</li>
+</ul>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Objective</th>
+<th scope="col">What it maximizes</th>
+<th scope="col">Extra limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sortino</td>
+<td>Portfolio Sortino</td>
+<td>Drawdown at most 45%</td>
+</tr>
+<tr>
+<td>Alpha</td>
+<td>Portfolio alpha per year</td>
+<td>Drawdown at most 45%</td>
+</tr>
+<tr>
+<td>Weighted</td>
+<td>CAGR + Sharpe + Sortino + alpha − 2 × drawdown − wiped-out share, each divided by buy-and-hold’s value (alpha by its CAGR); buy-and-hold scores 1</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The constrained runs first used a 40% drawdown limit. No trial met it at a beta of 0.8 or more, because the closest came in at 40.3%. The limit was raised to 45%, just under the total-return benchmark’s 48% over the same years. Earlier versions of the search also printed 2019–2026 results while the method was being fixed. Those versions averaged the stock accounts’ returns daily, which let nearly wiped-out leveraged accounts dominate, and had no beta limit. So the holdout was seen before the final method was settled.</p>
+<h2 id="what-the-optimizer-chose">What the optimizer chose</h2>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Objective</th>
+<th scope="col">Bars</th>
+<th scope="col">Buy signals</th>
+<th scope="col">Sell signals</th>
+<th scope="col">Between trades</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sortino</td>
+<td>Weekly</td>
+<td>Ignored</td>
+<td>Hold 0.65× for 13 weeks</td>
+<td>0.90×</td>
+</tr>
+<tr>
+<td>Alpha</td>
+<td>Weekly</td>
+<td>Ignored</td>
+<td>Hold −0.15× (small short) for 7 weeks</td>
+<td>1.00×</td>
+</tr>
+<tr>
+<td>Weighted</td>
+<td>Weekly</td>
+<td>Ignored</td>
+<td>Hold 0.90× for 24 weeks</td>
+<td>0.80×</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All three hold most of the stock and reduce the position after nine weeks of rising closes. None trades buy signals: at a beta of 0.8 or more, adding to positions after a fall did not help. None uses leverage.</p>
+<h2 id="results">Results</h2>
+<p>On 2019–2026, all stocks, compared with buy-and-hold and with plain stock positions that use no signal:</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Strategy</th>
+<th style="text-align:right" scope="col">CAGR</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Sortino</th>
+<th style="text-align:right" scope="col">Alpha per year</th>
+<th style="text-align:right" scope="col">Beta</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sortino winner</td>
+<td style="text-align:right">16.66%</td>
+<td style="text-align:right">0.98</td>
+<td style="text-align:right">1.40</td>
+<td style="text-align:right">+1.11%</td>
+<td style="text-align:right">0.80</td>
+<td style="text-align:right">29.84%</td>
+</tr>
+<tr>
+<td>Alpha winner</td>
+<td style="text-align:right">16.50%</td>
+<td style="text-align:right">0.96</td>
+<td style="text-align:right">1.38</td>
+<td style="text-align:right">+1.07%</td>
+<td style="text-align:right">0.79</td>
+<td style="text-align:right">31.21%</td>
+</tr>
+<tr>
+<td>Weighted winner</td>
+<td style="text-align:right">15.95%</td>
+<td style="text-align:right">0.93</td>
+<td style="text-align:right">1.31</td>
+<td style="text-align:right">+0.16%</td>
+<td style="text-align:right">0.82</td>
+<td style="text-align:right">32.44%</td>
+</tr>
+<tr>
+<td>Buy-and-hold</td>
+<td style="text-align:right">18.45%</td>
+<td style="text-align:right">0.92</td>
+<td style="text-align:right">1.29</td>
+<td style="text-align:right">−0.12%</td>
+<td style="text-align:right">0.97</td>
+<td style="text-align:right">36.91%</td>
+</tr>
+<tr>
+<td>80% stock, never re-sized</td>
+<td style="text-align:right">16.07%</td>
+<td style="text-align:right">0.91</td>
+<td style="text-align:right">1.29</td>
+<td style="text-align:right">−0.17%</td>
+<td style="text-align:right">0.84</td>
+<td style="text-align:right">31.39%</td>
+</tr>
+<tr>
+<td>80% stock, re-sized yearly</td>
+<td style="text-align:right">15.72%</td>
+<td style="text-align:right">0.96</td>
+<td style="text-align:right">1.35</td>
+<td style="text-align:right">+0.59%</td>
+<td style="text-align:right">0.78</td>
+<td style="text-align:right">30.51%</td>
+</tr>
+<tr>
+<td>90% stock, re-sized yearly</td>
+<td style="text-align:right">17.40%</td>
+<td style="text-align:right">0.94</td>
+<td style="text-align:right">1.33</td>
+<td style="text-align:right">+0.33%</td>
+<td style="text-align:right">0.88</td>
+<td style="text-align:right">33.99%</td>
+</tr>
+<tr>
+<td>80% stock, re-sized quarterly</td>
+<td style="text-align:right">15.59%</td>
+<td style="text-align:right">0.96</td>
+<td style="text-align:right">1.35</td>
+<td style="text-align:right">+0.58%</td>
+<td style="text-align:right">0.77</td>
+<td style="text-align:right">30.71%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Sortino on 1995–2018, on the stocks the search used (half A) and the ones it did not (half B):</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Strategy</th>
+<th style="text-align:right" scope="col">Half A</th>
+<th style="text-align:right" scope="col">Half B</th>
+<th style="text-align:right" scope="col">2019–2026, all stocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sortino winner</td>
+<td style="text-align:right">1.241</td>
+<td style="text-align:right">1.187</td>
+<td style="text-align:right">1.401</td>
+</tr>
+<tr>
+<td>Alpha winner</td>
+<td style="text-align:right">1.241</td>
+<td style="text-align:right">1.054</td>
+<td style="text-align:right">1.385</td>
+</tr>
+<tr>
+<td>Weighted winner</td>
+<td style="text-align:right">1.246</td>
+<td style="text-align:right">1.220</td>
+<td style="text-align:right">1.311</td>
+</tr>
+<tr>
+<td>Buy-and-hold</td>
+<td style="text-align:right">1.210</td>
+<td style="text-align:right">1.189</td>
+<td style="text-align:right">1.294</td>
+</tr>
+<tr>
+<td>80% stock, re-sized yearly</td>
+<td style="text-align:right">1.249</td>
+<td style="text-align:right">1.221</td>
+<td style="text-align:right">1.350</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>The rebalancing control explains most of it.</strong> “Re-sized yearly” resets the stock position to 80% of the account each year, which trims after rallies just as the winners do after sell signals. On 1995–2018 it had a higher Sortino than every winner on both halves of the stocks. On 2019–2026 the Sortino and alpha winners came out ahead of it (Sortino 1.38–1.40 against 1.35), a gap within the spread between the halves.</li>
+<li><strong>The alpha winner did not carry over to other stocks.</strong> Its alpha was +0.76% a year on half A and −0.42% on half B, and only 4 of 11 neighbouring settings met the constraints.</li>
+<li><strong>The deflated Sharpe tests were not passed.</strong> After allowing for 300 trials, the probability that each winner’s Sharpe beats chance was 0.83 (Sortino), 0.87 (alpha) and 0.88 (weighted), short of the usual 0.95.</li>
+<li><strong>The Sortino winner is stable in its holds.</strong> Moving the 13-week hold by up to 2 weeks changed its training Sortino by at most 0.004; three of four 0.25× size changes moved its beta or drawdown outside the limits.</li>
+</ul>
+<p>The weekly long rule from the 9-bar study (buy on a weekly buy signal, sell 9 weeks later, cash otherwise) had the best 2019–2026 Sortino of any setting evaluated there, 1.85, but a beta of 0.10 and a CAGR of 3.42%. The beta limit kept it out of the search results.</p>
+<h2 id="downloads">Downloads</h2>
+<p><a href="sortino-trials.csv" download="">Every trial, Sortino objective (CSV)</a> · <a href="alpha-trials.csv" download="">Alpha (CSV)</a> · <a href="weighted-trials.csv" download="">Weighted (CSV)</a> · Winners, top training settings and baselines on half B and 2019–2026: <a href="sortino-evaluation.csv" download="">Sortino</a>, <a href="alpha-evaluation.csv" download="">alpha</a>, <a href="weighted-evaluation.csv" download="">weighted</a> · <a href="summaries.json">Neighbour checks and summaries (JSON)</a></p>
+<p>Rates in the CSV files are decimals: 0.0111 is 1.11%.</p>
+<h2 id="reproduce">Reproduce</h2>
+<pre><code class="language-sh">python3 -m pip install -r optimizer/requirements.txt
+python3 -m optimizer timed &lt;snapshot&gt; --output-dir &lt;dir&gt; --objective constrained --maximize sortino \
+  --max-drawdown 0.45 --trials 300 --seed 7
+python3 -m optimizer timed &lt;snapshot&gt; --output-dir &lt;dir&gt; --objective constrained --maximize alpha \
+  --max-drawdown 0.45 --trials 300 --seed 7
+python3 -m optimizer timed &lt;snapshot&gt; --output-dir &lt;dir&gt; --objective weighted --trials 300 --seed 7
+</code></pre>
+<p>Each run takes 5–9 minutes on 10 cores. The code is in <a href="https://github.com/BichengWang/quant-research/blob/main/optimizer/timed.py"><code>optimizer/timed.py</code></a>.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>Survivorship.</strong> The roster is the stocks in the S&amp;P 500 on December 2, 2026, replayed backward, including over 2019–2026. Stocks that fell out of the index are missing.</li>
+<li><strong>No shared cash.</strong> Each stock has its own account; the portfolio adds them up without moving money between them.</li>
+<li><strong>Controls added after the search.</strong> The re-sized positions were not part of the parameter space. They were added to the evaluation after the winners were known, as the plainest rule that trims after rallies; rerunning the searches with them reproduced every trial exactly.</li>
+<li><strong>Seen holdout.</strong> As noted above, 2019–2026 results from earlier versions of the method were visible before the final runs.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy">State Street SPY holdings</a> and <a href="https://press.spglobal.com/2026-12-01-Rocket-Companies-Set-to-Join-S-P-500">S&amp;P DJI’s TECH effective-date notice</a> for the roster</li>
+<li><a href="https://github.com/Johnbrick123/sp500-data/releases/tag/data">S&amp;P 500 historical dataset release</a> for price history and the SPY session calendar</li>
+<li><a href="https://optuna.org/">Optuna</a> for the TPE sampler</li>
+</ul>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/sp500-td9-optimizer.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

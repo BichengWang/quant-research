@@ -58,20 +58,22 @@ def period_key(period: Period):
 
 @dataclass(frozen=True, slots=True)
 class Timed:
-    """Hold an exposure for ``hold`` bars after a setup, then return to ``base``.
+    """Hold an exposure for a fixed number of bars after a setup, then return to ``base``.
 
     Exposures are fractions of equity: 1 fully long, 0 flat, -1 short the account's equity, and
-    values beyond ±1 borrow. ``on_buy``/``on_sell`` of None ignore that setup. A new setup
+    values beyond ±1 borrow. ``on_buy``/``on_sell`` of None ignore that setup. Buy setups hold
+    for ``hold`` bars and sell setups for ``hold_sell`` bars (``hold`` when None). A new setup
     restarts the clock.
     """
     hold: int = 9
     base: float = 0.0
     on_buy: float | None = 1.0
     on_sell: float | None = None
+    hold_sell: int | None = None
 
     def __post_init__(self):
-        if self.hold < 1:
-            raise ValueError("hold must be at least one bar")
+        if self.hold < 1 or (self.hold_sell is not None and self.hold_sell < 1):
+            raise ValueError("holds must be at least one bar")
         if not all(isfinite(v) for v in (self.base, self.on_buy, self.on_sell) if v is not None):
             raise ValueError("exposures must be finite")
 
@@ -79,16 +81,17 @@ class Timed:
         """Exposure changes keyed by the session open where they trade.
 
         A setup's exposure trades at its signal open (the first session of the next bar) and
-        reverts at the first session ``hold`` bars later, so it is held for exactly ``hold`` bars.
+        reverts at the first session that many bars later, so it is held for exactly that long.
         """
         opens = [next(group).day for _, group in groupby(bars, key=period_key(period))]
+        hold_sell = self.hold if self.hold_sell is None else self.hold_sell
         out: dict[date, float] = {}
         current, expiry = 0.0, None
         for k, day in enumerate(opens):
             side = signals.get(day)
             exposure = self.on_buy if side == "buy" else self.on_sell if side == "sell" else None
             if exposure is not None:
-                target, expiry = exposure, k + self.hold
+                target, expiry = exposure, k + (self.hold if side == "buy" else hold_sell)
             elif k == expiry or k == 0:
                 target, expiry = self.base, None
             else:
