@@ -1,0 +1,438 @@
+<!doctype html>
+<!-- Generated from docs/spikes/indicator-evidence.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which trading indicators still work after 2015? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Which trading indicators still work after 2015?</h1>
+      </header>
+<p><strong>Few, and none by much. The best performer of 2015–2026 was simply holding the stock market: US stocks earned 11.9% a year over T-bills with a Sharpe ratio of 0.77, about twice their 1963–2014 Sharpe of 0.40.</strong> Against that bar, the signals that kept a positive return were slow, economically motivated tilts: momentum, profitability and quality, low beta and low share issuance. Most earned a Sharpe ratio of 0.2 to 0.4 before costs, about half of what they earned before 2015. Trend following paid in one year, 2022. Value, size, short-term reversal, classic chart rules, calendar effects and almost every market-timing indicator stopped working or reversed. This review combines factor returns computed here from the published datasets with the academic literature and this repository's own tests.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#the-answer">The answer</a></li>
+          <li><a href="#factor-returns-before-and-after-2015">Factor returns before and after 2015</a></li>
+          <li><a href="#published-anomalies-after-publication">Published anomalies after publication</a></li>
+          <li><a href="#trend-following">Trend following</a></li>
+          <li><a href="#chart-rules-and-short-horizon-patterns">Chart rules and short-horizon patterns</a></li>
+          <li><a href="#timing-the-market">Timing the market</a></li>
+          <li><a href="#what-this-means-for-building-a-strategy">What this means for building a strategy</a></li>
+          <li><a href="#how-the-numbers-were-computed">How the numbers were computed</a></li>
+          <li><a href="#coverage-and-limits">Coverage and limits</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+<p><img src="sharpe_by_period.png" alt="Sharpe ratios of 20 published factors in 1963–2014, 2015–2026 and 2020–2026, before costs." /></p>
+<h2 id="the-answer">The answer</h2>
+<p>&quot;Works&quot; means a positive return after 2015, out of sample for the paper that proposed it. Factor returns are long-short and before costs unless the row says otherwise.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Signal</th>
+<th scope="col">Verdict</th>
+<th scope="col">Evidence since 2015</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Owning the market</td>
+<td>Works best</td>
+<td>US Sharpe 0.77 in 2015–2026, 0.40 in 1963–2014</td>
+</tr>
+<tr>
+<td>Cross-sectional momentum (12-month winners minus losers)</td>
+<td>Weakened, still positive</td>
+<td>Sharpe 0.22 US, 0.37 developed ex-US, gross; crash-prone</td>
+</tr>
+<tr>
+<td>Profitability and quality</td>
+<td>Weakened; US quality flat since 2020</td>
+<td>RMW 0.24 US, 0.43 ex-US; QMJ 0.42 global, 0.00 US in 2020–2026</td>
+</tr>
+<tr>
+<td>Low beta (betting against beta)</td>
+<td>Strongest long-short, fading</td>
+<td>Global BAB Sharpe 0.83 (t 2.85); US 0.42, 0.10 since 2020</td>
+</tr>
+<tr>
+<td>Net share issuance, external financing</td>
+<td>Still positive</td>
+<td>4 of 12 published issuance signals have t above 2 since 2015</td>
+</tr>
+<tr>
+<td>Short-horizon mean reversion on index ETFs (RSI(2), IBS)</td>
+<td>Weak but positive net</td>
+<td>This repo: net Sharpe 0.68 and 0.62 in 2015–2026, in the market 12–19% of the time</td>
+</tr>
+<tr>
+<td>Trend following (time-series momentum)</td>
+<td>Insurance only</td>
+<td>All-futures Sharpe 0.24 vs 1.31 before; one good year, 2022</td>
+</tr>
+<tr>
+<td>Bitcoin above its 50-day average</td>
+<td>Positive, thin evidence</td>
+<td>This repo: Sharpe 1.35 in 2015–2026, 83% drawdown in the asset</td>
+</tr>
+<tr>
+<td>Value (book-to-market)</td>
+<td>Failed</td>
+<td>US HML Sharpe −0.05 in 2015–2026, 51% drawdown</td>
+</tr>
+<tr>
+<td>Size, investment, long-term reversal</td>
+<td>Failed</td>
+<td>Sharpe −0.22, −0.10, −0.17</td>
+</tr>
+<tr>
+<td>1-month reversal (stocks)</td>
+<td>Failed</td>
+<td>Sharpe −0.03, then −0.39 in 2020–2026</td>
+</tr>
+<tr>
+<td>Post-earnings drift</td>
+<td>Failed in large caps</td>
+<td>Gone for large stocks since about 2006 (Martineau 2022)</td>
+</tr>
+<tr>
+<td>Moving-average, channel and volume rules</td>
+<td>Failed</td>
+<td>No rule survives data-snooping tests after 1987</td>
+</tr>
+<tr>
+<td>Candlesticks, TD Sequential</td>
+<td>Failed</td>
+<td>No value in tests; TD9 lost to buy-and-hold in 426 of 503 S&amp;P 500 stocks here</td>
+</tr>
+<tr>
+<td>Turn of the month, pre-holiday, pre-FOMC drift</td>
+<td>Failed</td>
+<td>Turn of the month gone in the US after 2001; pre-FOMC drift gone after 2011</td>
+</tr>
+<tr>
+<td>Valuation, yield curve, credit spreads, sentiment for timing the market</td>
+<td>Failed</td>
+<td>84% of 184 published timing strategies lost to buy-and-hold</td>
+</tr>
+<tr>
+<td>Volatility targeting, variance risk premium timing</td>
+<td>Failed</td>
+<td>Volatility-managed portfolios lose out of sample</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="factor-returns-before-and-after-2015">Factor returns before and after 2015</h2>
+<p>Computed here from Ken French's and AQR's monthly factor files. Returns are long-short, rebalanced monthly or annually, before trading costs. The 2015–2026 window runs to September 2026 for the equity factors and May 2026 for trend. <a href="factors.csv" download="">Download every period (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Factor</th>
+<th style="text-align:right" scope="col">Sharpe 1963–2014</th>
+<th style="text-align:right" scope="col">Sharpe 2015–2026</th>
+<th style="text-align:right" scope="col">Return a year 2015–2026</th>
+<th style="text-align:right" scope="col">t-statistic</th>
+<th style="text-align:right" scope="col">Sharpe 2020–2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US market over T-bill</td>
+<td style="text-align:right">0.40</td>
+<td style="text-align:right">0.77</td>
+<td style="text-align:right">11.9%</td>
+<td style="text-align:right">2.64</td>
+<td style="text-align:right">0.73</td>
+</tr>
+<tr>
+<td>US momentum (UMD)</td>
+<td style="text-align:right">0.56</td>
+<td style="text-align:right">0.22</td>
+<td style="text-align:right">3.1%</td>
+<td style="text-align:right">0.74</td>
+<td style="text-align:right">0.24</td>
+</tr>
+<tr>
+<td>Developed ex-US momentum</td>
+<td style="text-align:right">0.54</td>
+<td style="text-align:right">0.37</td>
+<td style="text-align:right">4.2%</td>
+<td style="text-align:right">1.29</td>
+<td style="text-align:right">0.34</td>
+</tr>
+<tr>
+<td>US profitability (RMW)</td>
+<td style="text-align:right">0.41</td>
+<td style="text-align:right">0.24</td>
+<td style="text-align:right">2.0%</td>
+<td style="text-align:right">0.81</td>
+<td style="text-align:right">0.21</td>
+</tr>
+<tr>
+<td>Developed ex-US profitability</td>
+<td style="text-align:right">0.83</td>
+<td style="text-align:right">0.43</td>
+<td style="text-align:right">2.3%</td>
+<td style="text-align:right">1.48</td>
+<td style="text-align:right">0.20</td>
+</tr>
+<tr>
+<td>Global quality (QMJ)</td>
+<td style="text-align:right">0.74</td>
+<td style="text-align:right">0.42</td>
+<td style="text-align:right">3.4%</td>
+<td style="text-align:right">1.45</td>
+<td style="text-align:right">0.12</td>
+</tr>
+<tr>
+<td>US quality (QMJ)</td>
+<td style="text-align:right">0.57</td>
+<td style="text-align:right">0.25</td>
+<td style="text-align:right">2.7%</td>
+<td style="text-align:right">0.84</td>
+<td style="text-align:right">0.00</td>
+</tr>
+<tr>
+<td>Global low beta (BAB)</td>
+<td style="text-align:right">0.87</td>
+<td style="text-align:right">0.83</td>
+<td style="text-align:right">5.8%</td>
+<td style="text-align:right">2.85</td>
+<td style="text-align:right">0.41</td>
+</tr>
+<tr>
+<td>US low beta (BAB)</td>
+<td style="text-align:right">0.86</td>
+<td style="text-align:right">0.42</td>
+<td style="text-align:right">3.8%</td>
+<td style="text-align:right">1.43</td>
+<td style="text-align:right">0.10</td>
+</tr>
+<tr>
+<td>US value (HML)</td>
+<td style="text-align:right">0.46</td>
+<td style="text-align:right">−0.05</td>
+<td style="text-align:right">−0.7%</td>
+<td style="text-align:right">−0.19</td>
+<td style="text-align:right">0.12</td>
+</tr>
+<tr>
+<td>Developed ex-US value</td>
+<td style="text-align:right">0.54</td>
+<td style="text-align:right">0.06</td>
+<td style="text-align:right">0.6%</td>
+<td style="text-align:right">0.20</td>
+<td style="text-align:right">0.32</td>
+</tr>
+<tr>
+<td>US size (SMB)</td>
+<td style="text-align:right">0.30</td>
+<td style="text-align:right">−0.22</td>
+<td style="text-align:right">−2.2%</td>
+<td style="text-align:right">−0.75</td>
+<td style="text-align:right">−0.20</td>
+</tr>
+<tr>
+<td>US investment (CMA)</td>
+<td style="text-align:right">0.55</td>
+<td style="text-align:right">−0.10</td>
+<td style="text-align:right">−0.8%</td>
+<td style="text-align:right">−0.33</td>
+<td style="text-align:right">0.06</td>
+</tr>
+<tr>
+<td>US 1-month reversal</td>
+<td style="text-align:right">0.54</td>
+<td style="text-align:right">−0.03</td>
+<td style="text-align:right">−0.3%</td>
+<td style="text-align:right">−0.10</td>
+<td style="text-align:right">−0.39</td>
+</tr>
+<tr>
+<td>US 3–5 year reversal</td>
+<td style="text-align:right">0.42</td>
+<td style="text-align:right">−0.17</td>
+<td style="text-align:right">−1.9%</td>
+<td style="text-align:right">−0.58</td>
+<td style="text-align:right">0.24</td>
+</tr>
+<tr>
+<td>Trend, all futures</td>
+<td style="text-align:right">1.31</td>
+<td style="text-align:right">0.24</td>
+<td style="text-align:right">3.2%</td>
+<td style="text-align:right">0.80</td>
+<td style="text-align:right">0.32</td>
+</tr>
+<tr>
+<td>Trend, commodities</td>
+<td style="text-align:right">0.86</td>
+<td style="text-align:right">0.15</td>
+<td style="text-align:right">2.3%</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">0.52</td>
+</tr>
+<tr>
+<td>Trend, bond futures</td>
+<td style="text-align:right">0.73</td>
+<td style="text-align:right">0.29</td>
+<td style="text-align:right">8.6%</td>
+<td style="text-align:right">0.97</td>
+<td style="text-align:right">0.17</td>
+</tr>
+<tr>
+<td>Trend, currencies</td>
+<td style="text-align:right">0.73</td>
+<td style="text-align:right">0.10</td>
+<td style="text-align:right">1.9%</td>
+<td style="text-align:right">0.35</td>
+<td style="text-align:right">0.01</td>
+</tr>
+<tr>
+<td>Trend, equity index futures</td>
+<td style="text-align:right">0.76</td>
+<td style="text-align:right">−0.02</td>
+<td style="text-align:right">−0.6%</td>
+<td style="text-align:right">−0.07</td>
+<td style="text-align:right">−0.11</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Every factor earned less than before, and the market earned more.</strong> A long-short factor with a Sharpe of 0.2 to 0.4 adds little next to a market that returned 0.77 on its own, unless it is uncorrelated with the market and cheap to hold.</li>
+<li><strong>Among the long-short factors, only global low beta has a t-statistic above 2 after 2015</strong>, and most of that came in 2015–2019 (Sharpe 1.85, then 0.41). Its US version earned almost nothing after 2020. Betting against beta also needs leverage on the low-beta side and heavy shorting, so its net return is lower.</li>
+<li><strong>Momentum and profitability kept their sign in every region and period.</strong> They are the least damaged of the classic equity factors.</li>
+<li><strong>Value, size and investment lost money gross</strong>, so they lose more after costs. Value's 51% drawdown ran from 2017 to 2020; it recovered part of that in 2021–2022.</li>
+<li><strong>Eleven years is short.</strong> A factor with a true Sharpe of 0.5 would show a t-statistic of about 1.7 over this window, so &quot;not significant&quot; does not prove a factor is dead. The fall in Sharpe ratios is the more reliable signal than the fall in significance.</li>
+</ul>
+<h2 id="published-anomalies-after-publication">Published anomalies after publication</h2>
+<p>Chen and Zimmermann's <a href="https://www.openassetpricing.com/">Open Source Asset Pricing</a> data rebuilds the long-short portfolios of 212 published stock-return predictors, through December 2025. Computed here, comparing each predictor's original sample with the years after its publication: <a href="anomaly_decay.csv" download="">Download every predictor (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th style="text-align:right" scope="col">In the paper's own sample</th>
+<th style="text-align:right" scope="col">After publication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Predictors</td>
+<td style="text-align:right">209</td>
+<td style="text-align:right">209</td>
+</tr>
+<tr>
+<td>Median return a year</td>
+<td style="text-align:right">7.2%</td>
+<td style="text-align:right">2.8%</td>
+</tr>
+<tr>
+<td>Median t-statistic</td>
+<td style="text-align:right">3.31</td>
+<td style="text-align:right">1.16</td>
+</tr>
+<tr>
+<td>Share with t above 1.96</td>
+<td style="text-align:right">89%</td>
+<td style="text-align:right">26%</td>
+</tr>
+<tr>
+<td>Share that earned less afterwards</td>
+<td style="text-align:right"></td>
+<td style="text-align:right">87%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>The typical anomaly lost about 60% of its return once published.</strong> <a href="https://onlinelibrary.wiley.com/doi/abs/10.1111/jofi.12365">McLean and Pontiff (2016)</a> found the same: returns 26% lower out of sample and 58% lower after publication, across 97 predictors.</li>
+<li><strong>Since 2015, 14% of the 207 predictors with data have a t-statistic above 1.96 and 3% above 3</strong>, the hurdle <a href="https://people.duke.edu/~charvey/Research/Published_Papers/P118_and_the_cross.PDF">Harvey, Liu and Zhu (2016)</a> set for a new factor. Their median Sharpe ratio fell from 0.50 in 1963–2014 to 0.20.</li>
+<li><strong>What survived is earnings and financing information, not valuation.</strong> Since 2015, a third or more of the published signals in the earnings-growth, payout, short-interest, momentum and external-financing groups kept a t-statistic above 1.96. In the valuation group, 1 of 17 did, and none in investment, leverage, liquidity, sales growth or long-term reversal. <a href="anomaly_categories.csv" download="">Download the groups (CSV)</a></li>
+<li><strong>These are equal-weighted decile portfolios, heavy in small stocks, before costs.</strong> <a href="https://www.cambridge.org/core/services/aop-cambridge-core/content/view/945133D5A3ECEEAF466AEE91551FD225/S0022109022000874a.pdf/zeroing-in-on-the-expected-returns-of-anomalies.pdf">Chen and Velikov (2023)</a> estimate that the average anomaly earns about 4 basis points a month after spreads and post-publication decay. <a href="https://mysimon.rochester.edu/novy-marx/research/ToAatTC.pdf">Novy-Marx and Velikov (2016)</a> find that only strategies turning over less than about half the portfolio a month survive costs.</li>
+<li><strong>The literature disagrees on how many anomalies were real to begin with.</strong> <a href="https://academic.oup.com/rfs/article-abstract/33/5/2019/5236964">Hou, Xue and Zhang (2020)</a> find 65% of 452 anomalies fail once microcaps are tamed; <a href="https://onlinelibrary.wiley.com/doi/full/10.1111/jofi.13249">Jensen, Kelly and Pedersen (2023)</a> estimate that most of 153 factors replicate. Both agree that returns shrank after publication.</li>
+<li><strong>Post-earnings-announcement drift</strong>, once one of the strongest anomalies, has been absent in large stocks since about 2006 (<a href="https://cfr.ivo-welch.info/published/papers/martineau2021rest.pdf">Martineau 2022</a>).</li>
+</ul>
+<h2 id="trend-following">Trend following</h2>
+<ul>
+<li><strong>AQR's 12-month time-series momentum factor across futures fell from a Sharpe of 1.31 in 1985–2014 to 0.24 in 2015–2026</strong>, computed above. Equity index and currency trends earned little or nothing; commodity trend was the best leg since 2020, at 0.52.</li>
+<li><strong>The managed-futures industry shows the same pattern.</strong> The <a href="https://portal.barclayhedge.com/cgi-bin/indices/displayCtaIndex.cgi?indexCat=Barclay-CTA-Indices&amp;indexName=Barclay-CTA-Index">Barclay CTA Index</a> returned −1.2% in 2016, −3.2% in 2018, +7.1% in 2022, −0.4% in 2023, +3.5% in 2024 and +3.1% in 2025.</li>
+<li><strong>Its value is in slow bear markets.</strong> <a href="https://www.aqr.com/-/media/AQR/Documents/Insights/Journal-Article/AQR-JPM-Fall-2017.pdf">Hurst, Ooi and Pedersen (2017)</a> find trend positive in 8 of the 10 worst 60/40 drawdowns since 1880, and 2022 fits that pattern. It does not help in a crash that comes in days, such as March 2020.</li>
+<li><strong>Whether the original evidence was as strong as reported is disputed.</strong> <a href="https://doi.org/10.1016/j.jfineco.2019.08.004">Huang, Li, Wang and Zhou (2020)</a> find that most single-asset time-series momentum is not significant and that the pooled result mostly reflects assets with high average returns.</li>
+<li><strong>This repository found the same on ETFs</strong>: the original Turtle rules had net Sharpe ratios of 0.25 to 0.27 in 2008–2026 and about zero after 2015 (<a href="../turtle/index.html">Turtle study</a>), and 12-month trend on 8 ETFs fell from 0.80 to 0.17 (<a href="../sharpe-scan/index.html">Sharpe scan</a>).</li>
+</ul>
+<h2 id="chart-rules-and-short-horizon-patterns">Chart rules and short-horizon patterns</h2>
+<ul>
+<li><strong>Moving-average, channel-breakout and volume rules worked on the Dow before 1987 and not after.</strong> <a href="https://onlinelibrary.wiley.com/doi/10.1111/0022-1082.00163">Sullivan, Timmermann and White (1999)</a> find the best of 7,846 rules significant in 1897–1986 and insignificant in 1987–1996 after adjusting for data snooping. <a href="https://ideas.repec.org/a/eee/jfinec/v106y2012i3p473-491.html">Bajgrowicz and Scaillet (2012)</a> find no rule that survives in 1997–2011 once trading costs are counted.</li>
+<li><strong>Across 41 national stock indices, <a href="https://link.springer.com/article/10.1007/s11408-023-00433-2">Rink (2023)</a> tests 6,406 rules over up to 66 years.</strong> Predictability &quot;diminishes drastically over time&quot;, developed markets are almost unpredictable in recent years, and rules chosen on past performance did no better than buying and holding.</li>
+<li><strong>Currency chart rules went the same way.</strong> In G11 currencies the average rule portfolio's Sharpe fell from 0.66 before 1999 to 0.06 in 1999–2020, and what remained was time-series momentum (<a href="https://doi.org/10.1016/j.ribaf.2022.101779">Hutchinson et al. 2022</a>).</li>
+<li><strong>Short-horizon mean reversion is compensation for providing liquidity</strong>, not a chart pattern, and it is largest in stressed markets (<a href="https://static1.squarespace.com/static/5e6033a4ea02d801f37e15bb/t/5f62a87d4402b16923630e9e/1600301182362/Nagel_LiqSupply_9a.pdf">Nagel 2012</a>). That is the likely reason RSI(2) and IBS on index ETFs still earned something here, while the monthly reversal factor across stocks went negative.</li>
+<li><strong>Overnight and intraday returns behave differently.</strong> Momentum's whole premium has historically accrued overnight (<a href="https://researchonline.lse.ac.uk/id/eprint/87481/7/Polk_Tug%20of%20War.pdf">Lou, Polk and Skouras 2019</a>). Simply holding SPY from close to open lost money after costs here, at a Sharpe of −1.13.</li>
+<li><strong>The newest documented effect is an end-of-day reversal</strong>: stocks that fell most during the day beat the day's winners in the last 30 minutes (<a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5039009">Baltussen, Da and Soebhag 2024</a>, 1993–2019). A <a href="https://arxiv.org/abs/2611.09286">pre-registered replication</a> found about 3 basis points a day in 2023–2026 outside the most heavily traded S&amp;P 500 stocks but only 0.74 on the full index, before costs.</li>
+<li><strong>Calendar effects:</strong> the turn-of-the-month effect disappeared in the US after 2001, when trading costs fell (<a href="https://doi.org/10.1016/j.frl.2024.106461">Han, Han and Tian 2025</a>); the pre-FOMC drift fell from 49 basis points before 2011 to an insignificant few after (<a href="https://doi.org/10.1016/j.frl.2020.101781">Kurov, Wolfe and Gilbert 2021</a>). &quot;Sell in May&quot; holds across countries and over long histories (<a href="https://doi.org/10.1016/j.jimonfin.2020.102268">Zhang and Jacobsen 2021</a>) but is too weak to rely on in a single decade.</li>
+<li><strong>Candlestick patterns</strong> showed no value against random price paths on Dow stocks (<a href="https://econpapers.repec.org/article/eeejbfina/v_3a30_3ay_3a2006_3ai_3a8_3ap_3a2303-2323.htm">Marshall, Young and Rose 2006</a>). TD Sequential has no peer-reviewed test; <a href="../sp500-td9/index.html">this repository's TD9 study</a> found its best variant beat buy-and-hold in 77 of 503 S&amp;P 500 stocks.</li>
+</ul>
+<h2 id="timing-the-market">Timing the market</h2>
+<ul>
+<li><strong><a href="https://doi.org/10.1093/rfs/hhae044">Goyal, Welch and Zafirov (2024)</a> re-test 46 published predictors of the stock market's return with data to 2021.</strong> 13 of the 29 newer ones lost even their in-sample significance, and 84% of 184 timing strategies built on them lost to buy-and-hold. The authors conclude they would not tilt their own portfolios on these signals with much enthusiasm.</li>
+<li><strong>The few with out-of-sample forecasting power</strong> are bank credit standards, aggregate short interest, investment-to-capital and fourth-quarter consumption growth; they help a mean-variance investor's certainty-equivalent return, not a buy-or-sell rule.</li>
+<li><strong>Valuation (CAPE) timing</strong> left the Sharpe ratio unchanged in 1958–2015 (<a href="https://images.aqr.com/-/media/AQR/Documents/Insights/White-Papers/Market-Timing-Sin-a-Little.pdf">Asness, Ilmanen and Maloney 2017</a>); its signal mostly kept investors underweight in a rising market.</li>
+<li><strong>Volatility-managed portfolios</strong> (<a href="https://doi.org/10.1111/jofi.12513">Moreira and Muir 2017</a>) did worse than unmanaged ones out of sample in most of 103 cases (<a href="https://doi.org/10.1016/j.jfineco.2020.04.015">Cederburg et al. 2020</a>).</li>
+<li><strong>The yield curve</strong> (10-year minus 2-year Treasury) stayed inverted from July 2022 to September 2024, and no recession followed through 2026. <a href="../macro-regime/index.html">This repository's macro study</a> found that no credit, sentiment, breadth or macro indicator timed SPY or QQQ after 2020.</li>
+</ul>
+<h2 id="what-this-means-for-building-a-strategy">What this means for building a strategy</h2>
+<ol>
+<li><strong>Measure against buy-and-hold first.</strong> After 2015 the market's own Sharpe ratio, about 0.7, beat every single factor and timing rule tested here. A signal that trades in and out of the market has to beat that net of costs.</li>
+<li><strong>Prefer slow, cheap, economically grounded tilts.</strong> Momentum, profitability and quality, low beta and low issuance kept positive returns because they rebalance monthly or less and compensate for risk or behaviour that does not disappear when published. Expect Sharpe ratios of 0.2 to 0.4 each before costs, and combine them.</li>
+<li><strong>Treat price-pattern indicators as dead until shown otherwise.</strong> Moving averages, breakouts, RSI levels, MACD, candlesticks and TD counts on liquid markets have not survived out-of-sample tests since the late 1980s, and cheap trading removed what was left.</li>
+<li><strong>Use trend following as insurance, not as a return source.</strong> It paid in 2008 and 2022 and lost or stalled in most other years.</li>
+<li><strong>Expect any published edge to lose about 60% of its return.</strong> Size positions on the post-publication estimate, not the paper's.</li>
+</ol>
+<p>The next test this repository can run with data it already holds: a monthly momentum-and-profitability tilt within the historical S&amp;P 500, net of costs, against SPY. Momentum was already the baseline that beat pullback picks in <a href="../weekly-indicators/index.html">the weekly selection study</a>.</p>
+<h2 id="how-the-numbers-were-computed">How the numbers were computed</h2>
+<p>The factor and anomaly tables come from one script that downloads the source files, freezes them with SHA-256 hashes, and computes annualized mean, volatility, Sharpe ratio (monthly mean ÷ standard deviation × √12), simple t-statistic and maximum drawdown for each period. Post-publication returns start in the year after the paper's journal year. Everything else is from the cited papers and from this repository's studies, linked where used.</p>
+<p>To reproduce, from the repository root:</p>
+<pre><code class="language-sh">pip install -r experiments/indicator_review/requirements.txt
+python -m experiments.indicator_review.factors --fetch
+</code></pre>
+<p>Inputs go to <code>data/indicator-review/raw/</code> and results to <code>data/indicator-review/run/</code>. The providers rebuild their histories when they update, so compare the hashes in <a href="summary.json"><code>summary.json</code></a> before comparing numbers.</p>
+<h2 id="coverage-and-limits">Coverage and limits</h2>
+<ul>
+<li><strong>All factor returns are before costs</strong>, financing and short-borrow fees. Long-short factors also need shorting that many accounts cannot do.</li>
+<li><strong>Eleven years of data cannot separate a weakened factor from a dead one</strong> at these Sharpe ratios; the 95% interval on a Sharpe ratio over the window is roughly ±0.6.</li>
+<li><strong>The anomaly data is equal-weighted and small-stock heavy.</strong> Value-weighted versions earn less (<a href="https://onlinelibrary.wiley.com/doi/full/10.1111/jofi.13249">Jensen, Kelly and Pedersen 2023</a>).</li>
+<li><strong>This review covers US and developed markets, futures and bitcoin.</strong> It does not cover emerging-market stocks, options strategies beyond volatility timing, or machine-learning models built on many signals at once.</li>
+<li><strong>Literature summaries were checked against the papers' abstracts or published versions; numbers computed here were checked against a second, independent calculation</strong> of the Ken French and AQR files.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Data:</p>
+<ul>
+<li>Kenneth R. French, <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">Data Library</a>: US and developed five factors, momentum, short- and long-term reversal</li>
+<li>AQR, <a href="https://www.aqr.com/Insights/Datasets">Datasets</a>: Time Series Momentum, Quality Minus Junk, Betting Against Beta</li>
+<li>Chen and Zimmermann, <a href="https://www.openassetpricing.com/">Open Source Asset Pricing</a>, data release 2026.10</li>
+<li>BarclayHedge, <a href="https://portal.barclayhedge.com/cgi-bin/indices/displayCtaIndex.cgi?indexCat=Barclay-CTA-Indices&amp;indexName=Barclay-CTA-Index">Barclay CTA Index</a></li>
+</ul>
+<p>Papers are linked where cited. This repository's studies: <a href="../turtle/index.html">Turtle rules</a>, <a href="../sharpe-scan/index.html">Sharpe scan</a>, <a href="../macro-regime/index.html">macro timing</a>, <a href="../sp500-td9/index.html">TD9</a>, <a href="../weekly-indicators/index.html">weekly selection</a>.</p>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/indicator-evidence.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
