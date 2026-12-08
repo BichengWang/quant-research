@@ -9,9 +9,9 @@ The pipeline is `experiments/altair_tradingagents/study.py` (`--help` lists its 
 
 1. Branch from `origin/main`.
 2. `python3 -m experiments.altair_tradingagents.study refresh`. It downloads every published decision, replays them through yesterday's close, writes `pages/research/altair-tradingagents/`, regenerates the article's tables, rebuilds the page and prints how each family's and model's result moved. Use `--end YYYY-MM-DD` for another last price date.
-3. Rewrite the prose of `docs/spikes/altair-tradingagents.md` to the new results: the lead, the bullets under each table, the trades section and the limits. Never edit a table by hand; `run` regenerates them. Take every figure from the page's `summary.json`, `families.csv`, `family_models.csv`, `family_head_to_head.csv`, `models.csv`, `head_to_head.csv`, `targets.csv` or `trades.csv`.
+3. Rewrite the prose of `docs/spikes/altair-tradingagents.md` to the new results: the lead, the bullets under each table, the trades section and the limits. Never edit a table by hand; `run` regenerates them. Take every figure from the page's `summary.json`, `families.csv`, `family_monthly.csv`, `family_models.csv`, `family_head_to_head.csv`, `models.csv`, `head_to_head.csv`, `targets.csv` or `trades.csv`.
 4. Update the study's row in `README.md` and its date in `pages/index.html`.
-5. Verify, all green: `python3 -m experiments.altair_tradingagents.study check`, `uv run scripts/build_spike_pages.py`, `uv run scripts/build_spike_pages.py --check`, `python3 -m unittest tests.experiments.test_altair_tradingagents`, `uvx ruff check experiments/altair_tradingagents tests/experiments`.
+5. Verify, all green: `python3 -m experiments.altair_tradingagents.verify` (independent share-and-cash replay of every book; any mismatch is an engine bug, fix it before publishing), `python3 -m experiments.altair_tradingagents.study check`, `uv run scripts/build_spike_pages.py`, `uv run scripts/build_spike_pages.py --check`, `python3 -m unittest tests.experiments.test_altair_tradingagents`, `uvx ruff check experiments/altair_tradingagents tests/experiments`.
 6. Commit only the study's files and open the PR with `--label auto-merge`.
 
 ## Reading the results

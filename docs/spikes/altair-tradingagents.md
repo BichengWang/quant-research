@@ -1,8 +1,8 @@
 # Which TradingAgents model picks stocks best?
 
-**Treat each AI lab as one forecaster that always uses its newest model, and Claude did best, but not by a margin the data can confirm.** Each family traded every rating its frontier model published on [altairworld.com/TradingAgents](https://altairworld.com/TradingAgents/), long for Overweight and short for Underweight, with at most 5% of capital in one stock, and was measured against the equal-weight average of the covered stocks. From July 2 to December 4, 2026, when all three current families were publishing, the Claude family's book gained 13.7% on that benchmark, Gemini's 4.8% and GPT's 1.6%. Risk-adjusted they were alike (Sharpe ratios of 1.2 to 1.3 over each family's own months), and rated call by call on the same ticker and date no family beat another: Claude and GPT averaged 2.54% and 2.44% over 21 days on 522 shared calls, a difference whose 95% interval runs from −1.38% to +1.19%. Every family kept most of its gain after trading costs of 10 basis points a side and after trading a day late. The test covers 2,797 ratings by 22 models on 80 tickers from March 1 to December 3, 2026, and was not registered in advance.
+**Claude's frontier models ran the best book, but no lab's book is statistically distinguishable from luck.** Each AI lab was treated as one forecaster that always uses its newest model. It traded every rating that model published on [altairworld.com/TradingAgents](https://altairworld.com/TradingAgents/), long for Overweight and short for Underweight, with at most 5% of equity in one stock, and was measured against the equal-weight average of the covered stocks. From July 2 to December 4, 2026, when all three current families were publishing, Claude's book gained 14.7% on that benchmark, Gemini's 5.0% and GPT's 2.1%. Their information ratios were similar (1.2 to 1.4), every 95% interval for them includes zero, and after allowing for the 16 books tested, the probability that any family's true information ratio is positive is under 10%. Call by call, the ratings did carry information: for each of the three, the average 21-day alpha per call was positive with an interval above zero, but on the 522 calls Claude and GPT both made, neither was better. Every book here was replayed independently with shares and cash and matched to within 10⁻⁹ a day. The test covers 2,797 ratings by 22 models on 80 tickers from March 1 to December 3, 2026, and was not registered in advance.
 
-![Cumulative return of each family's capped book against the equal-weight universe.](../../pages/research/altair-tradingagents/families.svg)
+![Cumulative active return of each family's capped book against the equal-weight universe.](../../pages/research/altair-tradingagents/families.svg)
 
 ## How the strategy trades
 
@@ -12,16 +12,17 @@ Every book follows the same rules, written so that it could be run by hand from 
 |---|---|
 | Signal | A report's rating: Overweight or Buy means long, Underweight or Sell means short, Hold means no position. Each report carries an analysis date, which can fall on a weekend; the report can be published after that day's close. |
 | Entry | Market-on-open on the first trading day after the analysis date, the first price at which the rating could have been traded. |
-| Sizing | At every open, each open position gets 1/N of capital, where N is the number of positions or 20, whichever is larger. No position exceeds 5%; with fewer than 20 positions the rest stays in cash. Longs and shorts are sized alike. |
-| Rebalancing | Daily at the open: new positions are bought or sold short, closed ones exit, and survivors are resized to the new 1/N. |
-| Renewal | A new rating for a ticker replaces the old one at the next open. The same direction keeps the position and restarts its clock; the other direction reverses it at that open; Hold closes it at that open. |
-| Time exit | A position whose last rating in its direction is 21 trading sessions old closes market-on-close on its 21st session. |
+| Sizing | At every open, each position is traded to 1/N of equity, where N is the number of positions or 20, whichever is larger. No position starts a day above 5%; with fewer than 20 positions the rest stays in cash. Longs and shorts are sized alike. |
+| Holding | Between opens a position keeps its shares, so its weight drifts with its price and with the book's equity until the next open. |
+| Renewal | A new rating for a ticker takes effect at the next open. The same direction keeps the position and restarts its clock; the other direction reverses it at that open; Hold closes it at that open. |
+| Time exit | A position 21 trading sessions after the rating that opened or last renewed it is sold or covered market-on-close on that 21st session, even if a new rating arrives the next morning. |
 | Prices | Yahoo Finance daily opens and closes, adjusted for splits and dividends. Fills are exactly at the open or close: no spread, slippage or market impact. |
 | Shorts | Always borrowable, with no borrow fee; short proceeds and idle cash earn nothing. |
 | Costs | None in the main figures; the trading table also shows the book after 10 basis points per side on every traded dollar. |
-| Benchmark | Results "vs universe" measure each position against an equal and opposite position in the equal-weight basket of the 79 covered stocks other than SPY, session by session: overnight (close to open) and intraday (open to close). That is the stock-picking part of the return, with the group's moves removed. "Unhedged" is the long/short book alone. |
+| Benchmark | The active return subtracts, session by session, the equal-weight basket of the 79 covered stocks other than SPY times the book's net exposure: overnight (close to open) and intraday (open to close). That leaves the stock-picking part of the return. "Unhedged" is the long/short book alone. |
+| Calendar | A book's statistics run from its first to its last day with a position; days in between with nothing held count as flat days. |
 
-For example, a book holding 12 positions puts 5% in each and keeps 40% in cash; with 30 positions each gets 3.3%. When a ticker's rating flips from Overweight to Underweight, the long earns the overnight move into the next open, is sold there and replaced by a short at the same price.
+For example, a book holding 12 positions puts 5% in each at the open and keeps 40% in cash; with 30 positions each gets 3.3%. When a rating flips from Overweight to Underweight, the long earns the overnight move into the next open, is sold there and replaced by a short at the same price.
 
 The per-call test is separate: it scores every directional call on its own, entered at the same open and held exactly 10 or 21 trading days, whether or not a later rating replaced it.
 
@@ -29,48 +30,98 @@ The per-call test is separate: it scores every directional call on its own, ente
 
 Each family is one forecaster: its book trades the newest rating any of its models published for a ticker, and when two of its models rated one ticker on the same date, the higher version's call counts (45 calls were replaced this way). "Since Jul 2" covers the days all three current families were publishing. [Download every family metric (CSV)](../../pages/research/altair-tradingagents/families.csv)
 
-| Family | Book days | Capped vs universe | Sharpe | Since Jul 2 | Equal weight vs universe | Per-call 21d alpha | 95% interval | Rank correlation | Trades | Biggest trade's share |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `claude` | Mar 2 – Dec 4 | 10.1% | 1.2 | 13.7% | −1.8% | 3.36% | 1.61% to 5.12% | 0.16 | 257 | 13% |
-| `glm` | Jun 23 – Oct 8 | 5.8% | 2.5 | – | 12.0% | 3.60% | −0.47% to 7.70% | 0.19 | 41 | 35% |
-| `gemini` | Jul 2 – Dec 4 | 4.8% | 1.3 | 4.8% | 18.9% | 1.97% | 0.57% to 3.73% | 0.17 | 153 | 22% |
-| `gpt` | Jun 2 – Dec 4 | 4.5% | 1.2 | 1.6% | 43.0% | 2.52% | 1.51% to 3.57% | 0.15 | 164 | 35% |
+| Family | Book days | Active return | Information ratio | Since Jul 2 | Equal weight | Per-call 21d alpha | Trades | Biggest trade's share |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `claude` | Mar 2 – Dec 4 | 11.2% | 1.2 | 14.7% | −0.8% | 3.36% | 257 | 14% |
+| `glm` | Jun 23 – Oct 8 | 5.3% | 2.3 | – | 11.2% | 3.60% | 46 | 30% |
+| `gemini` | Jul 2 – Dec 4 | 5.0% | 1.3 | 5.0% | 19.3% | 1.97% | 153 | 21% |
+| `gpt` | Jun 2 – Dec 4 | 5.0% | 1.4 | 2.1% | 43.5% | 2.52% | 164 | 32% |
 
-- **Claude leads on books, not on calls.** Its per-call alpha (3.36%) is above GPT's (2.52%) and Gemini's (1.97%), but the intervals overlap, and the head-to-head below shows no difference on shared calls.
-- **Claude's lead comes from two models.** Of its book's 10.1 points, `claude-opus-5-5` added 9.3 and `claude-opus-4-8` 3.7, while `claude-opus-4-7` (March to May) lost 2.0 and `claude-opus-5` lost 1.2.
-- **Equal weighting rewards luck.** Splitting the whole book across however few positions are open put 62% of GPT's book in one long CRDO position in June and all of Gemini's in one short NVDA position in the last week. Those single trades made 24.7 of GPT's 38.4 points and 10.1 of Gemini's 18.2, which is why their equal-weight returns (43.0% and 18.9%) dwarf their capped ones.
+- **Claude's lead comes from two models.** Of its book's gain, `claude-opus-5-5` added 10.2 points and `claude-opus-4-8` 3.8, while `claude-opus-4-7` (March to May) lost 2.0 and `claude-opus-5` lost 1.2.
+- **Equal weighting rewards luck.** Splitting the whole book across however few positions are open put 62% of GPT's book in one long CRDO position in June and all of Gemini's in one short NVDA position in the last week. Those single trades made 24.6 of GPT's 38.7 points and 10.1 of Gemini's 18.5, which is why their equal-weight returns (43.5% and 19.3%) dwarf their capped ones.
 - **GLM stopped publishing in October** and has no "since Jul 2" figure.
 
-### Return and risk
+### Active return
 
-The capped book of each family over its own days. [Download (CSV)](../../pages/research/altair-tradingagents/families.csv)
+The capped book's return against the universe, with its statistical weight. [Download (CSV)](../../pages/research/altair-tradingagents/families.csv)
 
-| Family | Book days | Return vs universe | Annualized | Volatility | Sharpe | Sortino | Max drawdown | Calmar | Up days | Unhedged return | Beta to SPY |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `claude` | 152 | 10.1% | 17% | 14% | 1.2 | 1.9 | 6.6% | 2.6 | 51% | 22.8% | −1.26 |
-| `glm` | 76 | 5.8% | 20% | 8% | 2.5 | 4.2 | 1.4% | 14.8 | 53% | 4.8% | −0.17 |
-| `gemini` | 105 | 4.8% | 12% | 9% | 1.3 | 1.9 | 3.7% | 3.3 | 52% | 3.5% | −0.02 |
-| `gpt` | 130 | 4.5% | 9% | 7% | 1.2 | 1.9 | 4.7% | 1.9 | 55% | 11.6% | −1.18 |
+| Family | Days | Active return | Annualized | Tracking error | Information ratio | 95% interval | t-stat | P(IR > 0) | Deflated P(IR > 0) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `claude` | 194 | 11.2% | 15% | 11.8% | 1.2 | −0.7 to 3.1 | 1.1 | 86% | 0.1% |
+| `glm` | 76 | 5.3% | 19% | 7.5% | 2.3 | −0.2 to 5.1 | 1.3 | 90% | 8.9% |
+| `gemini` | 109 | 5.0% | 12% | 9.1% | 1.3 | −1.5 to 4.1 | 0.8 | 80% | 1.1% |
+| `gpt` | 130 | 5.0% | 10% | 7.0% | 1.4 | −0.9 to 3.7 | 1.0 | 84% | 0.7% |
 
-- **Claude took more risk for its return.** Its volatility (13.6% a year) and worst drawdown (6.6%) are the largest; per unit of risk, Claude, GPT and Gemini are within 0.1 of a Sharpe ratio of each other.
-- **Claude's and GPT's money came partly from being short a falling group.** Unhedged, their books made 22.8% and 11.6%, with betas to SPY of about −1.2: on average they were 21% and 41% net short. Gemini was 17% net long, with a beta near zero.
-- **Annualized figures extrapolate months.** Family books ran 76 to 152 trading days and model books as few as 21, so a short run compounds to a large yearly figure; read them only alongside the days column.
+- **No family's book is significant.** Every 95% interval for the information ratio includes zero, and t-statistics run from 0.8 to 1.3, short of the 2 usually asked for.
+- **Deflating for the search makes that clearer.** Sixteen books were tested here, so the best of them would look good by chance; after that adjustment, the probability that a family's true information ratio is above zero is 0.1% for Claude, 0.7% for GPT, 1.1% for Gemini and 9% for GLM.
+
+### Risk
+
+[Download (CSV)](../../pages/research/altair-tradingagents/families.csv)
+
+| Family | Max drawdown | Longest drawdown (days) | Calmar | Sortino | Daily VaR 95% | Daily CVaR 95% | Skew | Excess kurtosis | Up days |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `claude` | 6.5% | 81 | 2.3 | 2.0 | 1.30% | 1.68% | 0.59 | 3.74 | 40% |
+| `glm` | 1.3% | 28 | 14.4 | 3.9 | 0.85% | 1.07% | 0.28 | 1.39 | 50% |
+| `gemini` | 3.5% | 50 | 3.4 | 2.0 | 0.95% | 1.27% | 0.25 | 1.42 | 50% |
+| `gpt` | 4.7% | 69 | 2.1 | 2.2 | 0.64% | 0.85% | 0.39 | 0.70 | 55% |
+
+- **Claude took the most risk for its return:** a 6.5% maximum drawdown that lasted 81 trading days, and a 1-in-20 daily loss of 1.3% against the universe.
+- **Returns were skewed to the upside.** Every family has positive skew, and fat tails (excess kurtosis of 0.7 to 3.7), so a few large days carry the results.
+
+### Market exposure
+
+[Download (CSV)](../../pages/research/altair-tradingagents/families.csv)
+
+| Family | Unhedged return | Beta to SPY | Alpha vs SPY a year | Alpha t-stat | Correlation to SPY | Gross exposure | Net exposure |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `claude` | 25.5% | −1.02 | 43% | 1.9 | −0.63 | 48% | −16% |
+| `glm` | 4.4% | −0.19 | 17% | 1.2 | −0.25 | 38% | −2% |
+| `gemini` | 3.7% | −0.01 | 9% | 0.7 | −0.03 | 58% | 17% |
+| `gpt` | 13.2% | −1.13 | 21% | 0.8 | −0.71 | 62% | −41% |
+
+- **Claude's and GPT's money came partly from being short a falling group.** Unhedged, their books made 25.5% and 13.2%, with betas to SPY of about −1.0 and −1.1: on average they were 16% and 41% net short. Gemini was 17% net long, with a beta near zero.
+- **Alpha against SPY is not significant either.** Claude's 43% a year has a t-statistic of 1.9; GPT's and Gemini's are under 1.
 
 ### Trading
 
 [Download (CSV)](../../pages/research/altair-tradingagents/families.csv)
 
-| Family | Trades | Trades beating universe | Profit factor | Median hold (days) | Positions | Gross exposure | Net exposure | Turnover / year | After 10 bp a side | Break-even cost | A day late |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `claude` | 257 | 46% | 1.42 | 5 | 17 | 61% | −21% | 32× | 8.0% | 53 bp | 9.5% |
-| `glm` | 41 | 56% | 2.66 | 6 | 8 | 38% | −2% | 13× | 5.3% | 140 bp | 5.7% |
-| `gemini` | 153 | 47% | 1.32 | 13 | 25 | 61% | 17% | 23× | 3.8% | 51 bp | 5.2% |
-| `gpt` | 164 | 51% | 1.24 | 11 | 25 | 62% | −41% | 22× | 3.3% | 41 bp | 3.6% |
+| Family | Trades | Hit rate | Payoff ratio | Expectancy per trade | Profit factor | Long points | Short points | Median hold (days) | Turnover / year | After 10 bp a side | Break-even cost | A day late |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `claude` | 257 | 46% | 1.58 | 1.00% | 1.46 | 1.1 | 9.9 | 5 | 29× | 8.7% | 50 bp | 10.6% |
+| `glm` | 46 | 57% | 1.55 | 2.19% | 2.11 | 1.0 | 4.3 | 6 | 17× | 4.8% | 101 bp | 6.4% |
+| `gemini` | 153 | 47% | 1.47 | 1.42% | 1.34 | 2.4 | 2.6 | 13 | 25× | 3.9% | 47 bp | 5.4% |
+| `gpt` | 164 | 51% | 1.22 | 1.03% | 1.27 | 1.9 | 3.1 | 11 | 26× | 3.5% | 37 bp | 4.1% |
 
-- **Fewer than half of Claude's trades beat the universe (46%).** It won by making more on its winners than it lost on its losers: a profit factor of 1.42.
-- **Costs would not erase the edge.** At 10 basis points a side every family keeps most of its return (Claude 8.0% of 10.1%), and each family's break-even cost, 41 to 140 basis points a side, is far above what liquid US stocks cost to trade. Short-borrow fees, not modeled, would cut more from the net-short Claude and GPT books.
-- **The edge is not in the first session.** Entering every rating a day later leaves each family within a point of its result (Claude 9.5% against 10.1%).
-- **Claude traded the most:** 32 times its capital a year, against about 22 times for GPT and Gemini, because its ratings changed more often. 204 of its 257 trades ended at an open on a new rating, 53 at a close on the 21-session limit.
+- **Fewer than half of Claude's trades beat the universe (46%).** Its winners were 1.6 times the size of its losers, so each trade added 1.0% on average.
+- **Costs would not erase the edge.** At 10 basis points a side every family keeps most of its return (Claude 8.7% of 11.2%), and each break-even cost, 37 to 101 basis points a side, is above what liquid US stocks cost to trade. Borrow fees, not modeled, would cut most from the net-short Claude and GPT books.
+- **The edge is not in the first session.** Entering every rating a day later moves each family's result by about a point or less (Claude 10.6% against 11.2%).
+- **Claude's gains came from its shorts:** 9.9 points against 1.1 from its longs.
+
+### Signal quality
+
+How well each family's individual calls ranked and predicted stocks, independent of sizing. [Download (CSV)](../../pages/research/altair-tradingagents/families.csv)
+
+| Family | Calls | Dates | Per-call 21d alpha | 95% interval | Hit rate | Mean IC | IC IR | IC t-stat | Dates with IC > 0 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `claude` | 425 | 34 | 3.36% | 1.61% to 5.12% | 55% | 0.16 | 0.63 | 3.3 | 70% |
+| `glm` | 71 | 9 | 3.60% | −0.47% to 7.70% | 61% | 0.19 | 0.57 | 1.6 | 62% |
+| `gemini` | 386 | 22 | 1.97% | 0.57% to 3.73% | 52% | 0.17 | 0.68 | 3.1 | 81% |
+| `gpt` | 610 | 38 | 2.52% | 1.51% to 3.57% | 53% | 0.15 | 0.52 | 2.9 | 68% |
+
+The calls carry more evidence than the books. For Claude, GPT and Gemini, the average 21-day alpha per call has a 95% interval above zero, the ratings' rank correlation with later returns averaged 0.15 to 0.17 with t-statistics near 3, and it was positive on 68% to 81% of dates. GLM's nine dates are too few to tell. A book spends long stretches in a few positions or flat, which is why its statistics are weaker than the calls behind it.
+
+### Monthly active return
+
+The capped book's active return by calendar month. [Download (CSV)](../../pages/research/altair-tradingagents/family_monthly.csv)
+
+| Family | Mar 2026 | Apr 2026 | May 2026 | Jun 2026 | Jul 2026 | Aug 2026 | Sep 2026 | Oct 2026 | Nov 2026 | Dec 2026 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `claude` | −0.6% | 0.0% | 0.0% | −5.2% | 8.2% | −1.0% | −0.5% | 7.0% | 4.2% | −0.8% |
+| `glm` | – | – | – | −0.9% | 4.9% | 0.6% | 0.7% | 0.0% | – | – |
+| `gemini` | – | – | – | – | 3.9% | −2.1% | 0.4% | 1.4% | 1.0% | 0.4% |
+| `gpt` | – | – | – | 2.5% | 2.2% | 0.4% | −3.5% | 1.6% | 2.0% | −0.1% |
 
 The models behind each family, with the dates their calls were used: [download (CSV)](../../pages/research/altair-tradingagents/family_models.csv)
 
@@ -116,66 +167,44 @@ Claude, GPT and Gemini each won about half of their disagreements, and every int
 
 ## Results by model
 
-The same tests on each model alone, for models with at least 40 directional calls. Rows compare different months, so most of the spread between them is the market of those months. [Download every model metric (CSV)](../../pages/research/altair-tradingagents/models.csv)
+The same tests on each model alone, for models with at least 40 directional calls. Rows compare different months, so most of the spread between them is the market of those months. The [full report](../../pages/research/altair-tradingagents/report.html) has the risk, exposure, trading and signal tables for every model. [Download every model metric (CSV)](../../pages/research/altair-tradingagents/models.csv)
 
-| Model | Book days | Capped vs universe | Sharpe | Equal weight vs universe | Per-call 21d alpha | 95% interval | Rank correlation | Trades | Biggest trade's share |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `claude-opus-5-5` | Sep 24 – Dec 4 | 10.3% | 3.0 | 11.3% | 3.85% | 1.12% to 6.23% | 0.17 | 168 | 13% |
-| `glm-5-2` | Jun 23 – Sep 28 | 5.7% | 2.6 | 12.1% | 3.58% | −0.42% to 7.68% | 0.19 | 40 | 35% |
-| `gemini-3-8-flash-high` | Oct 5 – Nov 6 | 5.0% | 3.2 | 5.0% | 2.60% | −0.02% to 5.91% | 0.15 | 75 | 18% |
-| `gpt-6-sol` | Oct 5 – Nov 2 | 3.8% | 10.5 | 3.8% | 3.36% | one date | 0.09 | 57 | 23% |
-| `gpt-6-astra` | Sep 10 – Dec 4 | 3.6% | 1.7 | 2.5% | 2.53% | 1.57% to 3.69% | 0.16 | 72 | 30% |
-| `gemini-3-5-flash` | Jul 2 – Aug 24 | 3.5% | 3.3 | 8.8% | 3.21% | 0.05% to 6.55% | 0.38 | 23 | 32% |
-| `claude-opus-4-8` | Jun 2 – Jul 28 | 2.9% | 1.3 | 9.1% | 5.01% | 2.37% to 9.05% | 0.21 | 38 | 42% |
-| `gemini-3-8-flash` | Sep 10 – Nov 2 | 2.7% | 2.3 | 2.0% | 0.61% | −1.61% to 3.36% | 0.04 | 48 | 43% |
-| `gpt-5-5` | Jun 2 – Aug 19 | 0.6% | 0.4 | 34.0% | 4.00% | 1.61% to 6.54% | 0.22 | 51 | over 100% |
-| `gemini-4-argon` | Oct 15 – Nov 19 | 0.6% | 0.4 | 0.6% | 1.47% | 0.76% to 2.19% | 0.09 | 65 | over 100% |
-| `claude-opus-5` | Aug 10 – Oct 6 | −1.5% | −2.0 | −3.3% | −0.01% | −2.24% to 1.32% | 0.00 | 29 | — |
-| `gpt-5-6-sol` | Aug 3 – Oct 5 | −2.1% | −2.0 | −4.6% | −2.57% | −6.26% to 1.53% | −0.06 | 19 | — |
-
-- **`claude-opus-5-5` is the only model whose book is large and broad.** Its 168 trades held about 3% each, and its biggest trade made 13% of the total.
-- **`gpt-5-5`'s 34.0% equal-weight return disappears under the cap.** It came from the same long CRDO position, held at 62% of the book while it had one or two positions open; capped, the book made 0.6%.
-- **Against SPY, bearish books look better than they were.** From July 2 to December 4 the covered stocks fell 10.9% while SPY fell 2.3%, and 54% of all calls were Underweight or Sell. Shorting nearly everything beat SPY without picking stocks, so every table here ranks against the covered stocks.
-
-### Return and risk
+| Model | Book days | Active return | Information ratio | Equal weight | Per-call 21d alpha | Trades | Biggest trade's share |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `claude-opus-5-5` | Sep 24 – Dec 4 | 11.4% | 3.4 | 12.4% | 3.85% | 168 | 14% |
+| `glm-5-2` | Jun 23 – Sep 28 | 5.3% | 2.4 | 11.3% | 3.58% | 45 | 30% |
+| `gemini-3-8-flash-high` | Oct 5 – Nov 6 | 5.2% | 3.3 | 5.2% | 2.60% | 75 | 17% |
+| `gpt-6-astra` | Sep 10 – Dec 4 | 4.1% | 2.0 | 3.0% | 2.53% | 72 | 30% |
+| `gpt-6-sol` | Oct 5 – Nov 2 | 3.7% | 10.3 | 3.7% | 3.36% | 57 | 23% |
+| `gemini-3-5-flash` | Jul 2 – Aug 24 | 3.4% | 3.2 | 8.8% | 3.21% | 23 | 31% |
+| `claude-opus-4-8` | Jun 2 – Jul 28 | 2.9% | 1.3 | 9.2% | 5.01% | 38 | 42% |
+| `gemini-3-8-flash` | Sep 10 – Nov 2 | 2.7% | 2.3 | 2.0% | 0.61% | 48 | 44% |
+| `gemini-4-argon` | Oct 15 – Nov 19 | 0.8% | 0.6 | 0.8% | 1.47% | 65 | 91% |
+| `gpt-5-5` | Jun 2 – Aug 19 | 0.6% | 0.4 | 33.6% | 4.00% | 51 | over 100% |
+| `claude-opus-5` | Aug 10 – Oct 6 | −1.5% | −2.0 | −3.3% | −0.01% | 29 | — |
+| `gpt-5-6-sol` | Aug 3 – Oct 5 | −2.0% | −2.0 | −4.4% | −2.57% | 19 | — |
 
 [Download (CSV)](../../pages/research/altair-tradingagents/models.csv)
 
-| Model | Book days | Return vs universe | Annualized | Volatility | Sharpe | Sortino | Max drawdown | Calmar | Up days | Unhedged return | Beta to SPY |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `claude-opus-5-5` | 51 | 10.3% | 63% | 17% | 3.0 | 4.6 | 3.7% | 16.8 | 63% | 22.9% | −2.06 |
-| `glm-5-2` | 68 | 5.7% | 23% | 8% | 2.6 | 4.4 | 1.4% | 16.5 | 51% | 4.7% | −0.17 |
-| `gemini-3-8-flash-high` | 25 | 5.0% | 64% | 16% | 3.2 | 6.5 | 3.4% | 19.0 | 44% | 2.8% | −0.33 |
-| `gpt-6-sol` | 21 | 3.8% | 57% | 4% | 10.5 | 29.4 | 0.7% | 86.3 | 76% | 14.8% | −2.31 |
-| `gpt-6-astra` | 61 | 3.6% | 16% | 9% | 1.7 | 2.9 | 3.1% | 5.1 | 49% | 13.1% | −1.85 |
-| `gemini-3-5-flash` | 37 | 3.5% | 26% | 7% | 3.3 | 5.8 | 1.1% | 23.3 | 59% | 6.2% | 0.61 |
-| `claude-opus-4-8` | 39 | 2.9% | 20% | 15% | 1.3 | 2.1 | 5.1% | 3.9 | 51% | 2.2% | −0.39 |
-| `gemini-3-8-flash` | 38 | 2.7% | 20% | 8% | 2.3 | 4.0 | 1.6% | 12.5 | 53% | 2.2% | −0.53 |
-| `gpt-5-5` | 55 | 0.6% | 3% | 8% | 0.4 | 0.6 | 4.0% | 0.7 | 56% | 0.2% | 0.20 |
-| `gemini-4-argon` | 26 | 0.6% | 6% | 15% | 0.4 | 0.7 | 3.7% | 1.5 | 46% | −1.9% | −0.18 |
-| `claude-opus-5` | 41 | −1.5% | −9% | 5% | −2.0 | −2.7 | 1.8% | −4.9 | 41% | −1.7% | −0.13 |
-| `gpt-5-6-sol` | 45 | −2.1% | −11% | 6% | −2.0 | −2.8 | 3.1% | −3.6 | 42% | −3.7% | −0.36 |
+| Model | Days | Active return | Annualized | Tracking error | Information ratio | 95% interval | t-stat | P(IR > 0) | Deflated P(IR > 0) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `claude-opus-5-5` | 51 | 11.4% | 70% | 16.1% | 3.4 | 0.0 to 7.4 | 1.5 | 93% | 27.3% |
+| `glm-5-2` | 68 | 5.3% | 21% | 7.9% | 2.4 | −0.2 to 5.2 | 1.3 | 90% | 11.3% |
+| `gemini-3-8-flash-high` | 25 | 5.2% | 66% | 15.7% | 3.3 | −3.6 to 9.6 | 1.0 | 87% | 31.3% |
+| `gpt-6-astra` | 61 | 4.1% | 18% | 8.3% | 2.0 | −1.7 to 5.6 | 1.0 | 85% | 8.5% |
+| `gpt-6-sol` | 21 | 3.7% | 55% | 4.3% | 10.3 | 4.6 to 21.4 | 3.0 | 100% | 93.5% |
+| `gemini-3-5-flash` | 37 | 3.4% | 26% | 7.3% | 3.2 | −0.6 to 7.2 | 1.2 | 89% | 27.3% |
+| `claude-opus-4-8` | 39 | 2.9% | 21% | 15.1% | 1.3 | −4.1 to 6.1 | 0.5 | 70% | 8.5% |
+| `gemini-3-8-flash` | 38 | 2.7% | 19% | 7.8% | 2.3 | −2.4 to 6.8 | 0.9 | 82% | 16.8% |
+| `gemini-4-argon` | 26 | 0.8% | 8% | 15.3% | 0.6 | −4.8 to 6.1 | 0.2 | 57% | 9.0% |
+| `gpt-5-5` | 55 | 0.6% | 3% | 8.0% | 0.4 | −4.1 to 4.6 | 0.2 | 57% | 2.1% |
+| `claude-opus-5` | 41 | −1.5% | −9% | 4.5% | −2.0 | −5.7 to 1.4 | −0.8 | 22% | 0.4% |
+| `gpt-5-6-sol` | 45 | −2.0% | −11% | 5.8% | −2.0 | −6.6 to 2.0 | −0.8 | 22% | 0.4% |
 
-### Trading
-
-[Download (CSV)](../../pages/research/altair-tradingagents/models.csv)
-
-| Model | Trades | Trades beating universe | Profit factor | Median hold (days) | Positions | Gross exposure | Net exposure | Turnover / year | After 10 bp a side | Break-even cost | A day late |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `claude-opus-5-5` | 168 | 48% | 1.81 | 5 | 33 | 97% | −68% | 54× | 9.1% | 92 bp | 8.1% |
-| `glm-5-2` | 40 | 55% | 2.64 | 6 | 8 | 42% | −3% | 14× | 5.3% | 152 bp | 5.9% |
-| `gemini-3-8-flash-high` | 75 | 49% | 1.61 | 25 | 61 | 100% | 15% | 18× | 4.8% | 280 bp | 2.7% |
-| `gpt-6-sol` | 57 | 51% | 1.57 | 21 | 57 | 100% | −93% | 12× | 3.7% | 375 bp | 3.2% |
-| `gpt-6-astra` | 72 | 51% | 1.44 | 40 | 41 | 93% | −90% | 16× | 3.2% | 93 bp | 4.2% |
-| `gemini-3-5-flash` | 23 | 57% | 2.46 | 5 | 10 | 49% | 39% | 12× | 3.3% | 197 bp | 3.9% |
-| `claude-opus-4-8` | 38 | 45% | 1.60 | 4 | 10 | 52% | 4% | 23× | 2.5% | 87 bp | 4.5% |
-| `gemini-3-8-flash` | 48 | 50% | 1.45 | 24 | 25 | 78% | −4% | 18× | 2.5% | 103 bp | 2.2% |
-| `gpt-5-5` | 51 | 55% | 1.10 | 3 | 7 | 33% | 14% | 21× | 0.2% | 15 bp | −0.1% |
-| `gemini-4-argon` | 65 | 49% | 1.09 | 26 | 50 | 100% | 18% | 16× | 0.4% | 42 bp | 1.5% |
-| `claude-opus-5` | 29 | 41% | 0.68 | 5 | 8 | 40% | −4% | 18× | −1.8% | −52 bp | −1.5% |
-| `gpt-5-6-sol` | 19 | 37% | 0.61 | 14 | 8 | 39% | −16% | 8× | −2.2% | −138 bp | −1.1% |
-
-`claude-opus-5-5` and `gpt-6-astra` ran the most net-short books (68% and 90% of capital on average), so their unhedged returns and SPY betas of about −2 mostly reflect the falling group they shorted.
+- **`claude-opus-5-5` is the strongest single model, and still not significant after deflation.** Its information ratio of 3.4 has an interval that just excludes zero, but its deflated probability is 27%.
+- **`gpt-6-sol`'s 10.3 is one date.** It published once, so its 21-day book is a single bet.
+- **`gpt-5-5`'s 33.6% equal-weight return disappears under the cap.** It came from the same long CRDO position, held at 62% of the book while it had one or two positions open; capped, the book made 0.6%.
+- **Against SPY, bearish books look better than they were.** From July 2 to December 4 the covered stocks fell 10.9% while SPY fell 2.3%, and 54% of all calls were Underweight or Sell, so every table here ranks against the covered stocks.
 
 ## Model head-to-head on the same calls
 
@@ -214,62 +243,111 @@ Targets ranked stocks about as well as ratings did, but they were too high in a 
 
 ## What the columns mean
 
-All book figures are for the capped book unless a column says otherwise. Returns are simple returns compounded over the book's days, which are the trading days with at least one position.
+All book figures are for the capped book unless a column says otherwise. Daily returns are compounded over the book's days, from its first to its last day with a position.
 
-**Results tables**
+**Results**
 
 | Column | Definition | How to read it |
 |---|---|---|
-| Book days | First and last trading day with an open position. | Different rows cover different months. |
-| Capped vs universe | Compounded daily return of the book against the universe: each day, the sum over positions of weight × side × (stock's return − universe's return), overnight and intraday. | The stock-picking return. 10% means the picks beat their group by 10% of capital. |
-| Sharpe | Mean ÷ standard deviation of those daily returns, × √252. | Return per unit of risk. Above 1 is good for a hedged book; short windows inflate it. |
-| Since Jul 2 | Capped vs universe over the days every current family was publishing. | The only like-for-like book comparison between families. |
-| Equal weight vs universe | The same book with all capital split across open positions, however few. | Shows how much a thin book depends on single positions. |
+| Book days | First and last trading day with a position. | Different rows cover different months. |
+| Active return | Compounded daily return against the universe. | The stock-picking return, as a share of equity. |
+| Information ratio | Mean ÷ standard deviation of daily active returns, × √252. | Active return per unit of active risk. |
+| Since Jul 2 | Active return over the days every current family was publishing. | The only like-for-like book comparison. |
+| Equal weight | The same book with all equity split across open positions, however few. | Shows how much a thin book depends on single positions. |
 | Per-call 21d alpha | Mean over every directional call of side × (stock's 21-day return − universe's return over the same days). | The average edge of one rating, independent of sizing. |
-| 95% interval | Range of that mean in 2,000 resamples of whole analysis dates. | If it includes zero, the edge is not distinguishable from luck. |
-| Rank correlation | Spearman correlation of ratings (−2 Sell … +2 Buy) with the next 21 days' return against the universe, on each date with at least 8 rated tickers, averaged. | 0 is no skill, 1 a perfect ranking; 0.1 to 0.2 is useful for stock signals. |
-| Biggest trade's share | The largest single trade's points ÷ the book's total points; — when the book lost money. | Above 50% means one trade made the result. |
+| Biggest trade's share | The largest trade's points ÷ the book's total points; — when the book lost money. | Above 50% means one trade made the result. |
 
-**Return and risk**
+**Active return**
 
 | Column | Definition | How to read it |
 |---|---|---|
-| Return vs universe | As "Capped vs universe". | |
-| Annualized | (1 + return)^(252 ÷ book days) − 1. | Extrapolates a few months to a year; noisy for short books. |
-| Volatility | Standard deviation of daily returns vs universe × √252. | How much the book swings. |
-| Sortino | Mean daily return ÷ root mean square of the negative daily returns, × √252. | Like Sharpe, but penalizes only losses. |
-| Max drawdown | Largest fall from a peak of the cumulative book vs universe. | The worst loss an investor would have sat through. |
+| Annualized | (1 + active return)^(252 ÷ days) − 1. | Extrapolates months to a year; noisy for short books. |
+| Tracking error | Standard deviation of daily active returns × √252. | How far the book strays from the universe in a year. |
+| 95% interval | 2.5th and 97.5th percentiles of the information ratio in 2,000 circular block-bootstrap resamples of the daily active returns, in 5-day blocks. | If it includes zero, the ratio is not distinguishable from zero. |
+| t-stat | Mean daily active return ÷ its standard error. | About 2 or more is conventionally significant. |
+| P(IR > 0) | Probabilistic Sharpe ratio (Bailey and López de Prado, 2012): the probability the true ratio is above zero, allowing for the sample's length, skew and kurtosis. | |
+| Deflated P(IR > 0) | The same probability against the best ratio expected by chance among the 16 books tested (Bailey and López de Prado, 2014). | Above 95% would survive the search; no book here does, the closest being a one-date book at 93%. |
+
+**Risk**
+
+| Column | Definition | How to read it |
+|---|---|---|
+| Max drawdown | Largest fall of cumulative active return from a peak. | The worst loss an investor would have sat through. |
+| Longest drawdown | Most consecutive days below a previous peak. | How long the worst losing spell lasted. |
 | Calmar | Annualized ÷ max drawdown. | Return per unit of worst loss. |
-| Up days | Share of book days with a positive return vs universe. | Above 50% means more good days than bad. |
-| Unhedged return | Compounded daily return of the long/short positions alone, without the universe hedge; cash earns nothing. | What the book made in money. |
-| Beta to SPY | Covariance of the unhedged book's daily return with SPY's, ÷ SPY's variance. | Negative means the book rose when the market fell. |
+| Sortino | Mean daily active return ÷ root mean square of the negative ones, × √252. | Like the information ratio, but penalizes only losses. |
+| Daily VaR 95% | The 5th-percentile daily active return, as a loss. | On 1 day in 20 the book lost at least this much. |
+| Daily CVaR 95% | The mean of the worst 5% of daily active returns, as a loss. | The average loss on those days. |
+| Skew | Third standardized moment of daily active returns. | Positive means larger up days than down days. |
+| Excess kurtosis | Fourth standardized moment − 3. | Above 0 means more extreme days than a normal distribution. |
+| Up days | Share of days with a positive active return. | |
+
+**Market exposure**
+
+| Column | Definition | How to read it |
+|---|---|---|
+| Unhedged return | Compounded daily return of the long/short book alone; cash earns nothing. | What the book made in money. |
+| Beta to SPY | Slope of the unhedged book's daily return on SPY's. | Negative means it rose when the market fell. |
+| Alpha vs SPY a year | Intercept of that regression × 252. | Return not explained by the market. |
+| Alpha t-stat | Intercept ÷ its standard error. | |
+| Correlation to SPY | Correlation of the unhedged book's daily return with SPY's. | |
+| Gross exposure | Average of long plus short weights at the open. | 60% means 40% of equity was idle on average. |
+| Net exposure | Average of long minus short weights at the open. | Negative means net short. |
 
 **Trading**
 
 | Column | Definition | How to read it |
 |---|---|---|
 | Trades | Positions opened; a trade runs until its side changes or it closes. | |
-| Trades beating universe | Share of trades whose compounded return against the universe was positive. | Hit rate of the trades, not of days. |
-| Profit factor | Sum of winning trades' points ÷ sum of losing trades' points. | Above 1 makes money; 1.4 means winners made 40% more than losers lost. |
+| Hit rate | Share of trades whose compounded return against the universe was positive. | |
+| Payoff ratio | Average winning trade ÷ average losing trade, against the universe. | Above 1 means winners were bigger than losers. |
+| Expectancy per trade | Average trade return against the universe. | |
+| Profit factor | Sum of winning trades' points ÷ sum of losing trades' points. | Above 1 makes money. |
+| Long points, short points | Points made by long and by short trades; they add up to the book's total. | Where the return came from. |
 | Median hold (days) | Median number of sessions a trade was open. | |
-| Positions | Average number of open positions. | |
-| Gross exposure | Average of the sum of position weights, longs plus shorts. | 60% means 40% of capital was idle on average. |
-| Net exposure | Average of long weights minus short weights. | Negative means net short. |
-| Turnover / year | Traded value per year as a multiple of capital: entries, exits and daily resizing, both sides counted. | 30× means each dollar of capital traded 30 times a year. |
-| After 10 bp a side | Capped vs universe after 0.10% of every traded dollar is deducted each day. | A realistic cost for liquid US stocks; borrow fees are not included. |
-| Break-even cost | Sum of daily returns vs universe ÷ total traded value. | The cost per side, in basis points, at which the edge would disappear. |
-| A day late | Capped vs universe with every rating entered one trading day later. | Close to the main result means the edge does not depend on the first session. |
+| Turnover / year | Traded value per year as a multiple of equity: entries, exits and daily resizing. | |
+| After 10 bp a side | Active return after 0.10% of every traded dollar. | A realistic cost for liquid US stocks; borrow fees are not included. |
+| Break-even cost | Sum of daily active returns ÷ total traded value. | The cost per side at which the edge would disappear. |
+| A day late | Active return with every rating entered one trading day later. | Close to the main result means the edge does not depend on the first session. |
 
-**Per trade** (in the [full report](../../pages/research/altair-tradingagents/report.html) and the trades CSV): raw return is the trade's own compounded return, a fall counting as a gain for a short; vs universe removes the universe's move session by session; points are the trade's contribution to its book, its weight × its return against the universe summed over its sessions, so all trades' points add up to the book's total.
+**Signal quality**
+
+| Column | Definition | How to read it |
+|---|---|---|
+| Calls, dates | Directional calls with 21 trading days of prices after entry, and their analysis dates. | |
+| 95% interval | Range of the per-call alpha in 2,000 resamples of whole analysis dates. | Above zero means the calls carried information. |
+| Hit rate | Share of calls that beat the universe over 21 days. | |
+| Mean IC | Spearman correlation of ratings (−2 Sell … +2 Buy) with the next 21 days' return against the universe, on each date with at least 8 rated tickers, averaged. | 0.05 to 0.10 is typical of useful stock signals. |
+| IC IR | Mean IC ÷ its standard deviation across dates. | How consistent the ranking was. |
+| IC t-stat | IC IR × √(dates). | |
+| Dates with IC > 0 | Share of dates on which the ratings ranked stocks in the right direction. | |
+
+**Per trade** (in the [full report](../../pages/research/altair-tradingagents/report.html) and the trades CSV): raw return is the trade's own compounded return, a fall counting as a gain for a short; vs universe removes the universe's move session by session; points are the trade's contribution to its book, its weight × its return against the universe summed over its sessions.
 
 ## The trades
 
-The Claude family made 257 trades, 99 long and 158 short, with a median hold of 5 trading days. Its shorts made most of the gain (8.9 points; its longs added 1.2). ARM, MU, CRDO, NBIS and SPCX added the most, and ALAB, META, GOOGL and PDD cost the most. The [full report](../../pages/research/altair-tradingagents/report.html) lists the best and worst trades, every ticker and every trade of each family and of the three best models, with the model behind each call. [Download every trade (CSV)](../../pages/research/altair-tradingagents/trades.csv)
+The Claude family made 257 trades, 99 long and 158 short, with a median hold of 5 trading days. ARM, MU, CRDO, NBIS and SPCX added the most, and ALAB, META, PDD and GOOGL cost the most. 204 of its trades ended at an open on a new rating and 53 at a close on the 21-session limit. The [full report](../../pages/research/altair-tradingagents/report.html) lists the best and worst trades, every ticker and every trade of each family and of the three best models, with the model behind each call. [Download every trade (CSV)](../../pages/research/altair-tradingagents/trades.csv)
+
+## Verification
+
+[`verify.py`](../../experiments/altair_tradingagents/verify.py) replays every book from the rules above with a separate implementation: a cash balance and signed share counts, trading at opens and closes, with no code shared with the backtest's book. For all 48 books on this page (16 families and models, each capped, equal weight and a day late) it matched every daily return to within 10⁻⁹, every trade's side, dates and exit session, and the total traded value, and it reproduced the published active returns, unhedged returns, turnover and each model's per-call alpha from prices. A test runs the same comparison on random markets in CI.
+
+## Corrections
+
+An audit on December 7, 2026 found and fixed these execution errors; the figures above include the fixes.
+
+- **Positions kept constant weights between opens**, as if they were rebalanced at every close. They now hold their shares between opens. This moved single days by up to 0.7 percentage points.
+- **A position on its 21st session earned the next overnight move when a new rating arrived the next morning.** It now closes at that close, as the rule says. Five GLM trades were affected.
+- **Days with nothing held inside a book's life were left out of its statistics.** They now count as flat days: 42 for Claude, between its March–May and June calls, and 4 for Gemini.
+- **Positions on their 21st session on the last price date were missing from turnover.**
+
+Over each book's life, Claude's active return moved from 10.1% to 11.2%, GPT's from 4.5% to 5.0%, Gemini's from 4.8% to 5.0% and GLM's from 5.8% to 5.3%. An earlier version of this page also dropped the overnight move whenever a rating was renewed or flipped.
 
 ## Reproduce
 
 ```bash
 python3 -m experiments.altair_tradingagents.study run       # this page, from the frozen decisions
+python3 -m experiments.altair_tradingagents.verify          # independent replay of every book
 python3 -m experiments.altair_tradingagents.study refresh   # newer ratings and prices through yesterday
 ```
 
@@ -281,6 +359,6 @@ python3 -m experiments.altair_tradingagents.study refresh   # newer ratings and 
 - **One market regime.** Since July the covered stocks fell 10.9% against SPY. A forecaster that is right in a sell-off may not be in a rally.
 - **Idealized execution.** Fills at the exact open and close, free borrowing and no market impact. The cost and one-day-late columns bound how much that matters.
 - **Which model is a family's frontier.** The version number decides, then the reasoning effort (`gemini-3-8-flash-high` over `gemini-3-8-flash`). Claude's Opus and Fable lines share version numbers, so `claude-opus-5-5` outranks `claude-fable-5-1`; Fable models made 65 of Claude's 1,095 calls.
-- **Same-day reruns.** When a model published twice for one ticker and date, the first decision the server lists is used. `gpt-5.5` is merged into `gpt-5-5` and `fable-5-2` into `claude-fable-5-2`.
+- **Same-day reruns.** No model published twice for one ticker and date in this data; the loader keeps the first if one does. `gpt-5.5` is merged into `gpt-5-5` and `fable-5-2` into `claude-fable-5-2`.
 
 The ratings are AI-generated research published for testing and information only; this study is not financial or investment advice.

@@ -46,7 +46,7 @@ from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from html import escape
 from pathlib import Path
-from statistics import fmean, median, pstdev, pvariance
+from statistics import NormalDist, fmean, median, pstdev, pvariance, stdev
 
 from quant_research.market import fetch_yahoo, load_csv, save_csv
 
@@ -72,6 +72,7 @@ MIN_CALLS = 40  # directional calls a model needs to be reported
 MIN_DATE_CALLS = 8  # rated tickers a date needs for a rank correlation
 MIN_PAIRS = 30  # shared calls a head-to-head needs
 BOOTSTRAP = 2000
+BLOCK = 5  # trading days per block in the information-ratio bootstrap
 CAP = 0.05  # largest share of a capped book in one position
 EFFORT = {"high": 1, "xhigh": 2}  # reasoning-effort suffixes in model names
 DETAILS = 3  # models with the best capped books that get trade lists in the report
@@ -297,6 +298,10 @@ class Study:
             "hit_rate": fmean(c.side * f[2] > 0 for c, f in directional),
             "bull_minus_bear": fmean(bulls) - fmean(bears) if len(bulls) >= 5 and len(bears) >= 5 else None,
             "rank_correlation": fmean(correlations) if correlations else None,
+            "ic_ir": fmean(correlations) / stdev(correlations) if len(correlations) > 2 and stdev(correlations) else None,
+            "ic_t": (fmean(correlations) / stdev(correlations) * math.sqrt(len(correlations))
+                     if len(correlations) > 2 and stdev(correlations) else None),
+            "ic_positive": fmean(c > 0 for c in correlations) if correlations else None,
         }
 
     def book(self, model, cap=None, delay=0):
@@ -305,8 +310,11 @@ class Study:
         A day has two sessions. Overnight (previous close to open) carries the positions held at the previous
         close; intraday (open to close) holds the positions of the calls in force. A call takes effect at the
         open of the first trading day after its analysis date (`delay` days later still), so a flip or a Hold
-        closes the old position at that open. A position HOLD_DAYS sessions after its last same-direction call
-        closes at that session's close. At each open every position is sized to 1 / max(N, 1 / cap) of capital.
+        closes the old position at that open. A position HOLD_DAYS sessions after the call that opened or last
+        renewed it closes at that session's close, even if a new call arrives the next morning. At each open
+        every position is traded to 1 / max(N, 1 / cap) of equity; between opens it holds its shares, so its
+        weight drifts with its price and the book's equity. Days between the first and last position with
+        nothing held count as flat days.
         """
         floor = round(1 / cap) if cap else 1
         calls = defaultdict(list)  # ticker -> [(entry index, call)], oldest first
@@ -314,13 +322,15 @@ class Study:
             if entry + delay < len(self.prices[call.ticker].days):
                 calls[call.ticker].append((entry + delay, call))
         starts = {t: [e for e, _ in items] for t, items in calls.items()}
+        # held: ticker -> (side, signed weight at the last close, entry index of the call in force)
         held, pending, daily, trades, open_trades = {}, 0.0, [], [], {}
 
-        def update(trade, side, weight, r, u, s):
+        def update(trade, signed, r, u, s):
+            side = trade["side"]
             trade["growth"] *= 1 + side * r
             trade["growth_universe"] *= 1 + side * (r - u)
             trade["growth_spy"] *= 1 + side * (r - s)
-            trade["points"] += weight * side * (r - u)
+            trade["points"] += signed * (r - u)
 
         for day in self.calendar:
             current, carried = {}, {}
@@ -330,55 +340,71 @@ class Study:
                 if k < 0:
                     continue
                 entry, call = items[k]
-                live = bool(call.side) and i - entry < HOLD_DAYS
-                if live:
-                    current[ticker] = (call.side, call if i == entry else None)
-                if ticker in held and (live or i == entry):  # not timed out at yesterday's close
+                if call.side and i - entry < HOLD_DAYS:
+                    current[ticker] = (call.side, entry, call if i == entry else None)
+                if ticker in held and i - held[ticker][2] < HOLD_DAYS:  # not timed out at yesterday's close
                     carried[ticker] = held[ticker]
             for ticker in [t for t in open_trades if t not in carried]:  # timed out at yesterday's close
                 trades.append(open_trades.pop(ticker))
-                pending += held[ticker][1]
-            if not carried and not current:
-                held = {}
-                continue
+                pending += abs(held[ticker][1])
             u_on, u_id = self.universe_session[day]
             s_on, s_id = self.spy.sessions(day)
             s_on = s_on or 0.0
-            overnight = [0.0, 0.0, 0.0]  # vs universe, vs SPY, unhedged
-            for ticker, (side, weight) in carried.items():
+            if not carried and not current:
+                held = {}
+                if daily:  # a flat day inside the book's life; trailing ones are trimmed below
+                    daily.append(Day(day, 0.0, 0.0, 0.0, (1 + s_on) * (1 + s_id) - 1, 0.0, 0.0, 0, pending))
+                    pending = 0.0
+                continue
+            overnight, into_open = [0.0, 0.0, 0.0], {}  # vs universe, vs SPY, unhedged
+            for ticker, (side, signed, _) in carried.items():
                 r = self.prices[ticker].sessions(day)[0]
-                overnight = [overnight[0] + weight * side * (r - u_on), overnight[1] + weight * side * (r - s_on),
-                             overnight[2] + weight * side * r]
-                update(open_trades[ticker], side, weight, r, u_on, s_on)
+                overnight = [overnight[0] + signed * (r - u_on), overnight[1] + signed * (r - s_on),
+                             overnight[2] + signed * r]
+                into_open[ticker] = signed * (1 + r)
+                update(open_trades[ticker], signed, r, u_on, s_on)
                 if current.get(ticker, (0,))[0] != side:  # closed or flipped at the open
                     trade = open_trades.pop(ticker)
                     trade["exit"], trade["exit_at"] = day, "open"
                     trades.append(trade)
+            into_open = {t: w / (1 + overnight[2]) for t, w in into_open.items()}  # signed weights at the open
             weight = 1 / max(len(current), floor)
-            intraday = [0.0, 0.0, 0.0]
-            for ticker, (side, call) in current.items():
+            target = {t: side * weight for t, (side, _, _) in current.items()}
+            turnover = pending + sum(abs(target.get(t, 0.0) - into_open.get(t, 0.0)) for t in target.keys() | into_open.keys())
+            pending = 0.0
+            intraday, moves = [0.0, 0.0, 0.0], {}
+            for ticker, (side, _, call) in current.items():
                 r = self.prices[ticker].sessions(day)[1]
-                intraday = [intraday[0] + weight * side * (r - u_id), intraday[1] + weight * side * (r - s_id),
-                            intraday[2] + weight * side * r]
+                signed = target[ticker]
+                intraday = [intraday[0] + signed * (r - u_id), intraday[1] + signed * (r - s_id),
+                            intraday[2] + signed * r]
+                moves[ticker] = r
                 trade = open_trades.setdefault(ticker, {
                     "model": model, "ticker": ticker, "side": side, "entry": day, "days": 0, "ratings": [],
                     "growth": 1.0, "growth_universe": 1.0, "growth_spy": 1.0, "points": 0.0, "weight": 0.0})
                 if call:
                     trade["ratings"].append((call.day, call.rating, call.source))
-                update(trade, side, weight, r, u_id, s_id)
+                update(trade, signed, r, u_id, s_id)
                 trade["exit"], trade["exit_at"] = day, "close"
                 trade["days"] += 1
                 trade["weight"] += weight
-            before = {t: side * w for t, (side, w) in carried.items()}  # signed weights into the open
-            after = {t: side * weight for t, (side, _) in current.items()}
-            turnover = pending + sum(abs(after.get(t, 0.0) - before.get(t, 0.0)) for t in before.keys() | after.keys())
-            pending = 0.0
-            sides = [side for side, _ in current.values()]
+            sides = [side for side, _, _ in current.values()]
             daily.append(Day(day, *((1 + a) * (1 + b) - 1 for a, b in zip(overnight, intraday)),
                              (1 + s_on) * (1 + s_id) - 1, weight * len(sides), weight * sum(sides), len(sides), turnover))
-            held = {t: (side, weight) for t, (side, _) in current.items()}
+            held = {t: (side, target[t] * (1 + moves[t]) / (1 + intraday[2]), entry)
+                    for t, (side, entry, _) in current.items()}
+        last = self.calendar[-1]
+        expiring = {t for t, (_, _, entry) in held.items()  # on their 21st session: sold at the final close
+                    if self.prices[t].index.get(last, -HOLD_DAYS) - entry == HOLD_DAYS - 1}
+        if daily:
+            daily[-1] = daily[-1]._replace(turnover=daily[-1].turnover + pending
+                                           + sum(abs(held[t][1]) for t in expiring))
+        while daily and not daily[-1].positions and not daily[-1].raw:  # flat days after the last position
+            tail = daily.pop()
+            if daily:
+                daily[-1] = daily[-1]._replace(turnover=daily[-1].turnover + tail.turnover)
         for t in open_trades.values():
-            t["held_at_end"] = True
+            t["held_at_end"] = t["ticker"] not in expiring
         trades += open_trades.values()
         for t in trades:
             t.setdefault("held_at_end", False)
@@ -459,35 +485,89 @@ def summarize(returns):
     return total, fmean(returns) / sd * math.sqrt(252) if sd else None
 
 
+def bootstrap_ir(returns, seed=0):
+    """95% interval of the annualized information ratio from circular block-bootstrap resamples."""
+    rng, n = random.Random(seed), len(returns)
+    values = []
+    for _ in range(BOOTSTRAP):
+        sample = [returns[(s + j) % n] for s in (rng.randrange(n) for _ in range(-(-n // BLOCK)))
+                  for j in range(BLOCK)][:n]
+        mean = sum(sample) / n
+        sd = math.sqrt(sum((r - mean) ** 2 for r in sample) / n)
+        values.append(mean / sd * math.sqrt(252) if sd else 0.0)
+    values.sort()
+    return values[int(0.025 * BOOTSTRAP)], values[int(0.975 * BOOTSTRAP)]
+
+
+def sharpe_probability(sr, n, skew, kurtosis, benchmark=0.0):
+    """Probabilistic Sharpe ratio (Bailey and López de Prado 2012): P(true per-day ratio > benchmark)."""
+    spread = 1 - skew * sr + (kurtosis - 1) / 4 * sr ** 2
+    return NormalDist().cdf((sr - benchmark) * math.sqrt(n - 1) / math.sqrt(spread)) if spread > 0 else None
+
+
+def deflated_benchmark(daily_sharpes):
+    """Expected best per-day Sharpe ratio among this many trials with no skill (Bailey and López de Prado 2014)."""
+    trials, gamma = len(daily_sharpes), 0.5772156649
+    normal = NormalDist()
+    return math.sqrt(pvariance(daily_sharpes)) * ((1 - gamma) * normal.inv_cdf(1 - 1 / trials)
+                                                  + gamma * normal.inv_cdf(1 - 1 / (trials * math.e)))
+
+
 def performance(daily, trades):
-    """Return, risk and trading statistics of a book's daily returns against the universe."""
+    """Active (vs universe), risk, market-exposure and trading statistics of a book."""
     returns = [d.universe for d in daily]
     n = len(returns)
     total, sharpe = summarize(returns)
+    mean, sd = fmean(returns), pstdev(returns)
     level = peak = 1.0
-    drawdown = 0.0
+    drawdown, underwater, longest = 0.0, 0, 0
     for r in returns:
         level *= 1 + r
         peak = max(peak, level)
         drawdown = max(drawdown, 1 - level / peak)
+        underwater = underwater + 1 if level < peak else 0
+        longest = max(longest, underwater)
     annual = (1 + total) ** (252 / n) - 1
     downside = math.sqrt(fmean(min(r, 0.0) ** 2 for r in returns))
+    skew = fmean((r - mean) ** 3 for r in returns) / sd ** 3 if sd else 0.0
+    kurtosis = fmean((r - mean) ** 4 for r in returns) / sd ** 4 if sd else 3.0
+    tail = sorted(returns)[: max(1, int(0.05 * n))]
+    low, high = bootstrap_ir(returns)
     raw, market = [d.raw for d in daily], [d.market for d in daily]
+    raw_mean, market_mean = fmean(raw), fmean(market)
     variance = pvariance(market)
-    covariance = fmean(a * b for a, b in zip(raw, market)) - fmean(raw) * fmean(market)
+    covariance = fmean(a * b for a, b in zip(raw, market)) - raw_mean * market_mean
+    beta = covariance / variance if variance else 0.0
+    alpha = raw_mean - beta * market_mean
+    residual = sum((a - alpha - beta * b) ** 2 for a, b in zip(raw, market)) / (n - 2) if n > 2 else 0.0
+    alpha_se = math.sqrt(residual * (1 / n + market_mean ** 2 / (variance * n))) if variance else 0.0
+    raw_sd = pstdev(raw)
     turnover = sum(d.turnover for d in daily)
     gains = sum(t["points"] for t in trades if t["points"] > 0)
     losses = -sum(t["points"] for t in trades if t["points"] < 0)
+    wins = [t["vs_universe"] for t in trades if t["vs_universe"] > 0]
+    misses = [t["vs_universe"] for t in trades if t["vs_universe"] <= 0]
+    daily_sharpe = mean / sd if sd else 0.0
     return {
-        "vs_universe": total, "annual": annual, "volatility": pstdev(returns) * math.sqrt(252), "sharpe": sharpe,
-        "sortino": fmean(returns) / downside * math.sqrt(252) if downside else None,
-        "max_drawdown": drawdown, "calmar": annual / drawdown if drawdown else None,
-        "up_days": fmean(r > 0 for r in returns), "unhedged": math.prod(1 + r for r in raw) - 1,
-        "vs_spy": math.prod(1 + d.spy for d in daily) - 1, "beta_spy": covariance / variance if variance else None,
+        "vs_universe": total, "annual": annual, "volatility": sd * math.sqrt(252), "sharpe": sharpe,
+        "ir_low": low, "ir_high": high, "t_stat": daily_sharpe * math.sqrt(n),
+        "psr": sharpe_probability(daily_sharpe, n, skew, kurtosis),
+        "daily_sharpe": daily_sharpe, "skew": skew, "kurtosis": kurtosis,
+        "sortino": mean / downside * math.sqrt(252) if downside else None,
+        "max_drawdown": drawdown, "drawdown_days": longest, "calmar": annual / drawdown if drawdown else None,
+        "var95": -tail[-1], "cvar95": -fmean(tail), "up_days": fmean(r > 0 for r in returns),
+        "unhedged": math.prod(1 + r for r in raw) - 1, "vs_spy": math.prod(1 + d.spy for d in daily) - 1,
+        "beta_spy": beta, "alpha_spy": alpha * 252, "alpha_t": alpha / alpha_se if alpha_se else None,
+        "correlation_spy": covariance / (raw_sd * math.sqrt(variance)) if raw_sd and variance else None,
         "trade_win_rate": fmean(t["vs_universe"] > 0 for t in trades),
+        "payoff": fmean(wins) / -fmean(misses) if wins and misses and fmean(misses) else None,
+        "expectancy": fmean(t["vs_universe"] for t in trades),
         "profit_factor": gains / losses if losses else None, "median_hold": median(t["days"] for t in trades),
         "positions": fmean(d.positions for d in daily), "gross": fmean(d.gross for d in daily),
-        "net": fmean(d.net for d in daily), "turnover_year": turnover / n * 252,
+        "net": fmean(d.net for d in daily),
+        "long_points": sum(t["points"] for t in trades if t["side"] > 0),
+        "short_points": sum(t["points"] for t in trades if t["side"] < 0),
+        "turnover_year": turnover / n * 252,
         "after_costs": math.prod(1 + d.universe - COST * d.turnover for d in daily) - 1,
         "break_even_bp": sum(returns) / turnover * 1e4 if turnover else None,
     }
@@ -628,9 +708,11 @@ def html_table(header, numeric, rows):
 
 
 def report_html(page: Path, curves, details, meta):
-    def table(name, n=0):
-        return html_table(*ARTICLE_TABLES[name][n](read_rows(page, name)))
-
+    families, models = read_rows(page, "families.csv"), read_rows(page, "models.csv")
+    sections = [(title, html_table(*render(families, "Family")), html_table(*render(models, "Model")))
+                for title, render in TABLE_SECTIONS]
+    family_html = "".join(f"<h3>{title}</h3>{table}" for title, table, _ in sections)
+    model_html = "".join(f"<h3>{title}</h3>{table}" for title, _, table in sections)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TradingAgents model backtest: full report</title><style>{CSS}</style></head><body>
@@ -640,17 +722,16 @@ def report_html(page: Path, curves, details, meta):
 {meta['first_date']} to {meta['last_date']}; prices through {meta['price_end']}. Capped books hold at most {CAP:.0%} of capital
 in one position. Execution rules and the meaning of every column are in the <a href="index.html">study</a>.</p>
 <h2>Model families: cumulative capped book vs universe</h2>{curves['families']}
-<h2>Results by model family</h2>{table("families.csv")}
-<h3>Return and risk</h3>{table("families.csv", 1)}
-<h3>Trading</h3>{table("families.csv", 2)}
-<h3>Models behind each family</h3>{table("family_models.csv")}
-<h3>Family head-to-head on the same calls</h3>{table("family_head_to_head.csv")}
+<h2>Results by model family</h2>{html_table(*books_table(families, "Family"))}
+{family_html}
+<h3>Monthly active return</h3>{html_table(*monthly_table(read_rows(page, "family_monthly.csv")))}
+<h3>Models behind each family</h3>{html_table(*lineup_markdown(read_rows(page, "family_models.csv")))}
+<h3>Family head-to-head on the same calls</h3>{html_table(*matches_markdown(read_rows(page, "family_head_to_head.csv"), "Family", 1))}
 <h2>Models: cumulative capped book vs universe</h2>{curves['models']}
-<h2>Results by model</h2>{table("models.csv")}
-<h3>Return and risk</h3>{table("models.csv", 1)}
-<h3>Trading</h3>{table("models.csv", 2)}
-<h3>Model head-to-head on the same calls</h3>{table("head_to_head.csv")}
-<h2>Price targets</h2>{table("targets.csv")}
+<h2>Results by model</h2>{html_table(*books_table(models, "Model"))}
+{model_html}
+<h3>Model head-to-head on the same calls</h3>{html_table(*matches_markdown(read_rows(page, "head_to_head.csv"), "Model", 2))}
+<h2>Price targets</h2>{html_table(*targets_markdown(read_rows(page, "targets.csv")))}
 {details}
 <p class="small"><b>Disclaimer:</b> AI-generated research tested for information only. Not financial or investment advice.</p>
 </body></html>
@@ -720,6 +801,20 @@ def run(decisions: Path, cache: Path, output: Path, end: date):
         window = [d.universe for d in family_dailies[f["model"]] if d.day >= window_start] if f in current else []
         f["window_start"] = window_start if window else None
         f["window_vs_universe"], f["window_sharpe"] = summarize(window) if window else (None, None)
+    # Deflate each book's information ratio for the number of books tested here.
+    tested = families + models
+    hurdle = deflated_benchmark([row["capped_daily_sharpe"] for row in tested])
+    for row in tested:
+        row["capped_dsr"] = sharpe_probability(row["capped_daily_sharpe"], row["book_days"], row["capped_skew"],
+                                               row["capped_kurtosis"], hurdle)
+    months = sorted({f"{d.day:%Y-%m}" for f in families for d in family_dailies[f["model"]]})
+    monthly = []
+    for f in families:
+        by_month = defaultdict(list)
+        for d in family_dailies[f["model"]]:
+            by_month[f"{d.day:%Y-%m}"].append(d.universe)
+        monthly.append({"model": f["model"], **{m: (math.prod(1 + r for r in by_month[m]) - 1 if m in by_month else None)
+                                                 for m in months}})
     lineup = []
     for name in sorted(families_study.by_model):
         used = defaultdict(list)
@@ -735,6 +830,7 @@ def run(decisions: Path, cache: Path, output: Path, end: date):
     write_csv(output / "head_to_head.csv", matches)
     write_csv(output / "family_head_to_head.csv", family_matches)
     write_csv(output / "targets.csv", targets)
+    write_csv(output / "family_monthly.csv", monthly)
     write_csv(output / "trades.csv", [
         {"level": level, **{k: t[k] for k in ("model", "ticker", "entry", "exit", "exit_at", "days", "return",
                                               "vs_universe", "vs_spy", "weight", "points", "held_at_end")},
@@ -808,43 +904,83 @@ def text_ratio(value, digits=2):
 
 def books_table(rows, label):
     window = next((r["window_start"] for r in rows if r.get("window_start")), None)
-    header = [label, "Book days", "Capped vs universe", "Sharpe", *([f"Since {text_day(window)}"] if window else []),
-              "Equal weight vs universe", "Per-call 21d alpha", "95% interval", "Rank correlation", "Trades",
-              "Biggest trade's share"]
+    header = [label, "Book days", "Active return", "Information ratio", *([f"Since {text_day(window)}"] if window else []),
+              "Equal weight", "Per-call 21d alpha", "Trades", "Biggest trade's share"]
     body = []
     for r in rows:
-        low, high = r["ci_low_21d"], r["ci_high_21d"]
-        interval = "–" if not low else "one date" if low == high else f"{text_pct(low, 2)} to {text_pct(high, 2)}"
         share = float(r["top_trade_share"])
         body.append([f"`{r['model']}`", f"{text_day(r['book_start'])} – {text_day(r['book_end'])}",
                      text_pct(r["capped_vs_universe"]), text_ratio(r["capped_sharpe"], 1),
                      *([text_pct(r["window_vs_universe"])] if window else []), text_pct(r["equal_vs_universe"]),
-                     text_pct(r["alpha_universe_21d"], 2), interval, text_ratio(r["rank_correlation_21d"]), r["trades"],
+                     text_pct(r["alpha_universe_21d"], 2), r["trades"],
                      "—" if share <= 0 else "over 100%" if share > 1 else f"{share:.0%}"])
     return header, [False, False, *[True] * (len(header) - 2)], body
 
 
+def numeric(header):
+    return [False, *[True] * (len(header) - 1)]
+
+
+def active_table(rows, label):
+    header = [label, "Days", "Active return", "Annualized", "Tracking error", "Information ratio", "95% interval",
+              "t-stat", "P(IR > 0)", "Deflated P(IR > 0)"]
+    return header, numeric(header), [
+        [f"`{r['model']}`", r["book_days"], text_pct(r["capped_vs_universe"]), text_pct(r["capped_annual"], 0),
+         text_pct(r["capped_volatility"], 1), text_ratio(r["capped_sharpe"], 1),
+         f"{text_ratio(r['capped_ir_low'], 1)} to {text_ratio(r['capped_ir_high'], 1)}", text_ratio(r["capped_t_stat"], 1),
+         text_pct(r["capped_psr"], 0), text_pct(r["capped_dsr"], 1)] for r in rows]
+
+
 def risk_table(rows, label):
-    header = [label, "Book days", "Return vs universe", "Annualized", "Volatility", "Sharpe", "Sortino", "Max drawdown",
-              "Calmar", "Up days", "Unhedged return", "Beta to SPY"]
-    body = [[f"`{r['model']}`", r["book_days"], text_pct(r["capped_vs_universe"]), text_pct(r["capped_annual"], 0),
-             text_pct(r["capped_volatility"], 0), text_ratio(r["capped_sharpe"], 1), text_ratio(r["capped_sortino"], 1),
-             text_pct(r["capped_max_drawdown"]), text_ratio(r["capped_calmar"], 1), text_pct(r["capped_up_days"], 0),
-             text_pct(r["capped_unhedged"]), text_ratio(r["capped_beta_spy"])] for r in rows]
-    return header, [False, *[True] * (len(header) - 1)], body
+    header = [label, "Max drawdown", "Longest drawdown (days)", "Calmar", "Sortino", "Daily VaR 95%",
+              "Daily CVaR 95%", "Skew", "Excess kurtosis", "Up days"]
+    return header, numeric(header), [
+        [f"`{r['model']}`", text_pct(r["capped_max_drawdown"]), r["capped_drawdown_days"], text_ratio(r["capped_calmar"], 1),
+         text_ratio(r["capped_sortino"], 1), text_pct(r["capped_var95"], 2), text_pct(r["capped_cvar95"], 2),
+         text_ratio(r["capped_skew"]), text_ratio(float(r["capped_kurtosis"]) - 3), text_pct(r["capped_up_days"], 0)]
+        for r in rows]
+
+
+def exposure_table(rows, label):
+    header = [label, "Unhedged return", "Beta to SPY", "Alpha vs SPY a year", "Alpha t-stat", "Correlation to SPY",
+              "Gross exposure", "Net exposure"]
+    return header, numeric(header), [
+        [f"`{r['model']}`", text_pct(r["capped_unhedged"]), text_ratio(r["capped_beta_spy"]),
+         text_pct(r["capped_alpha_spy"], 0), text_ratio(r["capped_alpha_t"], 1), text_ratio(r["capped_correlation_spy"]),
+         text_pct(r["capped_gross"], 0), text_pct(r["capped_net"], 0)] for r in rows]
 
 
 def trading_table(rows, label):
-    header = [label, "Trades", "Trades beating universe", "Profit factor", "Median hold (days)", "Positions",
-              "Gross exposure", "Net exposure", "Turnover / year", "After 10 bp a side", "Break-even cost",
+    header = [label, "Trades", "Hit rate", "Payoff ratio", "Expectancy per trade", "Profit factor", "Long points",
+              "Short points", "Median hold (days)", "Turnover / year", "After 10 bp a side", "Break-even cost",
               "A day late"]
-    body = [[f"`{r['model']}`", r["trades"], text_pct(r["capped_trade_win_rate"], 0), text_ratio(r["capped_profit_factor"]),
-             text_number(r["capped_median_hold"], 0), text_number(r["capped_positions"], 0),
-             text_pct(r["capped_gross"], 0), text_pct(r["capped_net"], 0),
-             text_number(r["capped_turnover_year"], 0) + "×", text_pct(r["capped_after_costs"]),
-             "–" if not r["capped_break_even_bp"] else text_number(r["capped_break_even_bp"], 0) + " bp",
-             text_pct(r["capped_late"])] for r in rows]
-    return header, [False, *[True] * (len(header) - 1)], body
+    return header, numeric(header), [
+        [f"`{r['model']}`", r["trades"], text_pct(r["capped_trade_win_rate"], 0), text_ratio(r["capped_payoff"]),
+         text_pct(r["capped_expectancy"], 2), text_ratio(r["capped_profit_factor"]),
+         text_number(float(r["capped_long_points"]) * 100, 1), text_number(float(r["capped_short_points"]) * 100, 1),
+         text_number(r["capped_median_hold"], 0), text_number(r["capped_turnover_year"], 0) + "×",
+         text_pct(r["capped_after_costs"]),
+         "–" if not r["capped_break_even_bp"] else text_number(r["capped_break_even_bp"], 0) + " bp",
+         text_pct(r["capped_late"])] for r in rows]
+
+
+def signal_table(rows, label):
+    header = [label, "Calls", "Dates", "Per-call 21d alpha", "95% interval", "Hit rate", "Mean IC", "IC IR",
+              "IC t-stat", "Dates with IC > 0"]
+    body = []
+    for r in rows:
+        low, high = r["ci_low_21d"], r["ci_high_21d"]
+        interval = "–" if not low else "one date" if low == high else f"{text_pct(low, 2)} to {text_pct(high, 2)}"
+        body.append([f"`{r['model']}`", r["calls_21d"] or "–", r["dates_21d"] or "–", text_pct(r["alpha_universe_21d"], 2),
+                     interval, text_pct(r["hit_rate_21d"], 0), text_ratio(r["rank_correlation_21d"]),
+                     text_ratio(r["ic_ir_21d"]), text_ratio(r["ic_t_21d"], 1), text_pct(r["ic_positive_21d"], 0)])
+    return header, numeric(header), body
+
+
+def monthly_table(rows):
+    months = [k for k in rows[0] if k != "model"]
+    header = ["Family", *(f"{date.fromisoformat(m + '-01'):%b %Y}" for m in months)]
+    return header, numeric(header), [[f"`{r['model']}`", *(text_pct(r[m]) for m in months)] for r in rows]
 
 
 def matches_markdown(rows, label, min_dates):
@@ -869,13 +1005,17 @@ def targets_markdown(rows):
               text_ratio(r["rank_correlation"])] for r in rows])
 
 
+# Detailed metric tables, in report order; the article shows all of them for families and the first for models.
+TABLE_SECTIONS = [("Active return", active_table), ("Risk", risk_table), ("Market exposure", exposure_table),
+                  ("Trading", trading_table), ("Signal quality", signal_table)]
+
 ARTICLE_TABLES = {  # result file -> the tables that follow, in order, each paragraph linking it
-    "families.csv": [lambda rows: books_table(rows, "Family"), lambda rows: risk_table(rows, "Family"),
-                     lambda rows: trading_table(rows, "Family")],
+    "families.csv": [lambda rows: books_table(rows, "Family"),
+                     *((lambda rows, render=render: render(rows, "Family")) for _, render in TABLE_SECTIONS)],
+    "family_monthly.csv": [monthly_table],
     "family_models.csv": [lineup_markdown],
     "family_head_to_head.csv": [lambda rows: matches_markdown(rows, "Family", 1)],
-    "models.csv": [lambda rows: books_table(rows, "Model"), lambda rows: risk_table(rows, "Model"),
-                   lambda rows: trading_table(rows, "Model")],
+    "models.csv": [lambda rows: books_table(rows, "Model"), lambda rows: active_table(rows, "Model")],
     "head_to_head.csv": [lambda rows: matches_markdown(rows, "Model", 2)],
     "targets.csv": [targets_markdown],
 }
@@ -939,7 +1079,7 @@ def refresh(end: date, workers: int):
 
 def write_csv(path: Path, rows):
     with path.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(file, fieldnames=list(dict.fromkeys(key for row in rows for key in row)))
         writer.writeheader()
         for row in rows:
             writer.writerow({k: (f"{v:.6g}" if isinstance(v, float) else v) for k, v in row.items()})
