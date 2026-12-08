@@ -6,6 +6,10 @@
  "first_date": "2026-03-01",
  "last_date": "2026-12-03",
  "price_end": "2026-12-04",
- "spy": -0.047103000889162416,
- "universe": -0.1396284141181057
+ "cap": 0.05,
+ "frontier_replaced_calls": 45,
+ "family_window_start": "2026-07-02",
+ "spy_since_window": -0.023430621222155557,
+ "universe_since_window": -0.10856094846020355,
+ "underweight_share": 0.5373614587057561
 }

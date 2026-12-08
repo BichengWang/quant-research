@@ -1,6 +1,6 @@
 """Backtest the ratings that each TradingAgents model publishes on altairworld.com.
 
-Two steps:
+Steps:
 
     fetch   every model's final decision for every covered ticker and analysis date, through
             Altair's free public MCP endpoint, into a frozen CSV
@@ -11,12 +11,21 @@ Every call is entered at the open of the first trading day after its analysis da
 measured against SPY and against the equal-weight average of the covered tickers ("universe").
 
     per call  each call held exactly `horizon` trading days on its own, overlapping calls included
-    book      each model's latest rating per ticker, equal weight across open positions and rebalanced
-              daily; a position closes when the model flips the rating or moves it to Hold, or
-              HOLD_DAYS trading days after its last same-direction rating. No costs.
+    book      each model's latest rating per ticker, rebalanced daily; a position closes when the model
+              flips the rating or moves it to Hold, or HOLD_DAYS trading days after its last
+              same-direction rating. Equal weight splits the book evenly across open positions;
+              capped gives each position at most CAP of the book and leaves the rest in cash. No costs.
+    family    the same tests on each model family (Claude, GPT, Gemini, GLM) as one forecaster that
+              always uses its frontier model: when several of a family's models rated one ticker on
+              one date, the call of the highest version wins, then the higher reasoning effort.
 
-    python3 -m experiments.altair_tradingagents.study fetch
-    python3 -m experiments.altair_tradingagents.study run --end 2026-12-04
+    python3 -m experiments.altair_tradingagents.study refresh   # fetch, run, rebuild the page; prints what moved
+    python3 -m experiments.altair_tradingagents.study fetch     # only download the decisions
+    python3 -m experiments.altair_tradingagents.study run       # replay decisions.csv through the last published price date
+    python3 -m experiments.altair_tradingagents.study check     # fail if the article's tables differ from the result files
+
+`run` writes the page folder and regenerates every table in the article: each table directly follows
+the paragraph that links its CSV. The prose around them is written by hand.
 """
 
 import argparse
@@ -26,12 +35,14 @@ import json
 import math
 import random
 import re
+import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from html import escape
 from pathlib import Path
@@ -40,6 +51,10 @@ from statistics import fmean, median, pstdev
 from quant_research.market import fetch_yahoo, load_csv, save_csv
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+PAGE = ROOT / "pages/research/altair-tradingagents"
+ARTICLE = ROOT / "docs/spikes/altair-tradingagents.md"
+PRICES = ROOT / "data/altair-tradingagents"  # one folder of daily bars per price end date
 ENDPOINT = "https://altairworld.com/mcp/free"
 HEADERS = {
     "Content-Type": "application/json",
@@ -57,7 +72,9 @@ MIN_CALLS = 40  # directional calls a model needs to be reported
 MIN_DATE_CALLS = 8  # rated tickers a date needs for a rank correlation
 MIN_PAIRS = 30  # shared calls a head-to-head needs
 BOOTSTRAP = 2000
-DETAIL_MODELS = ("claude-opus-5-5", "gpt-6-astra", "gpt-5-5")
+CAP = 0.05  # largest share of a capped book in one position
+EFFORT = {"high": 1, "xhigh": 2}  # reasoning-effort suffixes in model names
+DETAILS = 3  # models with the best capped books that get trade lists in the report
 
 
 # ---------------------------------------------------------------- fetch
@@ -118,6 +135,7 @@ class Call:
     rating: str
     price: float | None
     target: float | None
+    source: str  # the model that published the call; `model` can be its family
 
     @property
     def score(self):
@@ -148,8 +166,31 @@ def load_calls(path: Path):
                 continue
             seen.add(key)
             calls.append(Call(model, row["ticker"], date.fromisoformat(row["date"]), row["rating"],
-                              number(row["current_price"]), number(row["price_target"])))
+                              number(row["current_price"]), number(row["price_target"]), model))
     return calls
+
+
+def family(model):
+    return model.split("-")[0]
+
+
+def frontier_calls(calls):
+    """One call per family, ticker and date: the highest version, then effort, then the newer model."""
+    debut = {}
+    for call in sorted(calls, key=lambda c: c.day):
+        debut.setdefault(call.model, call.day)
+
+    def rank(model):
+        parts = model.split("-")[1:]
+        version = tuple(int(p) for p in parts if p.isdigit())
+        return version, max((EFFORT.get(p, 0) for p in parts), default=0), debut[model], model
+
+    chosen = {}
+    for call in calls:
+        key = (family(call.model), call.ticker, call.day)
+        if key not in chosen or rank(call.model) > rank(chosen[key].model):
+            chosen[key] = call
+    return [replace(call, model=family(call.model)) for call in chosen.values()], len(calls) - len(chosen)
 
 
 class Series:
@@ -256,7 +297,7 @@ class Study:
             "rank_correlation": fmean(correlations) if correlations else None,
         }
 
-    def book(self, model):
+    def book(self, model, cap=None):
         """Daily book returns vs universe and vs SPY, and the trades behind them."""
         decisions = defaultdict(list)
         for call, entry in sorted(self.by_model[model], key=lambda ce: ce[0].day):
@@ -284,15 +325,15 @@ class Study:
                     trades.append(open_trades.pop(ticker))
             if not positions:
                 continue
-            weight = 1 / len(positions)
-            daily.append((day, fmean(s * (r - u) for s, r, u, _, _ in positions.values()),
-                          fmean(s * (r - b) for s, r, _, b, _ in positions.values())))
+            weight = 1 / max(len(positions), round(1 / cap) if cap else 1)
+            daily.append((day, weight * sum(s * (r - u) for s, r, u, _, _ in positions.values()),
+                          weight * sum(s * (r - b) for s, r, _, b, _ in positions.values())))
             for ticker, (side, r, u, b, call) in positions.items():
                 trade = open_trades.setdefault(ticker, {
                     "model": model, "ticker": ticker, "side": side, "entry": day, "days": 0, "ratings": [],
                     "growth": 1.0, "growth_universe": 1.0, "growth_spy": 1.0, "points": 0.0, "weight": 0.0})
                 if call:
-                    trade["ratings"].append((call.day, call.rating))
+                    trade["ratings"].append((call.day, call.rating, call.source))
                 trade["exit"] = day
                 trade["days"] += 1
                 trade["growth"] *= 1 + side * r
@@ -419,21 +460,27 @@ def curve_svg(curves):
             out.append(f'<line x1="{x(month):.1f}" x2="{x(month):.1f}" y1="{top}" y2="{height - bottom}" class="g"/>'
                        f'<text x="{x(month):.1f}" y="{height - 10}" class="a" text-anchor="middle">{month:%b}</text>')
         month = (month + timedelta(days=32)).replace(day=1)
+    # End labels sit at the line's last point, pushed apart vertically where lines end close together.
+    labels, placed = sorted((y(c[-1][1]), x(c[-1][0]), model) for model, c in curves.items()), {}
+    for k, (label_y, label_x, model) in enumerate(labels):
+        placed[model] = max([label_y, *(placed[m] + 14 for _, lx, m in labels[:k] if abs(lx - label_x) < 120)])
     for color, (model, curve) in zip(colors, curves.items()):
         points = " ".join(f"{x(d):.1f},{y(v):.1f}" for d, v in curve)
         d, v = curve[-1]
         out.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="2"/>'
-                   f'<text x="{x(d) + 6:.1f}" y="{y(v) + 4:.1f}" class="l" fill="{color}">{model} {v * 100:+.1f}%</text>')
+                   f'<text x="{x(d) + 6:.1f}" y="{placed[model] + 4:.1f}" class="l" fill="{color}">{model} {v * 100:+.1f}%</text>')
     out.append("</svg>")
     return "\n".join(out)
 
 
 def rating_summary(trade):
     abbreviations = {"Underweight": "UW", "Overweight": "OW", "Sell": "Sell", "Buy": "Buy"}
-    counts = Counter(abbreviations[r] for _, r in trade["ratings"])
-    days = [d for d, _ in trade["ratings"]]
+    counts = Counter(abbreviations[r] for _, r, _ in trade["ratings"])
+    days = [d for d, _, _ in trade["ratings"]]
     span = f"{days[0]:%m-%d}" + (f"→{days[-1]:%m-%d}" if len(days) > 1 else "")
-    return f"{len(days)}× ({', '.join(f'{n} {k}' for k, n in counts.most_common())}) {span}"
+    sources = sorted({s for _, _, s in trade["ratings"]})
+    by = f" by {', '.join(sources)}" if sources != [trade["model"]] else ""
+    return f"{len(days)}× ({', '.join(f'{n} {k}' for k, n in counts.most_common())}) {span}{by}"
 
 
 def trade_table(trades):
@@ -448,8 +495,8 @@ def trade_table(trades):
             f"<tbody>{rows}</tbody></table>")
 
 
-def model_section(model, trades):
-    lines = [f"<h2>{model} trades</h2>",
+def model_section(name, trades):
+    lines = [f"<h2>{name} trades</h2>",
              (f"<p>{len(trades)} trades ({sum(t['side'] > 0 for t in trades)} long, {sum(t['side'] < 0 for t in trades)} short); "
               f"about {fmean(1 / t['weight'] for t in trades):.0f} positions open on average, "
               f"{fmean(t['weight'] for t in trades):.1%} each; median hold {median(t['days'] for t in trades):.0f} trading days. "
@@ -500,19 +547,35 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600}svg{width:100%;heig
 """
 
 
-def report_html(models, matches, targets, curve, details, meta):
-    model_rows = "".join(
+def results_table(rows, label):
+    body = "".join(
         f"<tr><td><code>{m['model']}</code></td><td>{m['book_start']:%b %d} → {m['book_end']:%b %d}</td>"
-        f"<td class='num'>{m['book_days']}</td>{cell(m['book_vs_universe'])}<td class='num'>{m['book_sharpe']:.1f}</td>"
-        f"{cell(m['book_vs_spy'])}{cell(m['alpha_universe_21d'], 2)}<td class='num'>"
+        f"<td class='num'>{m['book_days']}</td>{cell(m['capped_vs_universe'])}<td class='num'>{m['capped_sharpe']:.1f}</td>"
+        f"{cell(m['equal_vs_universe'])}{cell(m['capped_vs_spy'])}{cell(m['alpha_universe_21d'], 2)}<td class='num'>"
         f"{'–' if m['rank_correlation_21d'] is None else format(m['rank_correlation_21d'], '.2f')}</td>"
         f"<td class='num'>{m['trades']}</td><td>{m['top_trade']} {m['top_trade_points'] * 100:+.2f} pts"
-        f"{' ⚠' if m['top_trade_share'] > 0.5 else ''}</td></tr>" for m in models)
-    match_rows = "".join(
+        f"{' ⚠' if m['top_trade_share'] > 0.5 else ''}</td></tr>" for m in rows)
+    return (f"<table><thead><tr><th>{label}</th><th>Period</th><th class='num'>Days</th><th class='num'>Capped vs universe</th>"
+            "<th class='num'>Sharpe</th><th class='num'>Equal weight vs universe</th><th class='num'>Capped vs SPY</th>"
+            "<th class='num'>Per-call 21d alpha</th><th class='num'>Rank corr.</th><th class='num'>Trades</th>"
+            f"<th>Biggest trade (capped)</th></tr></thead><tbody>{body}</tbody></table>")
+
+
+def matches_table(matches, label):
+    body = "".join(
         f"<tr><td><code>{h['a']}</code></td><td><code>{h['b']}</code></td><td class='num'>{h['pairs']}</td>"
         f"<td class='num'>{h['dates']}</td>{cell(h['alpha_a'], 2)}{cell(h['alpha_b'], 2)}"
         f"<td class='num'>{h['a_right']}/{h['disagreements']}</td>"
         f"<td class='num'>[{pct(h['ci_low'], 2)}, {pct(h['ci_high'], 2)}]</td></tr>" for h in matches)
+    return (f"<table><thead><tr><th>{label} A</th><th>{label} B</th><th class='num'>Pairs</th><th class='num'>Dates</th>"
+            "<th class='num'>A alpha</th><th class='num'>B alpha</th><th class='num'>A right</th>"
+            f"<th class='num'>95% CI of A−B</th></tr></thead><tbody>{body}</tbody></table>")
+
+
+def report_html(families, family_matches, lineup, models, matches, targets, curves, details, meta):
+    lineup_rows = "".join(
+        f"<tr><td><code>{r['family']}</code></td><td><code>{r['model']}</code></td><td>{r['first']:%b %d} → {r['last']:%b %d}</td>"
+        f"<td class='num'>{r['calls']}</td></tr>" for r in lineup)
     target_rows = "".join(
         f"<tr><td><code>{t['model']}</code></td><td class='num'>{t['calls']}</td>{cell(t['mean_uplift'])}{cell(t['realized'])}"
         f"<td class='num'>{'–' if t['rank_correlation'] is None else format(t['rank_correlation'], '.2f')}</td></tr>"
@@ -523,17 +586,20 @@ def report_html(models, matches, targets, curve, details, meta):
 <p class="small"><a href="index.html">← Study</a></p>
 <h1>TradingAgents model backtest: full report</h1>
 <p class="sub">{meta['decisions']:,} decisions from <a href="https://altairworld.com/TradingAgents/">altairworld.com/TradingAgents</a>,
-{meta['first_date']} to {meta['last_date']}; prices through {meta['price_end']}. Rules, column meanings and limits are in the <a href="index.html">study</a>.</p>
-<h2>Cumulative book return vs universe</h2>{curve}
-<p class="small">Each line compounds only the days that model's book held positions.</p>
+{meta['first_date']} to {meta['last_date']}; prices through {meta['price_end']}. Capped books hold at most {CAP:.0%} of capital
+in one position. Rules, column meanings and limits are in the <a href="index.html">study</a>.</p>
+<h2>Model families: cumulative capped book vs universe</h2>{curves['families']}
+<h2>Results by model family</h2>
+<p class="small">Each family trades its frontier model's call. ⚠ marks a book where one trade made more than half the total.</p>
+{results_table(families, "Family")}
+<h3>Models behind each family</h3>
+<table><thead><tr><th>Family</th><th>Model</th><th>Calls used</th><th class="num">Calls</th></tr></thead><tbody>{lineup_rows}</tbody></table>
+<h3>Family head-to-head on the same calls</h3>{matches_table(family_matches, "Family")}
+<h2>Models: cumulative capped book vs universe</h2>{curves['models']}
 <h2>Results by model</h2>
-<p class="small">Models with at least {MIN_CALLS} directional calls. ⚠ marks a book where one trade made more than half the total.</p>
-<table><thead><tr><th>Model</th><th>Period</th><th class="num">Days</th><th class="num">Book vs universe</th><th class="num">Sharpe</th>
-<th class="num">Book vs SPY</th><th class="num">Per-call 21d alpha</th><th class="num">Rank corr.</th><th class="num">Trades</th><th>Biggest trade</th></tr></thead>
-<tbody>{model_rows}</tbody></table>
-<h2>Head-to-head on the same calls</h2>
-<table><thead><tr><th>Model A</th><th>Model B</th><th class="num">Pairs</th><th class="num">Dates</th><th class="num">A alpha</th>
-<th class="num">B alpha</th><th class="num">A right</th><th class="num">95% CI of A−B</th></tr></thead><tbody>{match_rows}</tbody></table>
+<p class="small">Models with at least {MIN_CALLS} directional calls.</p>
+{results_table(models, "Model")}
+<h2>Model head-to-head on the same calls</h2>{matches_table(matches, "Model")}
 <h2>Price targets</h2>
 <table><thead><tr><th>Model</th><th class="num">Calls</th><th class="num">Mean target uplift</th><th class="num">Realized 21d return</th>
 <th class="num">Uplift rank corr.</th></tr></thead><tbody>{target_rows}</tbody></table>
@@ -543,73 +609,121 @@ def report_html(models, matches, targets, curve, details, meta):
 """
 
 
-def run(decisions: Path, cache: Path, output: Path, end: date):
-    raw = list(csv.DictReader(decisions.open(newline="", encoding="utf-8")))
-    calls = load_calls(decisions)
-    start = min(c.day for c in calls) - timedelta(days=14)
-    study = Study(calls, load_prices({c.ticker for c in calls} | {BENCHMARK}, cache, start, end))
-    models, trades_out, curves = [], [], {}
-    trades_by_model = {}
-    for model in study.by_model:
-        stats = {h: study.per_call(model, h) for h in HORIZONS}
+def evaluate(study):
+    """Per-call statistics and both books for every name with enough calls, best capped book first."""
+    rows, trades_by_name, dailies = [], {}, {}
+    for name in study.by_model:
+        stats = {h: study.per_call(name, h) for h in HORIZONS}
         if not stats[10]:
             continue
-        daily, trades = study.book(model)
-        total_universe, sharpe = summarize(daily, 1)
-        total_spy, _ = summarize(daily, 2)
+        equal, equal_trades = study.book(name)
+        capped, trades = study.book(name, CAP)
         points = sum(t["points"] for t in trades)
         top = max(trades, key=lambda t: t["points"])
-        row = {"model": model, "book_start": daily[0][0], "book_end": daily[-1][0], "book_days": len(daily),
-               "book_vs_universe": total_universe, "book_sharpe": sharpe, "book_vs_spy": total_spy,
-               "trades": len(trades), "long_trades": sum(t["side"] > 0 for t in trades),
-               "top_trade": f"{'Long' if top['side'] > 0 else 'Short'} {top['ticker']}",
-               "top_trade_points": top["points"], "top_trade_share": top["points"] / points if points > 0 else 0.0}
+        equal_points = sum(t["points"] for t in equal_trades)
+        equal_top = max(equal_trades, key=lambda t: t["points"])
+        row = {"model": name, "book_start": capped[0][0], "book_end": capped[-1][0], "book_days": len(capped)}
+        for prefix, daily in (("capped", capped), ("equal", equal)):
+            row[f"{prefix}_vs_universe"], row[f"{prefix}_sharpe"] = summarize(daily, 1)
+            row[f"{prefix}_vs_spy"], _ = summarize(daily, 2)
+        row |= {"trades": len(trades), "long_trades": sum(t["side"] > 0 for t in trades),
+                "top_trade": f"{'Long' if top['side'] > 0 else 'Short'} {top['ticker']}",
+                "top_trade_points": top["points"], "top_trade_share": top["points"] / points if points > 0 else 0.0,
+                "equal_top_trade": f"{'Long' if equal_top['side'] > 0 else 'Short'} {equal_top['ticker']}",
+                "equal_top_trade_share": equal_top["points"] / equal_points if equal_points > 0 else 0.0}
         for h, s in stats.items():
             for key, value in (s or {}).items():
                 row[f"{key}_{h}d"] = value
         row.setdefault("alpha_universe_21d", None)
         row.setdefault("rank_correlation_21d", None)
-        models.append(row)
-        trades_by_model[model] = trades
-        trades_out += trades
-        running, curve = 1.0, []
-        for day, r, _ in daily:
-            running *= 1 + r
-            curve.append((day, running - 1))
-        curves[model] = curve
-    models.sort(key=lambda m: -m["book_vs_universe"])
+        rows.append(row)
+        trades_by_name[name] = trades
+        dailies[name] = capped
+    rows.sort(key=lambda m: -m["capped_vs_universe"])
     shared = Counter()
-    for (ticker, day), group in _groups(study).items():
+    for group in _groups(study).values():
         names = sorted(group)
         shared.update((a, b) for i, a in enumerate(names) for b in names[i + 1:])
     matches = [h for (a, b), _ in shared.most_common() if (h := study.head_to_head(a, b, 21))]
+    return rows, matches, trades_by_name, dailies
+
+
+def cumulative(daily):
+    running, curve = 1.0, []
+    for day, r, _ in daily:
+        running *= 1 + r
+        curve.append((day, running - 1))
+    return curve
+
+
+def run(decisions: Path, cache: Path, output: Path, end: date):
+    raw = list(csv.DictReader(decisions.open(newline="", encoding="utf-8")))
+    calls = load_calls(decisions)
+    start = min(c.day for c in calls) - timedelta(days=14)
+    prices = load_prices({c.ticker for c in calls} | {BENCHMARK}, cache / end.isoformat(), start, end)
+    study = Study(calls, prices)
+    models, matches, model_trades, model_dailies = evaluate(study)
     targets = [dict(model=m["model"], **t) for m in sorted(models, key=lambda m: m["model"])
                if (t := study.targets(m["model"]))]
+    family_calls, replaced = frontier_calls(calls)
+    families_study = Study(family_calls, prices)
+    families, family_matches, family_trades, family_dailies = evaluate(families_study)
+    # Compare the families still publishing over the days all of their books were open.
+    current = [f for f in families if f["book_end"] == study.calendar[-1]]
+    window_start = max(f["book_start"] for f in current)
+    for f in families:
+        window = [d for d in family_dailies[f["model"]] if d[0] >= window_start] if f in current else []
+        f["window_start"] = window_start if window else None
+        f["window_vs_universe"], f["window_sharpe"] = summarize(window, 1) if window else (None, None)
+    lineup = []
+    for name in sorted(families_study.by_model):
+        used = defaultdict(list)
+        for call, _ in families_study.by_model[name]:
+            used[call.source].append(call.day)
+        lineup += [{"family": name, "model": m, "first": min(d), "last": max(d), "calls": len(d)}
+                   for m, d in sorted(used.items(), key=lambda kv: min(kv[1]))]
 
     output.mkdir(parents=True, exist_ok=True)
     write_csv(output / "models.csv", models)
+    write_csv(output / "families.csv", families)
+    write_csv(output / "family_models.csv", lineup)
     write_csv(output / "head_to_head.csv", matches)
+    write_csv(output / "family_head_to_head.csv", family_matches)
     write_csv(output / "targets.csv", targets)
     write_csv(output / "trades.csv", [
-        {**{k: t[k] for k in ("model", "ticker", "entry", "exit", "days", "return", "vs_universe", "vs_spy", "weight", "points", "open")},
+        {"level": level, **{k: t[k] for k in ("model", "ticker", "entry", "exit", "days", "return", "vs_universe",
+                                              "vs_spy", "weight", "points", "open")},
          "side": "long" if t["side"] > 0 else "short",
-         "ratings": " ".join(f"{d}:{r}" for d, r in t["ratings"])}
-        for t in sorted(trades_out, key=lambda t: (t["model"], t["entry"], t["ticker"]))])
-    shown = ["claude-opus-5-5", "gpt-6-astra", "gpt-5-5", "glm-5-2", "gemini-3-5-flash", "gpt-5-6-sol"]
-    curve = curve_svg({m: curves[m] for m in shown if m in curves})
-    (output / "curve.svg").write_text(curve + "\n", encoding="utf-8")
+         "ratings": " ".join(f"{d}:{r}:{s}" for d, r, s in t["ratings"])}
+        for level, groups in (("family", family_trades), ("model", model_trades))
+        for name in sorted(groups) for t in sorted(groups[name], key=lambda t: (t["entry"], t["ticker"]))])
+    shown = [m["model"] for m in sorted(models, key=lambda m: -m["calls_10d"])[:6]]
+    curves = {"models": curve_svg({m: cumulative(model_dailies[m]) for m in shown}),
+              "families": curve_svg({f["model"]: cumulative(family_dailies[f["model"]]) for f in families})}
+    (output / "curve.svg").write_text(curves["models"] + "\n", encoding="utf-8")
+    (output / "families.svg").write_text(curves["families"] + "\n", encoding="utf-8")
     meta = {"rows": len(raw), "decisions": len(study.calls), "tickers": len(study.universe),
             "models": len(study.by_model), "first_date": str(min(c.day for c, _ in study.calls)),
             "last_date": str(max(c.day for c, _ in study.calls)), "price_end": str(study.calendar[-1])}
-    details = "\n".join(model_section(m, trades_by_model[m]) for m in DETAIL_MODELS if m in trades_by_model)
-    (output / "report.html").write_text(report_html(models, matches, targets, curve, details, meta), encoding="utf-8")
-    (output / "summary.json").write_text(json.dumps({**meta, "spy": _span(study, BENCHMARK), "universe": _universe_span(study)},
-                                                    indent=1) + "\n", encoding="utf-8")
-    for m in models:
-        print(f"{m['model']:24} book vs universe {pct(m['book_vs_universe'])}  sharpe {m['book_sharpe']:.1f}  "
-              f"vs SPY {pct(m['book_vs_spy'])}  21d alpha {pct(m['alpha_universe_21d'], 2)}  trades {m['trades']}  "
-              f"top {m['top_trade']} {m['top_trade_share']:.0%}")
-    print(json.dumps(meta))
+    details = "\n".join([*(model_section(f"{family_label(f['model'])} family", family_trades[f["model"]]) for f in families),
+                         *(model_section(m["model"], model_trades[m["model"]]) for m in models[:DETAILS])])
+    (output / "report.html").write_text(
+        report_html(families, family_matches, lineup, models, matches, targets, curves, details, meta), encoding="utf-8")
+    spy = study.spy
+    (output / "summary.json").write_text(json.dumps(
+        {**meta, "cap": CAP, "frontier_replaced_calls": replaced, "family_window_start": str(window_start),
+         "spy_since_window": spy.close[-1] / spy.open[spy.index[window_start]] - 1,
+         "universe_since_window": study.window(window_start, study.calendar[-1]),
+         "underweight_share": fmean(c.rating in ("Underweight", "Sell") for c, _ in study.calls)}, indent=1) + "\n",
+        encoding="utf-8")
+    if output.resolve() == PAGE:
+        sync_article(ARTICLE, PAGE)
+    for level, rows in (("family", families), ("model", models)):
+        for m in rows:
+            print(f"{level:6} {m['model']:22} capped {pct(m['capped_vs_universe'])} (sharpe {m['capped_sharpe']:.1f})  "
+                  f"equal {pct(m['equal_vs_universe'])}  21d alpha {pct(m['alpha_universe_21d'], 2)}  "
+                  f"window {pct(m.get('window_vs_universe'))}  top {m['top_trade']} {m['top_trade_share']:.0%}")
+    print(json.dumps(meta), "replaced", replaced, "window from", window_start)
 
 
 def _groups(study):
@@ -619,13 +733,131 @@ def _groups(study):
     return groups
 
 
-def _span(study, ticker, first=date(2026, 9, 24)):
-    s = study.prices[ticker]
-    return s.close[-1] / s.open[s.index[first]] - 1
+def family_label(name):
+    return name.upper() if len(name) <= 3 else name.title()
 
 
-def _universe_span(study, first=date(2026, 9, 24)):
-    return study.window(first, study.calendar[-1])
+# ---------------------------------------------------------------- article tables
+
+def text_number(value, digits):
+    text = f"{float(value):.{digits}f}"
+    return (text.lstrip("-") if float(text) == 0 else text).replace("-", "−")
+
+
+def text_pct(value, digits=1):
+    return "–" if value in ("", None) else text_number(float(value) * 100, digits) + "%"
+
+
+def text_day(value):
+    day = date.fromisoformat(value)
+    return f"{day:%b} {day.day}"
+
+
+def markdown_table(header, numeric, rows):
+    return ["| " + " | ".join(header) + " |", "|" + "|".join("---:" if n else "---" for n in numeric) + "|",
+            *("| " + " | ".join(row) + " |" for row in rows)]
+
+
+def books_table(rows, label):
+    window = next((r["window_start"] for r in rows if r.get("window_start")), None)
+    header = [label, "Book days", "Capped vs universe", "Sharpe", *([f"Since {text_day(window)}"] if window else []),
+              "Equal weight vs universe", "Per-call 21d alpha", "95% interval", "Rank correlation", "Trades",
+              "Biggest trade's share"]
+    body = []
+    for r in rows:
+        low, high = r["ci_low_21d"], r["ci_high_21d"]
+        interval = "–" if not low else "one date" if low == high else f"{text_pct(low, 2)} to {text_pct(high, 2)}"
+        share = float(r["top_trade_share"])
+        body.append([f"`{r['model']}`", f"{text_day(r['book_start'])} – {text_day(r['book_end'])}",
+                     text_pct(r["capped_vs_universe"]), text_number(r["capped_sharpe"], 1),
+                     *([text_pct(r["window_vs_universe"])] if window else []), text_pct(r["equal_vs_universe"]),
+                     text_pct(r["alpha_universe_21d"], 2), interval,
+                     "–" if not r["rank_correlation_21d"] else text_number(r["rank_correlation_21d"], 2), r["trades"],
+                     "—" if share <= 0 else "over 100%" if share > 1 else f"{share:.0%}"])
+    return markdown_table(header, [False, False, *[True] * (len(header) - 2)], body)
+
+
+def matches_markdown(rows, label, min_dates):
+    body = [[f"`{r['a']}`", f"`{r['b']}`", r["pairs"], r["dates"], text_pct(r["alpha_a"], 2), text_pct(r["alpha_b"], 2),
+             f"{r['a_right']} of {r['disagreements']}",
+             "one date" if r["ci_low"] == r["ci_high"] else f"{text_pct(r['ci_low'], 2)} to {text_pct(r['ci_high'], 2)}"]
+            for r in rows if int(r["dates"]) >= min_dates][:8]
+    return markdown_table([f"{label} A", f"{label} B", "Shared calls", "Dates", "A alpha", "B alpha",
+                           "A right when they disagreed", "95% interval of A − B"], [False, False, *[True] * 6], body)
+
+
+def lineup_markdown(rows):
+    return markdown_table(["Family", "Model", "Calls used", "Calls"], [False, False, False, True],
+                          [[f"`{r['family']}`", f"`{r['model']}`", f"{text_day(r['first'])} – {text_day(r['last'])}",
+                            r["calls"]] for r in rows])
+
+
+def targets_markdown(rows):
+    return markdown_table(["Model", "Calls", "Mean target uplift", "Realized 21d return", "Uplift rank correlation"],
+                          [False, True, True, True, True],
+                          [[f"`{r['model']}`", r["calls"], text_pct(r["mean_uplift"]), text_pct(r["realized"]),
+                            "–" if not r["rank_correlation"] else text_number(r["rank_correlation"], 2)] for r in rows])
+
+
+ARTICLE_TABLES = {  # result file -> the table that follows the paragraph linking it
+    "families.csv": lambda rows: books_table(rows, "Family"),
+    "family_models.csv": lineup_markdown,
+    "family_head_to_head.csv": lambda rows: matches_markdown(rows, "Family", 1),
+    "models.csv": lambda rows: books_table(rows, "Model"),
+    "head_to_head.csv": lambda rows: matches_markdown(rows, "Model", 2),
+    "targets.csv": targets_markdown,
+}
+
+
+def sync_article(article: Path, page: Path, check=False):
+    """Regenerate the article's result tables from the page's CSVs; with `check`, return whether any is stale."""
+    lines = article.read_text(encoding="utf-8").splitlines()
+    out, found, i = [], set(), 0
+    while i < len(lines):
+        out.append(lines[i])
+        i += 1
+        name = next((n for n in ARTICLE_TABLES if f"/{page.name}/{n})" in out[-1]), None)
+        if name is None:
+            continue
+        while i < len(lines) and not lines[i].strip():
+            out.append(lines[i])
+            i += 1
+        if name in found or i == len(lines) or not lines[i].startswith("|"):
+            raise ValueError(f"{article}: link {name} once, in the paragraph right above its table")
+        found.add(name)
+        while i < len(lines) and lines[i].startswith("|"):
+            i += 1
+        with (page / name).open(newline="", encoding="utf-8") as file:
+            out += ARTICLE_TABLES[name](list(csv.DictReader(file)))
+    if missing := set(ARTICLE_TABLES) - found:
+        raise ValueError(f"{article}: no paragraph links {', '.join(sorted(missing))}")
+    text = "\n".join(out) + "\n"
+    stale = text != article.read_text(encoding="utf-8")
+    if not check:
+        article.write_text(text, encoding="utf-8")
+    return stale
+
+
+def headlines(page: Path):
+    rows = {}
+    for name in ("families.csv", "models.csv"):
+        if (page / name).exists():
+            with (page / name).open(newline="", encoding="utf-8") as file:
+                rows |= {r["model"]: r for r in csv.DictReader(file)}
+    return rows
+
+
+def refresh(end: date, workers: int):
+    before = headlines(PAGE)
+    fetch(HERE / "decisions.csv", workers)
+    run(HERE / "decisions.csv", PRICES, PAGE, end)
+    subprocess.run(["uv", "run", "scripts/build_spike_pages.py"], cwd=ROOT, check=True)
+    print("\nWhat moved (capped book vs universe, per-call 21d alpha); update the article's prose to match:")
+    for name, new in headlines(PAGE).items():
+        old = before.get(name, {})
+        print(f"  {name:24} book {text_pct(old.get('capped_vs_universe'))} -> {text_pct(new['capped_vs_universe'])}"
+              f"  alpha {text_pct(old.get('alpha_universe_21d'), 2)} -> {text_pct(new['alpha_universe_21d'], 2)}"
+              f"  days {old.get('book_days', '–')} -> {new['book_days']}")
 
 
 def write_csv(path: Path, rows):
@@ -639,19 +871,30 @@ def write_csv(path: Path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
+    p = commands.add_parser("refresh", help="fetch new decisions, rerun, rebuild the page and print what moved")
+    p.add_argument("--end", type=date.fromisoformat, default=date.today() - timedelta(days=1),
+                   help="last price date (default: yesterday)")
+    p.add_argument("--workers", type=int, default=8)
     f = commands.add_parser("fetch", help="download every published decision")
     f.add_argument("--output", type=Path, default=HERE / "decisions.csv")
     f.add_argument("--workers", type=int, default=8)
     r = commands.add_parser("run", help="backtest the frozen decisions")
     r.add_argument("--decisions", type=Path, default=HERE / "decisions.csv")
-    r.add_argument("--prices", type=Path, default=Path("data/altair-tradingagents"), help="cache of daily bars")
-    r.add_argument("--output", type=Path, default=Path("pages/research/altair-tradingagents"))
-    r.add_argument("--end", type=date.fromisoformat, required=True, help="last price date")
+    r.add_argument("--prices", type=Path, default=PRICES, help="folder of daily-bar caches, one per end date")
+    r.add_argument("--output", type=Path, default=PAGE)
+    r.add_argument("--end", type=date.fromisoformat,
+                   help="last price date (default: the published page's, to reproduce it)")
+    commands.add_parser("check", help="fail if the article's tables differ from the page's result files")
     args = parser.parse_args()
-    if args.command == "fetch":
+    if args.command == "refresh":
+        refresh(args.end, args.workers)
+    elif args.command == "fetch":
         fetch(args.output, args.workers)
-    else:
-        run(args.decisions, args.prices, args.output, args.end)
+    elif args.command == "run":
+        end = args.end or date.fromisoformat(json.loads((PAGE / "summary.json").read_text())["price_end"])
+        run(args.decisions, args.prices, args.output, end)
+    elif sync_article(ARTICLE, PAGE, check=True):
+        sys.exit(f"Stale tables in {ARTICLE.relative_to(ROOT)}; run: python3 -m experiments.altair_tradingagents.study run")
 
 
 if __name__ == "__main__":
