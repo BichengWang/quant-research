@@ -1,12 +1,13 @@
-"""Offline tests for the TradingAgents backtest: frontier choice, capped books and the article's tables."""
+"""Offline tests for the TradingAgents backtest: frontier choice, execution, the independent replay and the tables."""
 
+import random
 import tempfile
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
 
-from experiments.altair_tradingagents import study
+from experiments.altair_tradingagents import study, verify
 from quant_research.market import Bar
 
 
@@ -21,6 +22,28 @@ def series(closes, start=date(2026, 1, 5)):
 
 def call(model, ticker, day, rating):
     return study.Call(model, ticker, day, rating, None, None, model)
+
+
+class IndependentReplay(unittest.TestCase):
+    def test_engine_matches_a_share_and_cash_replay_on_random_markets(self):
+        rng = random.Random(7)
+        days = [d for d in (date(2026, 1, 5) + timedelta(days=k) for k in range(110)) if d.weekday() < 5]
+        bars = {}
+        for ticker in ("SPY", "AAA", "BBB", "CCC", "DDD", "EEE"):
+            close, rows = 100.0, []
+            for day in days:
+                opened = close * (1 + rng.gauss(0, 0.015))
+                close = opened * (1 + rng.gauss(0, 0.015))
+                rows.append(Bar(day, opened, close, close))
+            bars[ticker] = rows
+        # Weekend dates, Holds, flips, renewals and calls 21+ sessions apart all occur.
+        calls = [call("m", rng.choice("ABCDE") * 3, date(2026, 1, 2) + timedelta(days=rng.randrange(150)),
+                      rng.choice(list(study.SCORES))) for _ in range(60)]
+        market = study.Study(calls, {t: study.Series(b) for t, b in bars.items()})
+        for cap, delay in ((study.CAP, 0), (None, 0), (0.25, 0), (0.25, 1)):
+            replay = verify.simulate(calls, bars, cap, delay)
+            self.assertGreater(len(replay[1]), 10)
+            self.assertEqual(verify.compare("m", market.book("m", cap, delay), replay), [], (cap, delay))
 
 
 class FrontierCalls(unittest.TestCase):
