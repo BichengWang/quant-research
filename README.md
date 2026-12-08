@@ -48,10 +48,12 @@ To add or edit a study, write `docs/spikes/<slug>.md`, run `uv run scripts/build
 ### Tests
 
 ```sh
-python3 -m pip install -r optimizer/requirements.txt  # NumPy and Optuna; pandas, SciPy and Matplotlib for the Turtle search
-python3 -m unittest discover -s tests -t .
+uv run --no-project --python 3.13 --with-requirements optimizer/requirements.txt \
+  python -m unittest discover -s tests -t .
 python3 -m unittest discover -s experiments/<study>   # each study's own tests, with its requirements
 ```
+
+The package tests need NumPy and Optuna, and pandas, SciPy and Matplotlib for the Turtle search; `uv` installs the pinned versions from `optimizer/requirements.txt` into a throwaway environment. CI runs the same command on every pull request. Use Python 3.13: pandas 2.3.3 crashes in `bdate_range` on Python 3.15.
 
 ## Backtest engine
 
