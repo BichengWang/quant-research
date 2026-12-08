@@ -48,11 +48,21 @@ class Books(unittest.TestCase):
         bt = study.Study(calls, self.prices)
         equal, trades = bt.book("m")
         capped, _ = bt.book("m", study.CAP)
-        # Long AAA on days 1-3 earns its 1% close-to-close rise less the universe's 0.5%; the entry day is open to close.
-        self.assertAlmostEqual(equal[1][1], 0.005, places=6)
-        for (_, e, _), (_, c, _) in zip(equal, capped):
-            self.assertAlmostEqual(c, e * study.CAP)
+        # AAA gaps up 1% each night while the universe averages 0.5%; the entry day's open-to-close is flat.
+        self.assertAlmostEqual(equal[1].universe, 0.005, places=6)
+        for e, c in zip(equal, capped):
+            self.assertAlmostEqual(c.universe, e.universe * study.CAP)
         self.assertEqual([(t["side"], t["entry"]) for t in trades], [(1, self.days[1]), (-1, self.days[4])])
+
+    def test_renewals_keep_the_overnight_and_a_flip_exits_at_the_next_open(self):
+        calls = [call("m", "AAA", self.days[0], "Overweight"), call("m", "AAA", self.days[2], "Overweight"),
+                 call("m", "AAA", self.days[4], "Underweight")]
+        daily, trades = study.Study(calls, self.prices).book("m")
+        # Day 3 renews the long and day 5 flips it at the open: both still earn that night's gap.
+        self.assertEqual([round(d.universe, 6) for d in daily], [0.0, 0.005, 0.005, 0.005, 0.005, -0.005, -0.005])
+        long = trades[0]
+        self.assertEqual((long["exit"], long["exit_at"]), (self.days[5], "open"))
+        self.assertAlmostEqual(long["return"], 1.01 ** 4 - 1)
 
 
 class ArticleTables(unittest.TestCase):
@@ -62,12 +72,13 @@ class ArticleTables(unittest.TestCase):
             page.mkdir()
             article = Path(folder) / "article.md"
             text = "".join(f"Intro [csv](../../pages/research/altair-tradingagents/{name})\n\n| old |\n|---|\n\nProse.\n"
-                           for name in study.ARTICLE_TABLES)
+                           for name, tables in study.ARTICLE_TABLES.items() for _ in tables)
             article.write_text(text, encoding="utf-8")
             for name in study.ARTICLE_TABLES:
                 (page / name).write_text("model,calls,mean_uplift,realized,rank_correlation\n"
                                          "gpt-5-5,201,0.0155589,-0.00402255,0.244818\n", encoding="utf-8")
-            stubs = {n: (lambda rows: ["| x |", "|---|"]) for n in study.ARTICLE_TABLES if n != "targets.csv"}
+            stubs = {n: [lambda rows: (["x"], [False], [])] * len(tables)
+                     for n, tables in study.ARTICLE_TABLES.items() if n != "targets.csv"}
             with mock.patch.dict(study.ARTICLE_TABLES, stubs):
                 self.assertTrue(study.sync_article(article, page, check=True))
                 study.sync_article(article, page)
