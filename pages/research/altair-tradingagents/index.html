@@ -19,16 +19,16 @@
         <p class="kicker">Study</p>
         <h1>Which TradingAgents model picks stocks best?</h1>
       </header>
-<p><strong>Treat each AI lab as one forecaster that always uses its newest model, and Claude did best, but not by a margin the data can confirm.</strong> Each family traded every rating its frontier model published on <a href="https://altairworld.com/TradingAgents/">altairworld.com/TradingAgents</a>, long for Overweight and short for Underweight, with at most 5% of the book in one stock. Measured against the equal-weight average of the covered stocks, the Claude family's book made 12.4% from July 2 to December 4, 2026, when all three current families were publishing, against 3.0% for Gemini and 1.5% for GPT. Rated call by call on the same ticker and date, though, no family beat another: Claude and GPT averaged 2.54% and 2.44% over 21 days on 522 shared calls, a difference whose 95% interval runs from −1.38% to +1.19%. Among single models, <code>claude-opus-5-5</code> had the best book, 9.5% over 51 trading days. The test covers 2,797 ratings by 22 models on 80 tickers from March 1 to December 3, 2026, and was not registered in advance.</p>
+<p><strong>Treat each AI lab as one forecaster that always uses its newest model, and Claude did best, but not by a margin the data can confirm.</strong> Each family traded every rating its frontier model published on <a href="https://altairworld.com/TradingAgents/">altairworld.com/TradingAgents</a>, long for Overweight and short for Underweight, with at most 5% of capital in one stock, and was measured against the equal-weight average of the covered stocks. From July 2 to December 4, 2026, when all three current families were publishing, the Claude family's book gained 13.7% on that benchmark, Gemini's 4.8% and GPT's 1.6%. Risk-adjusted they were alike (Sharpe ratios of 1.2 to 1.3 over each family's own months), and rated call by call on the same ticker and date no family beat another: Claude and GPT averaged 2.54% and 2.44% over 21 days on 522 shared calls, a difference whose 95% interval runs from −1.38% to +1.19%. Every family kept most of its gain after trading costs of 10 basis points a side and after trading a day late. The test covers 2,797 ratings by 22 models on 80 tickers from March 1 to December 3, 2026, and was not registered in advance.</p>
       <nav aria-label="On this page">
         <strong>On this page</strong>
         <ul>
+          <li><a href="#how-the-strategy-trades">How the strategy trades</a></li>
           <li><a href="#results-by-model-family">Results by model family</a></li>
           <li><a href="#family-head-to-head-on-the-same-calls">Family head-to-head on the same calls</a></li>
           <li><a href="#results-by-model">Results by model</a></li>
           <li><a href="#model-head-to-head-on-the-same-calls">Model head-to-head on the same calls</a></li>
           <li><a href="#price-targets">Price targets</a></li>
-          <li><a href="#how-the-backtest-trades">How the backtest trades</a></li>
           <li><a href="#what-the-columns-mean">What the columns mean</a></li>
           <li><a href="#the-trades">The trades</a></li>
           <li><a href="#reproduce">Reproduce</a></li>
@@ -36,8 +36,64 @@
         </ul>
       </nav>
 <p><img src="families.svg" alt="Cumulative return of each family's capped book against the equal-weight universe." /></p>
+<h2 id="how-the-strategy-trades">How the strategy trades</h2>
+<p>Every book follows the same rules, written so that it could be run by hand from the published reports.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Step</th>
+<th scope="col">Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signal</td>
+<td>A report's rating: Overweight or Buy means long, Underweight or Sell means short, Hold means no position. Each report carries an analysis date, which can fall on a weekend; the report can be published after that day's close.</td>
+</tr>
+<tr>
+<td>Entry</td>
+<td>Market-on-open on the first trading day after the analysis date, the first price at which the rating could have been traded.</td>
+</tr>
+<tr>
+<td>Sizing</td>
+<td>At every open, each open position gets 1/N of capital, where N is the number of positions or 20, whichever is larger. No position exceeds 5%; with fewer than 20 positions the rest stays in cash. Longs and shorts are sized alike.</td>
+</tr>
+<tr>
+<td>Rebalancing</td>
+<td>Daily at the open: new positions are bought or sold short, closed ones exit, and survivors are resized to the new 1/N.</td>
+</tr>
+<tr>
+<td>Renewal</td>
+<td>A new rating for a ticker replaces the old one at the next open. The same direction keeps the position and restarts its clock; the other direction reverses it at that open; Hold closes it at that open.</td>
+</tr>
+<tr>
+<td>Time exit</td>
+<td>A position whose last rating in its direction is 21 trading sessions old closes market-on-close on its 21st session.</td>
+</tr>
+<tr>
+<td>Prices</td>
+<td>Yahoo Finance daily opens and closes, adjusted for splits and dividends. Fills are exactly at the open or close: no spread, slippage or market impact.</td>
+</tr>
+<tr>
+<td>Shorts</td>
+<td>Always borrowable, with no borrow fee; short proceeds and idle cash earn nothing.</td>
+</tr>
+<tr>
+<td>Costs</td>
+<td>None in the main figures; the trading table also shows the book after 10 basis points per side on every traded dollar.</td>
+</tr>
+<tr>
+<td>Benchmark</td>
+<td>Results &quot;vs universe&quot; measure each position against an equal and opposite position in the equal-weight basket of the 79 covered stocks other than SPY, session by session: overnight (close to open) and intraday (open to close). That is the stock-picking part of the return, with the group's moves removed. &quot;Unhedged&quot; is the long/short book alone.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For example, a book holding 12 positions puts 5% in each and keeps 40% in cash; with 30 positions each gets 3.3%. When a ticker's rating flips from Overweight to Underweight, the long earns the overnight move into the next open, is sold there and replaced by a short at the same price.</p>
+<p>The per-call test is separate: it scores every directional call on its own, entered at the same open and held exactly 10 or 21 trading days, whether or not a later rating replaced it.</p>
 <h2 id="results-by-model-family">Results by model family</h2>
-<p>Each family is one forecaster: its book trades the newest rating any of its models published for a ticker, and when two of its models rated one ticker on the same date, the higher version's call counts (45 calls were replaced this way). &quot;Since Jul 2&quot; covers the days all three current families were publishing. Per-call alpha and rank correlation use 21-day holds, and the interval resamples analysis dates. <a href="families.csv" download="">Download every family metric (CSV)</a></p>
+<p>Each family is one forecaster: its book trades the newest rating any of its models published for a ticker, and when two of its models rated one ticker on the same date, the higher version's call counts (45 calls were replaced this way). &quot;Since Jul 2&quot; covers the days all three current families were publishing. <a href="families.csv" download="">Download every family metric (CSV)</a></p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
 <table>
 <thead>
@@ -59,63 +115,234 @@
 <tr>
 <td><code>claude</code></td>
 <td>Mar 2 – Dec 4</td>
-<td style="text-align:right">8.1%</td>
-<td style="text-align:right">1.1</td>
-<td style="text-align:right">12.4%</td>
-<td style="text-align:right">−4.9%</td>
+<td style="text-align:right">10.1%</td>
+<td style="text-align:right">1.2</td>
+<td style="text-align:right">13.7%</td>
+<td style="text-align:right">−1.8%</td>
 <td style="text-align:right">3.36%</td>
 <td style="text-align:right">1.61% to 5.12%</td>
 <td style="text-align:right">0.16</td>
 <td style="text-align:right">257</td>
-<td style="text-align:right">17%</td>
+<td style="text-align:right">13%</td>
 </tr>
 <tr>
 <td><code>glm</code></td>
 <td>Jun 23 – Oct 8</td>
-<td style="text-align:right">4.9%</td>
-<td style="text-align:right">2.2</td>
+<td style="text-align:right">5.8%</td>
+<td style="text-align:right">2.5</td>
 <td style="text-align:right">–</td>
-<td style="text-align:right">9.4%</td>
+<td style="text-align:right">12.0%</td>
 <td style="text-align:right">3.60%</td>
 <td style="text-align:right">−0.47% to 7.70%</td>
 <td style="text-align:right">0.19</td>
 <td style="text-align:right">41</td>
-<td style="text-align:right">32%</td>
+<td style="text-align:right">35%</td>
 </tr>
 <tr>
 <td><code>gemini</code></td>
 <td>Jul 2 – Dec 4</td>
-<td style="text-align:right">3.0%</td>
-<td style="text-align:right">0.8</td>
-<td style="text-align:right">3.0%</td>
-<td style="text-align:right">17.7%</td>
+<td style="text-align:right">4.8%</td>
+<td style="text-align:right">1.3</td>
+<td style="text-align:right">4.8%</td>
+<td style="text-align:right">18.9%</td>
 <td style="text-align:right">1.97%</td>
 <td style="text-align:right">0.57% to 3.73%</td>
 <td style="text-align:right">0.17</td>
 <td style="text-align:right">153</td>
-<td style="text-align:right">37%</td>
+<td style="text-align:right">22%</td>
 </tr>
 <tr>
 <td><code>gpt</code></td>
 <td>Jun 2 – Dec 4</td>
-<td style="text-align:right">2.7%</td>
-<td style="text-align:right">0.8</td>
-<td style="text-align:right">1.5%</td>
-<td style="text-align:right">26.1%</td>
+<td style="text-align:right">4.5%</td>
+<td style="text-align:right">1.2</td>
+<td style="text-align:right">1.6%</td>
+<td style="text-align:right">43.0%</td>
 <td style="text-align:right">2.52%</td>
 <td style="text-align:right">1.51% to 3.57%</td>
 <td style="text-align:right">0.15</td>
 <td style="text-align:right">164</td>
-<td style="text-align:right">74%</td>
+<td style="text-align:right">35%</td>
 </tr>
 </tbody>
 </table>
 </div>
 <ul>
 <li><strong>Claude leads on books, not on calls.</strong> Its per-call alpha (3.36%) is above GPT's (2.52%) and Gemini's (1.97%), but the intervals overlap, and the head-to-head below shows no difference on shared calls.</li>
-<li><strong>Claude's lead comes from two models.</strong> Of its book's 8.2 points, <code>claude-opus-5-5</code> added 8.3 and <code>claude-opus-4-8</code> 3.2, while <code>claude-opus-4-7</code> (March to May) lost 2.1 and <code>claude-opus-5</code> lost 1.7.</li>
-<li><strong>Equal weighting rewards luck.</strong> Splitting the book evenly across open positions put 62% of GPT's book in one long CRDO position in June and all of Gemini's in one short NVDA position in the last week, so those books made 26.1% and 17.7%, mostly from one trade each. The 5% cap keeps the rest in cash instead. GPT's capped book still rests on one trade, a short in YINN.</li>
+<li><strong>Claude's lead comes from two models.</strong> Of its book's 10.1 points, <code>claude-opus-5-5</code> added 9.3 and <code>claude-opus-4-8</code> 3.7, while <code>claude-opus-4-7</code> (March to May) lost 2.0 and <code>claude-opus-5</code> lost 1.2.</li>
+<li><strong>Equal weighting rewards luck.</strong> Splitting the whole book across however few positions are open put 62% of GPT's book in one long CRDO position in June and all of Gemini's in one short NVDA position in the last week. Those single trades made 24.7 of GPT's 38.4 points and 10.1 of Gemini's 18.2, which is why their equal-weight returns (43.0% and 18.9%) dwarf their capped ones.</li>
 <li><strong>GLM stopped publishing in October</strong> and has no &quot;since Jul 2&quot; figure.</li>
+</ul>
+<h3>Return and risk</h3>
+<p>The capped book of each family over its own days. <a href="families.csv" download="">Download (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Family</th>
+<th style="text-align:right" scope="col">Book days</th>
+<th style="text-align:right" scope="col">Return vs universe</th>
+<th style="text-align:right" scope="col">Annualized</th>
+<th style="text-align:right" scope="col">Volatility</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Sortino</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Calmar</th>
+<th style="text-align:right" scope="col">Up days</th>
+<th style="text-align:right" scope="col">Unhedged return</th>
+<th style="text-align:right" scope="col">Beta to SPY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claude</code></td>
+<td style="text-align:right">152</td>
+<td style="text-align:right">10.1%</td>
+<td style="text-align:right">17%</td>
+<td style="text-align:right">14%</td>
+<td style="text-align:right">1.2</td>
+<td style="text-align:right">1.9</td>
+<td style="text-align:right">6.6%</td>
+<td style="text-align:right">2.6</td>
+<td style="text-align:right">51%</td>
+<td style="text-align:right">22.8%</td>
+<td style="text-align:right">−1.26</td>
+</tr>
+<tr>
+<td><code>glm</code></td>
+<td style="text-align:right">76</td>
+<td style="text-align:right">5.8%</td>
+<td style="text-align:right">20%</td>
+<td style="text-align:right">8%</td>
+<td style="text-align:right">2.5</td>
+<td style="text-align:right">4.2</td>
+<td style="text-align:right">1.4%</td>
+<td style="text-align:right">14.8</td>
+<td style="text-align:right">53%</td>
+<td style="text-align:right">4.8%</td>
+<td style="text-align:right">−0.17</td>
+</tr>
+<tr>
+<td><code>gemini</code></td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">4.8%</td>
+<td style="text-align:right">12%</td>
+<td style="text-align:right">9%</td>
+<td style="text-align:right">1.3</td>
+<td style="text-align:right">1.9</td>
+<td style="text-align:right">3.7%</td>
+<td style="text-align:right">3.3</td>
+<td style="text-align:right">52%</td>
+<td style="text-align:right">3.5%</td>
+<td style="text-align:right">−0.02</td>
+</tr>
+<tr>
+<td><code>gpt</code></td>
+<td style="text-align:right">130</td>
+<td style="text-align:right">4.5%</td>
+<td style="text-align:right">9%</td>
+<td style="text-align:right">7%</td>
+<td style="text-align:right">1.2</td>
+<td style="text-align:right">1.9</td>
+<td style="text-align:right">4.7%</td>
+<td style="text-align:right">1.9</td>
+<td style="text-align:right">55%</td>
+<td style="text-align:right">11.6%</td>
+<td style="text-align:right">−1.18</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Claude took more risk for its return.</strong> Its volatility (13.6% a year) and worst drawdown (6.6%) are the largest; per unit of risk, Claude, GPT and Gemini are within 0.1 of a Sharpe ratio of each other.</li>
+<li><strong>Claude's and GPT's money came partly from being short a falling group.</strong> Unhedged, their books made 22.8% and 11.6%, with betas to SPY of about −1.2: on average they were 21% and 41% net short. Gemini was 17% net long, with a beta near zero.</li>
+<li><strong>Annualized figures extrapolate months.</strong> Family books ran 76 to 152 trading days and model books as few as 21, so a short run compounds to a large yearly figure; read them only alongside the days column.</li>
+</ul>
+<h3>Trading</h3>
+<p><a href="families.csv" download="">Download (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Family</th>
+<th style="text-align:right" scope="col">Trades</th>
+<th style="text-align:right" scope="col">Trades beating universe</th>
+<th style="text-align:right" scope="col">Profit factor</th>
+<th style="text-align:right" scope="col">Median hold (days)</th>
+<th style="text-align:right" scope="col">Positions</th>
+<th style="text-align:right" scope="col">Gross exposure</th>
+<th style="text-align:right" scope="col">Net exposure</th>
+<th style="text-align:right" scope="col">Turnover / year</th>
+<th style="text-align:right" scope="col">After 10 bp a side</th>
+<th style="text-align:right" scope="col">Break-even cost</th>
+<th style="text-align:right" scope="col">A day late</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claude</code></td>
+<td style="text-align:right">257</td>
+<td style="text-align:right">46%</td>
+<td style="text-align:right">1.42</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">61%</td>
+<td style="text-align:right">−21%</td>
+<td style="text-align:right">32×</td>
+<td style="text-align:right">8.0%</td>
+<td style="text-align:right">53 bp</td>
+<td style="text-align:right">9.5%</td>
+</tr>
+<tr>
+<td><code>glm</code></td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">56%</td>
+<td style="text-align:right">2.66</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">38%</td>
+<td style="text-align:right">−2%</td>
+<td style="text-align:right">13×</td>
+<td style="text-align:right">5.3%</td>
+<td style="text-align:right">140 bp</td>
+<td style="text-align:right">5.7%</td>
+</tr>
+<tr>
+<td><code>gemini</code></td>
+<td style="text-align:right">153</td>
+<td style="text-align:right">47%</td>
+<td style="text-align:right">1.32</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">61%</td>
+<td style="text-align:right">17%</td>
+<td style="text-align:right">23×</td>
+<td style="text-align:right">3.8%</td>
+<td style="text-align:right">51 bp</td>
+<td style="text-align:right">5.2%</td>
+</tr>
+<tr>
+<td><code>gpt</code></td>
+<td style="text-align:right">164</td>
+<td style="text-align:right">51%</td>
+<td style="text-align:right">1.24</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">62%</td>
+<td style="text-align:right">−41%</td>
+<td style="text-align:right">22×</td>
+<td style="text-align:right">3.3%</td>
+<td style="text-align:right">41 bp</td>
+<td style="text-align:right">3.6%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Fewer than half of Claude's trades beat the universe (46%).</strong> It won by making more on its winners than it lost on its losers: a profit factor of 1.42.</li>
+<li><strong>Costs would not erase the edge.</strong> At 10 basis points a side every family keeps most of its return (Claude 8.0% of 10.1%), and each family's break-even cost, 41 to 140 basis points a side, is far above what liquid US stocks cost to trade. Short-borrow fees, not modeled, would cut more from the net-short Claude and GPT books.</li>
+<li><strong>The edge is not in the first session.</strong> Entering every rating a day later leaves each family within a point of its result (Claude 9.5% against 10.1%).</li>
+<li><strong>Claude traded the most:</strong> 32 times its capital a year, against about 22 times for GPT and Gemini, because its ratings changed more often. 204 of its 257 trades ended at an open on a new rating, 53 at a close on the 21-session limit.</li>
 </ul>
 <p>The models behind each family, with the dates their calls were used: <a href="family_models.csv" download="">download (CSV)</a></p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
@@ -367,50 +594,38 @@
 <tr>
 <td><code>claude-opus-5-5</code></td>
 <td>Sep 24 – Dec 4</td>
-<td style="text-align:right">9.5%</td>
-<td style="text-align:right">3.3</td>
-<td style="text-align:right">10.4%</td>
+<td style="text-align:right">10.3%</td>
+<td style="text-align:right">3.0</td>
+<td style="text-align:right">11.3%</td>
 <td style="text-align:right">3.85%</td>
 <td style="text-align:right">1.12% to 6.23%</td>
 <td style="text-align:right">0.17</td>
 <td style="text-align:right">168</td>
-<td style="text-align:right">15%</td>
-</tr>
-<tr>
-<td><code>gemini-3-8-flash-high</code></td>
-<td>Oct 5 – Nov 6</td>
-<td style="text-align:right">4.9%</td>
-<td style="text-align:right">3.2</td>
-<td style="text-align:right">4.9%</td>
-<td style="text-align:right">2.60%</td>
-<td style="text-align:right">−0.02% to 5.91%</td>
-<td style="text-align:right">0.15</td>
-<td style="text-align:right">75</td>
-<td style="text-align:right">19%</td>
+<td style="text-align:right">13%</td>
 </tr>
 <tr>
 <td><code>glm-5-2</code></td>
 <td>Jun 23 – Sep 28</td>
-<td style="text-align:right">4.9%</td>
-<td style="text-align:right">2.3</td>
-<td style="text-align:right">10.4%</td>
+<td style="text-align:right">5.7%</td>
+<td style="text-align:right">2.6</td>
+<td style="text-align:right">12.1%</td>
 <td style="text-align:right">3.58%</td>
 <td style="text-align:right">−0.42% to 7.68%</td>
 <td style="text-align:right">0.19</td>
 <td style="text-align:right">40</td>
-<td style="text-align:right">33%</td>
+<td style="text-align:right">35%</td>
 </tr>
 <tr>
-<td><code>gemini-3-5-flash</code></td>
-<td>Jul 2 – Aug 24</td>
-<td style="text-align:right">4.0%</td>
-<td style="text-align:right">4.1</td>
-<td style="text-align:right">10.9%</td>
-<td style="text-align:right">3.21%</td>
-<td style="text-align:right">0.05% to 6.55%</td>
-<td style="text-align:right">0.38</td>
-<td style="text-align:right">23</td>
-<td style="text-align:right">31%</td>
+<td><code>gemini-3-8-flash-high</code></td>
+<td>Oct 5 – Nov 6</td>
+<td style="text-align:right">5.0%</td>
+<td style="text-align:right">3.2</td>
+<td style="text-align:right">5.0%</td>
+<td style="text-align:right">2.60%</td>
+<td style="text-align:right">−0.02% to 5.91%</td>
+<td style="text-align:right">0.15</td>
+<td style="text-align:right">75</td>
+<td style="text-align:right">18%</td>
 </tr>
 <tr>
 <td><code>gpt-6-sol</code></td>
@@ -427,69 +642,81 @@
 <tr>
 <td><code>gpt-6-astra</code></td>
 <td>Sep 10 – Dec 4</td>
-<td style="text-align:right">2.2%</td>
-<td style="text-align:right">1.1</td>
-<td style="text-align:right">1.5%</td>
+<td style="text-align:right">3.6%</td>
+<td style="text-align:right">1.7</td>
+<td style="text-align:right">2.5%</td>
 <td style="text-align:right">2.53%</td>
 <td style="text-align:right">1.57% to 3.69%</td>
 <td style="text-align:right">0.16</td>
 <td style="text-align:right">72</td>
-<td style="text-align:right">35%</td>
+<td style="text-align:right">30%</td>
 </tr>
 <tr>
-<td><code>gemini-3-8-flash</code></td>
-<td>Sep 10 – Nov 2</td>
-<td style="text-align:right">2.2%</td>
-<td style="text-align:right">1.9</td>
-<td style="text-align:right">1.1%</td>
-<td style="text-align:right">0.61%</td>
-<td style="text-align:right">−1.61% to 3.36%</td>
-<td style="text-align:right">0.04</td>
-<td style="text-align:right">48</td>
-<td style="text-align:right">51%</td>
+<td><code>gemini-3-5-flash</code></td>
+<td>Jul 2 – Aug 24</td>
+<td style="text-align:right">3.5%</td>
+<td style="text-align:right">3.3</td>
+<td style="text-align:right">8.8%</td>
+<td style="text-align:right">3.21%</td>
+<td style="text-align:right">0.05% to 6.55%</td>
+<td style="text-align:right">0.38</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">32%</td>
 </tr>
 <tr>
 <td><code>claude-opus-4-8</code></td>
 <td>Jun 2 – Jul 28</td>
-<td style="text-align:right">1.9%</td>
-<td style="text-align:right">1.0</td>
-<td style="text-align:right">6.8%</td>
+<td style="text-align:right">2.9%</td>
+<td style="text-align:right">1.3</td>
+<td style="text-align:right">9.1%</td>
 <td style="text-align:right">5.01%</td>
 <td style="text-align:right">2.37% to 9.05%</td>
 <td style="text-align:right">0.21</td>
 <td style="text-align:right">38</td>
-<td style="text-align:right">61%</td>
+<td style="text-align:right">42%</td>
 </tr>
 <tr>
-<td><code>gemini-4-argon</code></td>
-<td>Oct 15 – Nov 19</td>
-<td style="text-align:right">−0.2%</td>
-<td style="text-align:right">0.0</td>
-<td style="text-align:right">−0.2%</td>
-<td style="text-align:right">1.47%</td>
-<td style="text-align:right">0.76% to 2.19%</td>
-<td style="text-align:right">0.09</td>
-<td style="text-align:right">65</td>
-<td style="text-align:right">—</td>
+<td><code>gemini-3-8-flash</code></td>
+<td>Sep 10 – Nov 2</td>
+<td style="text-align:right">2.7%</td>
+<td style="text-align:right">2.3</td>
+<td style="text-align:right">2.0%</td>
+<td style="text-align:right">0.61%</td>
+<td style="text-align:right">−1.61% to 3.36%</td>
+<td style="text-align:right">0.04</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">43%</td>
 </tr>
 <tr>
 <td><code>gpt-5-5</code></td>
 <td>Jun 2 – Aug 19</td>
-<td style="text-align:right">−0.2%</td>
-<td style="text-align:right">−0.1</td>
-<td style="text-align:right">19.9%</td>
+<td style="text-align:right">0.6%</td>
+<td style="text-align:right">0.4</td>
+<td style="text-align:right">34.0%</td>
 <td style="text-align:right">4.00%</td>
 <td style="text-align:right">1.61% to 6.54%</td>
 <td style="text-align:right">0.22</td>
 <td style="text-align:right">51</td>
-<td style="text-align:right">—</td>
+<td style="text-align:right">over 100%</td>
+</tr>
+<tr>
+<td><code>gemini-4-argon</code></td>
+<td>Oct 15 – Nov 19</td>
+<td style="text-align:right">0.6%</td>
+<td style="text-align:right">0.4</td>
+<td style="text-align:right">0.6%</td>
+<td style="text-align:right">1.47%</td>
+<td style="text-align:right">0.76% to 2.19%</td>
+<td style="text-align:right">0.09</td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">over 100%</td>
 </tr>
 <tr>
 <td><code>claude-opus-5</code></td>
 <td>Aug 10 – Oct 6</td>
 <td style="text-align:right">−1.5%</td>
 <td style="text-align:right">−2.0</td>
-<td style="text-align:right">−3.4%</td>
+<td style="text-align:right">−3.3%</td>
 <td style="text-align:right">−0.01%</td>
 <td style="text-align:right">−2.24% to 1.32%</td>
 <td style="text-align:right">0.00</td>
@@ -499,9 +726,9 @@
 <tr>
 <td><code>gpt-5-6-sol</code></td>
 <td>Aug 3 – Oct 5</td>
-<td style="text-align:right">−2.4%</td>
-<td style="text-align:right">−2.5</td>
-<td style="text-align:right">−5.6%</td>
+<td style="text-align:right">−2.1%</td>
+<td style="text-align:right">−2.0</td>
+<td style="text-align:right">−4.6%</td>
 <td style="text-align:right">−2.57%</td>
 <td style="text-align:right">−6.26% to 1.53%</td>
 <td style="text-align:right">−0.06</td>
@@ -512,10 +739,395 @@
 </table>
 </div>
 <ul>
-<li><strong><code>claude-opus-5-5</code> is the only model whose book is large and broad.</strong> Its 168 trades held about 3% each, and its biggest trade made 15% of the total.</li>
-<li><strong><code>gpt-5-5</code>'s 19.9% equal-weight return disappears under the cap.</strong> It came from the same long CRDO position, held at 62% of the book while it had one or two positions open.</li>
+<li><strong><code>claude-opus-5-5</code> is the only model whose book is large and broad.</strong> Its 168 trades held about 3% each, and its biggest trade made 13% of the total.</li>
+<li><strong><code>gpt-5-5</code>'s 34.0% equal-weight return disappears under the cap.</strong> It came from the same long CRDO position, held at 62% of the book while it had one or two positions open; capped, the book made 0.6%.</li>
 <li><strong>Against SPY, bearish books look better than they were.</strong> From July 2 to December 4 the covered stocks fell 10.9% while SPY fell 2.3%, and 54% of all calls were Underweight or Sell. Shorting nearly everything beat SPY without picking stocks, so every table here ranks against the covered stocks.</li>
 </ul>
+<h3>Return and risk</h3>
+<p><a href="models.csv" download="">Download (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Model</th>
+<th style="text-align:right" scope="col">Book days</th>
+<th style="text-align:right" scope="col">Return vs universe</th>
+<th style="text-align:right" scope="col">Annualized</th>
+<th style="text-align:right" scope="col">Volatility</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Sortino</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Calmar</th>
+<th style="text-align:right" scope="col">Up days</th>
+<th style="text-align:right" scope="col">Unhedged return</th>
+<th style="text-align:right" scope="col">Beta to SPY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claude-opus-5-5</code></td>
+<td style="text-align:right">51</td>
+<td style="text-align:right">10.3%</td>
+<td style="text-align:right">63%</td>
+<td style="text-align:right">17%</td>
+<td style="text-align:right">3.0</td>
+<td style="text-align:right">4.6</td>
+<td style="text-align:right">3.7%</td>
+<td style="text-align:right">16.8</td>
+<td style="text-align:right">63%</td>
+<td style="text-align:right">22.9%</td>
+<td style="text-align:right">−2.06</td>
+</tr>
+<tr>
+<td><code>glm-5-2</code></td>
+<td style="text-align:right">68</td>
+<td style="text-align:right">5.7%</td>
+<td style="text-align:right">23%</td>
+<td style="text-align:right">8%</td>
+<td style="text-align:right">2.6</td>
+<td style="text-align:right">4.4</td>
+<td style="text-align:right">1.4%</td>
+<td style="text-align:right">16.5</td>
+<td style="text-align:right">51%</td>
+<td style="text-align:right">4.7%</td>
+<td style="text-align:right">−0.17</td>
+</tr>
+<tr>
+<td><code>gemini-3-8-flash-high</code></td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">5.0%</td>
+<td style="text-align:right">64%</td>
+<td style="text-align:right">16%</td>
+<td style="text-align:right">3.2</td>
+<td style="text-align:right">6.5</td>
+<td style="text-align:right">3.4%</td>
+<td style="text-align:right">19.0</td>
+<td style="text-align:right">44%</td>
+<td style="text-align:right">2.8%</td>
+<td style="text-align:right">−0.33</td>
+</tr>
+<tr>
+<td><code>gpt-6-sol</code></td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">3.8%</td>
+<td style="text-align:right">57%</td>
+<td style="text-align:right">4%</td>
+<td style="text-align:right">10.5</td>
+<td style="text-align:right">29.4</td>
+<td style="text-align:right">0.7%</td>
+<td style="text-align:right">86.3</td>
+<td style="text-align:right">76%</td>
+<td style="text-align:right">14.8%</td>
+<td style="text-align:right">−2.31</td>
+</tr>
+<tr>
+<td><code>gpt-6-astra</code></td>
+<td style="text-align:right">61</td>
+<td style="text-align:right">3.6%</td>
+<td style="text-align:right">16%</td>
+<td style="text-align:right">9%</td>
+<td style="text-align:right">1.7</td>
+<td style="text-align:right">2.9</td>
+<td style="text-align:right">3.1%</td>
+<td style="text-align:right">5.1</td>
+<td style="text-align:right">49%</td>
+<td style="text-align:right">13.1%</td>
+<td style="text-align:right">−1.85</td>
+</tr>
+<tr>
+<td><code>gemini-3-5-flash</code></td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">3.5%</td>
+<td style="text-align:right">26%</td>
+<td style="text-align:right">7%</td>
+<td style="text-align:right">3.3</td>
+<td style="text-align:right">5.8</td>
+<td style="text-align:right">1.1%</td>
+<td style="text-align:right">23.3</td>
+<td style="text-align:right">59%</td>
+<td style="text-align:right">6.2%</td>
+<td style="text-align:right">0.61</td>
+</tr>
+<tr>
+<td><code>claude-opus-4-8</code></td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">2.9%</td>
+<td style="text-align:right">20%</td>
+<td style="text-align:right">15%</td>
+<td style="text-align:right">1.3</td>
+<td style="text-align:right">2.1</td>
+<td style="text-align:right">5.1%</td>
+<td style="text-align:right">3.9</td>
+<td style="text-align:right">51%</td>
+<td style="text-align:right">2.2%</td>
+<td style="text-align:right">−0.39</td>
+</tr>
+<tr>
+<td><code>gemini-3-8-flash</code></td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">2.7%</td>
+<td style="text-align:right">20%</td>
+<td style="text-align:right">8%</td>
+<td style="text-align:right">2.3</td>
+<td style="text-align:right">4.0</td>
+<td style="text-align:right">1.6%</td>
+<td style="text-align:right">12.5</td>
+<td style="text-align:right">53%</td>
+<td style="text-align:right">2.2%</td>
+<td style="text-align:right">−0.53</td>
+</tr>
+<tr>
+<td><code>gpt-5-5</code></td>
+<td style="text-align:right">55</td>
+<td style="text-align:right">0.6%</td>
+<td style="text-align:right">3%</td>
+<td style="text-align:right">8%</td>
+<td style="text-align:right">0.4</td>
+<td style="text-align:right">0.6</td>
+<td style="text-align:right">4.0%</td>
+<td style="text-align:right">0.7</td>
+<td style="text-align:right">56%</td>
+<td style="text-align:right">0.2%</td>
+<td style="text-align:right">0.20</td>
+</tr>
+<tr>
+<td><code>gemini-4-argon</code></td>
+<td style="text-align:right">26</td>
+<td style="text-align:right">0.6%</td>
+<td style="text-align:right">6%</td>
+<td style="text-align:right">15%</td>
+<td style="text-align:right">0.4</td>
+<td style="text-align:right">0.7</td>
+<td style="text-align:right">3.7%</td>
+<td style="text-align:right">1.5</td>
+<td style="text-align:right">46%</td>
+<td style="text-align:right">−1.9%</td>
+<td style="text-align:right">−0.18</td>
+</tr>
+<tr>
+<td><code>claude-opus-5</code></td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">−1.5%</td>
+<td style="text-align:right">−9%</td>
+<td style="text-align:right">5%</td>
+<td style="text-align:right">−2.0</td>
+<td style="text-align:right">−2.7</td>
+<td style="text-align:right">1.8%</td>
+<td style="text-align:right">−4.9</td>
+<td style="text-align:right">41%</td>
+<td style="text-align:right">−1.7%</td>
+<td style="text-align:right">−0.13</td>
+</tr>
+<tr>
+<td><code>gpt-5-6-sol</code></td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">−2.1%</td>
+<td style="text-align:right">−11%</td>
+<td style="text-align:right">6%</td>
+<td style="text-align:right">−2.0</td>
+<td style="text-align:right">−2.8</td>
+<td style="text-align:right">3.1%</td>
+<td style="text-align:right">−3.6</td>
+<td style="text-align:right">42%</td>
+<td style="text-align:right">−3.7%</td>
+<td style="text-align:right">−0.36</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>Trading</h3>
+<p><a href="models.csv" download="">Download (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Model</th>
+<th style="text-align:right" scope="col">Trades</th>
+<th style="text-align:right" scope="col">Trades beating universe</th>
+<th style="text-align:right" scope="col">Profit factor</th>
+<th style="text-align:right" scope="col">Median hold (days)</th>
+<th style="text-align:right" scope="col">Positions</th>
+<th style="text-align:right" scope="col">Gross exposure</th>
+<th style="text-align:right" scope="col">Net exposure</th>
+<th style="text-align:right" scope="col">Turnover / year</th>
+<th style="text-align:right" scope="col">After 10 bp a side</th>
+<th style="text-align:right" scope="col">Break-even cost</th>
+<th style="text-align:right" scope="col">A day late</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claude-opus-5-5</code></td>
+<td style="text-align:right">168</td>
+<td style="text-align:right">48%</td>
+<td style="text-align:right">1.81</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">33</td>
+<td style="text-align:right">97%</td>
+<td style="text-align:right">−68%</td>
+<td style="text-align:right">54×</td>
+<td style="text-align:right">9.1%</td>
+<td style="text-align:right">92 bp</td>
+<td style="text-align:right">8.1%</td>
+</tr>
+<tr>
+<td><code>glm-5-2</code></td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">55%</td>
+<td style="text-align:right">2.64</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">42%</td>
+<td style="text-align:right">−3%</td>
+<td style="text-align:right">14×</td>
+<td style="text-align:right">5.3%</td>
+<td style="text-align:right">152 bp</td>
+<td style="text-align:right">5.9%</td>
+</tr>
+<tr>
+<td><code>gemini-3-8-flash-high</code></td>
+<td style="text-align:right">75</td>
+<td style="text-align:right">49%</td>
+<td style="text-align:right">1.61</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">61</td>
+<td style="text-align:right">100%</td>
+<td style="text-align:right">15%</td>
+<td style="text-align:right">18×</td>
+<td style="text-align:right">4.8%</td>
+<td style="text-align:right">280 bp</td>
+<td style="text-align:right">2.7%</td>
+</tr>
+<tr>
+<td><code>gpt-6-sol</code></td>
+<td style="text-align:right">57</td>
+<td style="text-align:right">51%</td>
+<td style="text-align:right">1.57</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">57</td>
+<td style="text-align:right">100%</td>
+<td style="text-align:right">−93%</td>
+<td style="text-align:right">12×</td>
+<td style="text-align:right">3.7%</td>
+<td style="text-align:right">375 bp</td>
+<td style="text-align:right">3.2%</td>
+</tr>
+<tr>
+<td><code>gpt-6-astra</code></td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">51%</td>
+<td style="text-align:right">1.44</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">93%</td>
+<td style="text-align:right">−90%</td>
+<td style="text-align:right">16×</td>
+<td style="text-align:right">3.2%</td>
+<td style="text-align:right">93 bp</td>
+<td style="text-align:right">4.2%</td>
+</tr>
+<tr>
+<td><code>gemini-3-5-flash</code></td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">57%</td>
+<td style="text-align:right">2.46</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">49%</td>
+<td style="text-align:right">39%</td>
+<td style="text-align:right">12×</td>
+<td style="text-align:right">3.3%</td>
+<td style="text-align:right">197 bp</td>
+<td style="text-align:right">3.9%</td>
+</tr>
+<tr>
+<td><code>claude-opus-4-8</code></td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">45%</td>
+<td style="text-align:right">1.60</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">52%</td>
+<td style="text-align:right">4%</td>
+<td style="text-align:right">23×</td>
+<td style="text-align:right">2.5%</td>
+<td style="text-align:right">87 bp</td>
+<td style="text-align:right">4.5%</td>
+</tr>
+<tr>
+<td><code>gemini-3-8-flash</code></td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">50%</td>
+<td style="text-align:right">1.45</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">78%</td>
+<td style="text-align:right">−4%</td>
+<td style="text-align:right">18×</td>
+<td style="text-align:right">2.5%</td>
+<td style="text-align:right">103 bp</td>
+<td style="text-align:right">2.2%</td>
+</tr>
+<tr>
+<td><code>gpt-5-5</code></td>
+<td style="text-align:right">51</td>
+<td style="text-align:right">55%</td>
+<td style="text-align:right">1.10</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">33%</td>
+<td style="text-align:right">14%</td>
+<td style="text-align:right">21×</td>
+<td style="text-align:right">0.2%</td>
+<td style="text-align:right">15 bp</td>
+<td style="text-align:right">−0.1%</td>
+</tr>
+<tr>
+<td><code>gemini-4-argon</code></td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">49%</td>
+<td style="text-align:right">1.09</td>
+<td style="text-align:right">26</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">100%</td>
+<td style="text-align:right">18%</td>
+<td style="text-align:right">16×</td>
+<td style="text-align:right">0.4%</td>
+<td style="text-align:right">42 bp</td>
+<td style="text-align:right">1.5%</td>
+</tr>
+<tr>
+<td><code>claude-opus-5</code></td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">41%</td>
+<td style="text-align:right">0.68</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">40%</td>
+<td style="text-align:right">−4%</td>
+<td style="text-align:right">18×</td>
+<td style="text-align:right">−1.8%</td>
+<td style="text-align:right">−52 bp</td>
+<td style="text-align:right">−1.5%</td>
+</tr>
+<tr>
+<td><code>gpt-5-6-sol</code></td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">37%</td>
+<td style="text-align:right">0.61</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">39%</td>
+<td style="text-align:right">−16%</td>
+<td style="text-align:right">8×</td>
+<td style="text-align:right">−2.2%</td>
+<td style="text-align:right">−138 bp</td>
+<td style="text-align:right">−1.1%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>claude-opus-5-5</code> and <code>gpt-6-astra</code> ran the most net-short books (68% and 90% of capital on average), so their unhedged returns and SPY betas of about −2 mostly reflect the falling group they shorted.</p>
 <h2 id="model-head-to-head-on-the-same-calls">Model head-to-head on the same calls</h2>
 <p>Pairs of models with shared calls on at least two dates. <a href="head_to_head.csv" download="">Download every pair (CSV)</a></p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
@@ -711,60 +1323,198 @@
 </tbody>
 </table>
 </div>
-<h2 id="how-the-backtest-trades">How the backtest trades</h2>
-<ol>
-<li><strong>Tickers.</strong> Each book trades every ticker its model or family rated; none were picked by hand.</li>
-<li><strong>Direction.</strong> Overweight or Buy is long, Underweight or Sell is short, and Hold is flat, closing any open position.</li>
-<li><strong>Entry.</strong> At the open of the first trading day after the analysis date.</li>
-<li><strong>Exit.</strong> At the close of the last day held: when the same model or family flips the rating or moves it to Hold, 21 trading days after its last rating in the same direction, or on the last price date.</li>
-<li><strong>Allocation.</strong> The capped book gives each open position 1/N of capital but never more than 5%, leaving the rest in cash; with 20 or more positions open it equals the equal-weight book. Rebalanced daily. The reports' targets, confidence and sizing are not used.</li>
-<li><strong>Costs.</strong> None, including short-borrow fees.</li>
-</ol>
-<p>The per-call test scores every directional call on its own, held exactly 10 or 21 trading days from the same entry, whether or not a later rating replaced it.</p>
 <h2 id="what-the-columns-mean">What the columns mean</h2>
+<p>All book figures are for the capped book unless a column says otherwise. Returns are simple returns compounded over the book's days, which are the trading days with at least one position.</p>
+<p><strong>Results tables</strong></p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
 <table>
 <thead>
 <tr>
 <th scope="col">Column</th>
-<th scope="col">Meaning</th>
+<th scope="col">Definition</th>
+<th scope="col">How to read it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Book days</td>
+<td>First and last trading day with an open position.</td>
+<td>Different rows cover different months.</td>
+</tr>
+<tr>
 <td>Capped vs universe</td>
-<td>Compounded return of the capped book when each position earns its side × (stock's daily return − universe's daily return). Not annualized; covers that book's own days.</td>
+<td>Compounded daily return of the book against the universe: each day, the sum over positions of weight × side × (stock's return − universe's return), overnight and intraday.</td>
+<td>The stock-picking return. 10% means the picks beat their group by 10% of capital.</td>
 </tr>
 <tr>
 <td>Sharpe</td>
-<td>Mean ÷ standard deviation of the capped book's daily returns × √252. Short windows make it noisy.</td>
+<td>Mean ÷ standard deviation of those daily returns, × √252.</td>
+<td>Return per unit of risk. Above 1 is good for a hedged book; short windows inflate it.</td>
 </tr>
 <tr>
-<td>Since</td>
-<td>The capped book over the days every current family was publishing.</td>
+<td>Since Jul 2</td>
+<td>Capped vs universe over the days every current family was publishing.</td>
+<td>The only like-for-like book comparison between families.</td>
 </tr>
 <tr>
 <td>Equal weight vs universe</td>
-<td>The same book with the whole capital split across open positions, however few.</td>
+<td>The same book with all capital split across open positions, however few.</td>
+<td>Shows how much a thin book depends on single positions.</td>
 </tr>
 <tr>
 <td>Per-call 21d alpha</td>
-<td>Average of side × (stock's 21-day return − universe's return over the same days) over every directional call.</td>
+<td>Mean over every directional call of side × (stock's 21-day return − universe's return over the same days).</td>
+<td>The average edge of one rating, independent of sizing.</td>
+</tr>
+<tr>
+<td>95% interval</td>
+<td>Range of that mean in 2,000 resamples of whole analysis dates.</td>
+<td>If it includes zero, the edge is not distinguishable from luck.</td>
 </tr>
 <tr>
 <td>Rank correlation</td>
-<td>Spearman correlation of the ratings (−2 for Sell to +2 for Buy) with the next 21 days' return against the universe, on each date with at least 8 rated tickers, averaged over dates.</td>
+<td>Spearman correlation of ratings (−2 Sell … +2 Buy) with the next 21 days' return against the universe, on each date with at least 8 rated tickers, averaged.</td>
+<td>0 is no skill, 1 a perfect ranking; 0.1 to 0.2 is useful for stock signals.</td>
 </tr>
 <tr>
 <td>Biggest trade's share</td>
-<td>The largest single trade's contribution as a share of the capped book's total; — when the book lost money.</td>
+<td>The largest single trade's points ÷ the book's total points; — when the book lost money.</td>
+<td>Above 50% means one trade made the result.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The universe is the equal-weight average of the 79 covered tickers other than SPY.</p>
+<p><strong>Return and risk</strong></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Column</th>
+<th scope="col">Definition</th>
+<th scope="col">How to read it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Return vs universe</td>
+<td>As &quot;Capped vs universe&quot;.</td>
+<td></td>
+</tr>
+<tr>
+<td>Annualized</td>
+<td>(1 + return)^(252 ÷ book days) − 1.</td>
+<td>Extrapolates a few months to a year; noisy for short books.</td>
+</tr>
+<tr>
+<td>Volatility</td>
+<td>Standard deviation of daily returns vs universe × √252.</td>
+<td>How much the book swings.</td>
+</tr>
+<tr>
+<td>Sortino</td>
+<td>Mean daily return ÷ root mean square of the negative daily returns, × √252.</td>
+<td>Like Sharpe, but penalizes only losses.</td>
+</tr>
+<tr>
+<td>Max drawdown</td>
+<td>Largest fall from a peak of the cumulative book vs universe.</td>
+<td>The worst loss an investor would have sat through.</td>
+</tr>
+<tr>
+<td>Calmar</td>
+<td>Annualized ÷ max drawdown.</td>
+<td>Return per unit of worst loss.</td>
+</tr>
+<tr>
+<td>Up days</td>
+<td>Share of book days with a positive return vs universe.</td>
+<td>Above 50% means more good days than bad.</td>
+</tr>
+<tr>
+<td>Unhedged return</td>
+<td>Compounded daily return of the long/short positions alone, without the universe hedge; cash earns nothing.</td>
+<td>What the book made in money.</td>
+</tr>
+<tr>
+<td>Beta to SPY</td>
+<td>Covariance of the unhedged book's daily return with SPY's, ÷ SPY's variance.</td>
+<td>Negative means the book rose when the market fell.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Trading</strong></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Column</th>
+<th scope="col">Definition</th>
+<th scope="col">How to read it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trades</td>
+<td>Positions opened; a trade runs until its side changes or it closes.</td>
+<td></td>
+</tr>
+<tr>
+<td>Trades beating universe</td>
+<td>Share of trades whose compounded return against the universe was positive.</td>
+<td>Hit rate of the trades, not of days.</td>
+</tr>
+<tr>
+<td>Profit factor</td>
+<td>Sum of winning trades' points ÷ sum of losing trades' points.</td>
+<td>Above 1 makes money; 1.4 means winners made 40% more than losers lost.</td>
+</tr>
+<tr>
+<td>Median hold (days)</td>
+<td>Median number of sessions a trade was open.</td>
+<td></td>
+</tr>
+<tr>
+<td>Positions</td>
+<td>Average number of open positions.</td>
+<td></td>
+</tr>
+<tr>
+<td>Gross exposure</td>
+<td>Average of the sum of position weights, longs plus shorts.</td>
+<td>60% means 40% of capital was idle on average.</td>
+</tr>
+<tr>
+<td>Net exposure</td>
+<td>Average of long weights minus short weights.</td>
+<td>Negative means net short.</td>
+</tr>
+<tr>
+<td>Turnover / year</td>
+<td>Traded value per year as a multiple of capital: entries, exits and daily resizing, both sides counted.</td>
+<td>30× means each dollar of capital traded 30 times a year.</td>
+</tr>
+<tr>
+<td>After 10 bp a side</td>
+<td>Capped vs universe after 0.10% of every traded dollar is deducted each day.</td>
+<td>A realistic cost for liquid US stocks; borrow fees are not included.</td>
+</tr>
+<tr>
+<td>Break-even cost</td>
+<td>Sum of daily returns vs universe ÷ total traded value.</td>
+<td>The cost per side, in basis points, at which the edge would disappear.</td>
+</tr>
+<tr>
+<td>A day late</td>
+<td>Capped vs universe with every rating entered one trading day later.</td>
+<td>Close to the main result means the edge does not depend on the first session.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Per trade</strong> (in the <a href="report.html">full report</a> and the trades CSV): raw return is the trade's own compounded return, a fall counting as a gain for a short; vs universe removes the universe's move session by session; points are the trade's contribution to its book, its weight × its return against the universe summed over its sessions, so all trades' points add up to the book's total.</p>
 <h2 id="the-trades">The trades</h2>
-<p>The Claude family made 257 trades, 99 long and 158 short, with a median hold of 5 trading days. Its shorts made the gains (8.4 points; its longs lost 0.2). MU, CRDO, ARM, NBIS and YINN added the most, and ALAB, META, PDD and INTC cost the most. The <a href="report.html">full report</a> lists the best and worst trades, every ticker and every trade of each family and of the three best models, with the model behind each call. <a href="trades.csv" download="">Download every trade (CSV)</a></p>
+<p>The Claude family made 257 trades, 99 long and 158 short, with a median hold of 5 trading days. Its shorts made most of the gain (8.9 points; its longs added 1.2). ARM, MU, CRDO, NBIS and SPCX added the most, and ALAB, META, GOOGL and PDD cost the most. The <a href="report.html">full report</a> lists the best and worst trades, every ticker and every trade of each family and of the three best models, with the model behind each call. <a href="trades.csv" download="">Download every trade (CSV)</a></p>
 <h2 id="reproduce">Reproduce</h2>
 <pre><code class="language-bash">python3 -m experiments.altair_tradingagents.study run       # this page, from the frozen decisions
 python3 -m experiments.altair_tradingagents.study refresh   # newer ratings and prices through yesterday
@@ -774,9 +1524,9 @@ python3 -m experiments.altair_tradingagents.study refresh   # newer ratings and 
 <ul>
 <li><strong>Short and uneven history.</strong> Nine months of ratings, and calls on one date move together. Models with one or two dates (<code>gpt-6-sol</code>, <code>gemini-4-argon</code>, <code>gemini-3-8-flash-high</code>) are close to a single bet.</li>
 <li><strong>One market regime.</strong> Since July the covered stocks fell 10.9% against SPY. A forecaster that is right in a sell-off may not be in a rally.</li>
+<li><strong>Idealized execution.</strong> Fills at the exact open and close, free borrowing and no market impact. The cost and one-day-late columns bound how much that matters.</li>
 <li><strong>Which model is a family's frontier.</strong> The version number decides, then the reasoning effort (<code>gemini-3-8-flash-high</code> over <code>gemini-3-8-flash</code>). Claude's Opus and Fable lines share version numbers, so <code>claude-opus-5-5</code> outranks <code>claude-fable-5-1</code>; Fable models made 65 of Claude's 1,095 calls.</li>
 <li><strong>Same-day reruns.</strong> When a model published twice for one ticker and date, the first decision the server lists is used. <code>gpt-5.5</code> is merged into <code>gpt-5-5</code> and <code>fable-5-2</code> into <code>claude-fable-5-2</code>.</li>
-<li><strong>No costs</strong>, borrow fees or capacity limits.</li>
 </ul>
 <p>The ratings are AI-generated research published for testing and information only; this study is not financial or investment advice.</p>
       <footer>
