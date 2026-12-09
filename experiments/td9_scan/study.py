@@ -7,6 +7,7 @@ computing anything and writes `frozen.json`; the holdout stage replays only the 
 
     python -m experiments.td9_scan.study development --archive <dir> --fetch
     python -m experiments.td9_scan.study holdout --archive <dir>
+    python -m experiments.td9_scan.study survivorship --archive <dir>   # descriptive, added after the holdout
 """
 
 import argparse
@@ -504,6 +505,7 @@ def evaluate(panels, frozen, grid_table, dev_edges, spy=None):
 
 def figure(curves, frozen, path):
     import matplotlib
+    import matplotlib.ticker
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), sharey=False)
@@ -517,6 +519,9 @@ def figure(curves, frozen, path):
         bench = (1 + curves[f'{name}/benchmark']).cumprod()
         ax.plot(bench.index, bench, color='black', lw=2, label='Equal-weight benchmark')
         ax.set_yscale('log')
+        ax.yaxis.set_major_locator(matplotlib.ticker.FixedLocator([0.5, 0.75, 1, 1.5, 2, 3, 4]))
+        ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f'\\${v:g}'))
+        ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         ax.set_title(title, fontsize=10)
         ax.grid(alpha=0.3)
         ax.legend(fontsize=7, frameon=False)
@@ -526,11 +531,36 @@ def figure(curves, frozen, path):
     plt.close(fig)
 
 
+def survivorship(panel, holds=9):
+    """Event returns of the plain buy setup on stocks, split by whether the stock is in the final roster.
+
+    Each event compounds the stock's return from the entry close to the exit close and subtracts the
+    equal-weight member benchmark over the same sessions. Added after the holdout; descriptive only.
+    """
+    final = panel.u.member.iloc[-1].to_numpy()
+    growth = np.cumsum(np.log1p(panel.excess + panel.rf[:, None]), axis=0)
+    bench = np.cumsum(np.log1p(panel.bench + panel.rf))
+    rows = []
+    for bars in ('daily', 'weekly'):
+        col, entry, exit_ = panel.trades(Rule('stock', bars, 'buy', 'any', 'any', holds))
+        excess = np.expm1(growth[exit_, col] - growth[entry, col]) - np.expm1(bench[exit_] - bench[entry])
+        frame = pd.DataFrame({'bars': bars, 'excess': excess, 'in_final_roster': final[col],
+                              'sample': np.where(panel.calendar[entry] >= HOLDOUT, 'holdout', 'development')})
+        frame = frame.loc[panel.calendar[entry] >= FIRST]
+        for keys, part in [((s, 'all'), g) for s, g in frame.groupby('sample')] + [
+                ((s, 'in final roster' if f else 'left the index'), g)
+                for (s, f), g in frame.groupby(['sample', 'in_final_roster'])]:
+            rows.append({'bars': bars, 'sample': keys[0], 'stocks': keys[1], 'events': len(part),
+                         'mean_excess': part.excess.mean(), 'median_excess': part.excess.median(),
+                         'hit_rate': part.excess.gt(0).mean()})
+    return pd.DataFrame(rows)
+
+
 # ---------------------------------------------------------------- command line
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('stage', choices=('development', 'holdout'))
+    parser.add_argument('stage', choices=('development', 'holdout', 'survivorship'))
     parser.add_argument('--archive', type=Path, required=True, help='directory with the S&P 500 archive files')
     parser.add_argument('--raw', type=Path, default=Path('data/td9-scan/raw'))
     parser.add_argument('--output', type=Path, default=Path('data/td9-scan'))
@@ -562,6 +592,14 @@ def main():
         print(view.to_string())
         print(json.dumps([{k: f[k] for k in ('key', 'role', 'stable')} | f['development'] for f in frozen],
                          indent=1, default=float))
+        return
+
+    if args.stage == 'survivorship':
+        _, bars = load_etfs(args.raw)
+        stock = Panel(load_stocks(args.archive, t_bill(bars['^IRX'].close, bars['^IRX'].index)))
+        table = survivorship(stock)
+        table.to_csv(out / 'survivorship.csv', index=False, float_format='%.6g')
+        print(table.to_string(float_format=lambda x: f'{x:,.4f}'))
         return
 
     if not frozen_path.exists():

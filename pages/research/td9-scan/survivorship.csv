@@ -1,0 +1,13 @@
+bars,sample,stocks,events,mean_excess,median_excess,hit_rate
+daily,development,all,26712,0.000489834,-0.000379467,0.496556
+daily,holdout,all,16348,-0.000178794,-0.000659937,0.492721
+daily,development,left the index,14919,-0.0011851,-0.00170873,0.485019
+daily,development,in final roster,11793,0.00260875,0.00120381,0.511151
+daily,holdout,left the index,3369,-0.00376249,-0.00363221,0.463342
+daily,holdout,in final roster,12979,0.000751436,2.69411e-05,0.500347
+weekly,development,all,4726,0.0091584,-0.00044779,0.498519
+weekly,holdout,all,3004,0.00557261,0.00300083,0.505992
+weekly,development,left the index,2779,0.00060242,-0.0054627,0.486146
+weekly,development,in final roster,1947,0.0213706,0.00387816,0.516179
+weekly,holdout,left the index,718,-0.0212829,-0.0256328,0.412256
+weekly,holdout,in final roster,2286,0.0140075,0.00888059,0.535433
