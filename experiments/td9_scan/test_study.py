@@ -193,5 +193,28 @@ class EndToEnd(unittest.TestCase):
         self.assertTrue(all(f['stable'] for f in frozen if f['role'] == 'candidate'))
 
 
+class PreNinetyFive(unittest.TestCase):
+    """The index signal test finds a planted move after setups and its sign."""
+
+    def index(self, after):
+        calendar = pd.bdate_range('1950-01-02', '1992-12-31')
+        cycle = [-0.02] * 13 + [after] * 9 + list(np.random.default_rng(3).normal(0.002, 0.01, 30))
+        weekly = np.resize(cycle, len(calendar) // 5 + 1)
+        daily = np.repeat(weekly / 5, 5)[:len(calendar)]
+        close = pd.DataFrame({'^GSPC': 100 * np.exp(np.cumsum(daily))}, index=calendar)
+        return study.Panel(study.Universe('index', close, pd.Series(0.0, index=calendar)))
+
+    def test_planted_rally_passes_and_crash_fails(self):
+        rally = study.index_signal(self.index(0.02), draws=500)
+        self.assertGreater(rally['events'], 30)
+        self.assertGreater(rally['mean_excess'], 0)
+        self.assertLess(rally['p_value'], 0.05)
+        crash = study.index_signal(self.index(-0.02), draws=500)
+        self.assertLess(crash['mean_excess'], 0)
+        self.assertGreater(crash['p_value'], 0.95)
+        overlay = study.index_overlay(self.index(0.02))
+        self.assertGreater(overlay['alpha'], 0)
+
+
 if __name__ == '__main__':
     unittest.main()

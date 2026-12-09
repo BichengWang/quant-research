@@ -8,6 +8,7 @@ computing anything and writes `frozen.json`; the holdout stage replays only the 
     python -m experiments.td9_scan.study development --archive <dir> --fetch
     python -m experiments.td9_scan.study holdout --archive <dir>
     python -m experiments.td9_scan.study survivorship --archive <dir>   # descriptive, added after the holdout
+    python -m experiments.td9_scan.study early --archive <dir> --fetch  # pre-1995 follow-up on the weekly buy setup
 """
 
 import argparse
@@ -40,7 +41,10 @@ DAYS = 252
 TREND = {'daily': 200, 'weekly': 40}
 HOLDS = {'daily': (3, 5, 9, 13, 21), 'weekly': (2, 4, 9, 13)}
 NEIGHBOURS = ((3, 8), (3, 10), (5, 8), (5, 10))
-SETTINGS = {'etf': {'slots': 5, 'cost': 2e-4}, 'stock': {'slots': 20, 'cost': 5e-4}}
+SETTINGS = {'etf': {'slots': 5, 'cost': 2e-4}, 'stock': {'slots': 20, 'cost': 5e-4}, 'index': {'slots': 1, 'cost': 2e-4}}
+EARLY_START, EARLY_INDEX_END, EARLY_STOCK_END = date(1927, 12, 1), date(1992, 12, 31), date(1994, 12, 31)
+EARLY_STOCK_START, OVERLAY_START = pd.Timestamp('1968-01-01'), pd.Timestamp('1960-01-01')
+EARLY_RULE = ('weekly', 'buy', 'any', 'any', 9)
 MIN_EVENTS = 5
 TOP = 3
 GATES = ('gate_interval', 'gate_halves', 'gate_breadth', 'gate_sharpe', 'gate_neighbours')
@@ -127,15 +131,19 @@ def check_archive(archive):
         raise ValueError('S&P 500 archive SHA-256 differs from the frozen files')
 
 
-def load_stocks(archive, rf_source, until=None):
-    """Adjusted closes of every stock that was an index member since 1993, and daily membership."""
+def load_stocks(archive, rf_source, until=None, start=LOAD_START, calendar=None):
+    """Adjusted closes of every stock that was an index member since `start`, and daily membership.
+
+    The session calendar is the archive's SPY sessions unless `calendar` is given (SPY lists in 1993).
+    Sessions before the first historical roster have no members.
+    """
     end = until or pd.Timestamp.max
     members = pd.read_parquet(archive / 'members.parquet')
     members = members.loc[members.date <= end]
-    names = set(members.loc[members.date >= LOAD_START, 'ticker']) | set(
-        members.loc[members.date == members.loc[members.date < LOAD_START, 'date'].max(), 'ticker'])
+    names = set(members.loc[members.date >= start, 'ticker']) | set(
+        members.loc[members.date == members.loc[members.date < start, 'date'].max(), 'ticker'])
     prices = pd.read_parquet(archive / 'prices.parquet', columns=['date', 'ticker', 'adj_close', 'volume'],
-                             filters=[('date', '>=', LOAD_START), ('date', '<=', end)])
+                             filters=[('date', '>=', start), ('date', '<=', end)])
     no_trade = pd.read_csv(archive / 'no_trade_days.csv', parse_dates=['date'])
     prices = prices.loc[prices.ticker.isin(names | {'SPY'})]
     observed = (prices.adj_close.gt(0) & np.isfinite(prices.adj_close)
@@ -143,14 +151,13 @@ def load_stocks(archive, rf_source, until=None):
     blocked = pd.MultiIndex.from_frame(no_trade[['ticker', 'date']])
     observed &= ~pd.MultiIndex.from_frame(prices[['ticker', 'date']]).isin(blocked)
     close = prices.loc[observed].pivot(index='date', columns='ticker', values='adj_close')
-    calendar = pd.DatetimeIndex(close['SPY'].dropna().index)
-    close = close.loc[calendar].drop(columns='SPY')
+    if calendar is None:
+        calendar = pd.DatetimeIndex(close['SPY'].dropna().index)
+    close = close.reindex(calendar).drop(columns='SPY', errors='ignore')
     rosters = members.groupby('date').ticker.agg(frozenset)
     tickers = list(close.columns)
-    table = np.array([[t in roster for t in tickers] for roster in rosters], dtype=bool)
-    row = rosters.index.searchsorted(calendar, side='right') - 1
-    if (row < 0).any():
-        raise ValueError('a session precedes the first historical roster')
+    table = np.array([[t in roster for t in tickers] for roster in rosters] + [[False] * len(tickers)], dtype=bool)
+    row = rosters.index.searchsorted(calendar, side='right') - 1   # -1 picks the empty last row
     member = pd.DataFrame(table[row], index=calendar, columns=tickers)
     rf = rf_source.reindex(calendar.union(rf_source.index)).ffill().reindex(calendar).fillna(0)
     return Universe('stock', close, rf, member=member)
@@ -556,17 +563,131 @@ def survivorship(panel, holds=9):
     return pd.DataFrame(rows)
 
 
+# ---------------------------------------------------------------- pre-1995 follow-up
+
+def full_trades(panel, universe):
+    """The weekly buy setup's trades that have their full 9 weeks inside the data."""
+    rule = Rule(universe, *EARLY_RULE)
+    col, entry, exit_ = panel.trades(rule)
+    keep = panel.week[entry] + rule.hold < len(panel.week_first)
+    return col[keep], entry[keep], exit_[keep]
+
+
+def growth(panel):
+    """Cumulative log growth of each security and of the benchmark, T-bill included."""
+    return (np.cumsum(np.log1p(panel.excess + panel.rf[:, None]), axis=0),
+            np.cumsum(np.log1p(panel.bench + panel.rf)))
+
+
+def index_signal(panel, draws=10_000, seed=41):
+    """Test 1: setups' 9-week index returns against random sets of weekly entries."""
+    hold = EARLY_RULE[-1]
+    _, entry, exit_ = full_trades(panel, 'index')
+    g = growth(panel)[0][:, 0]
+    weeks = np.arange(TREND['weekly'], len(panel.week_first) - hold)
+    base = np.expm1(g[panel.week_first[weeks + hold]] - g[panel.week_first[weeks]])
+    excess = np.expm1(g[exit_] - g[entry]) - base.mean()
+    null = base[np.random.default_rng(seed).integers(0, len(base), (draws, len(excess)))].mean(1) - base.mean()
+    return {'events': len(excess), 'weeks': len(base), 'mean_excess': excess.mean(),
+            'median_excess': float(np.median(excess)), 'hit_rate': float((excess > 0).mean()),
+            'mean_9_week_return': base.mean(), 'p_value': float((null >= excess.mean()).mean()),
+            'first_signal': panel.calendar[entry[0]].date().isoformat()}
+
+
+def index_overlay(panel):
+    """Test 2: hold the index at 1x, and 2x for the 9 weeks after each setup, against the 1x hold."""
+    held = panel.held(Rule('index', *EARLY_RULE))[0][:, 0]
+    x = panel.excess[:, 0]
+    weight = 1.0 + held
+    turnover = np.abs(np.diff(weight, prepend=1.0))
+    s = weight * x - turnover * panel.cost
+    w = panel.calendar >= OVERLAY_START
+    return describe(s[w], x[w], panel.rf[w], weight[w], turnover[w])
+
+
+def stock_signal(panel, draws=2000, seed=41):
+    """Test 3: setups' 9-week excess over the equal-weight members, resampling signal weeks."""
+    col, entry, exit_ = full_trades(panel, 'stock')
+    g, b = growth(panel)
+    excess = np.expm1(g[exit_, col] - g[entry, col]) - np.expm1(b[exit_] - b[entry])
+    _, week = np.unique(panel.week[entry - 1], return_inverse=True)
+    sums, counts = np.bincount(week, excess), np.bincount(week)
+    pick = np.random.default_rng(seed).integers(0, len(sums), (draws, len(sums)))
+    low, high = np.percentile(sums[pick].sum(1) / counts[pick].sum(1), [2.5, 97.5])
+    return {'events': len(excess), 'signal_weeks': len(sums), 'mean_excess': excess.mean(),
+            'median_excess': float(np.median(excess)), 'hit_rate': float((excess > 0).mean()),
+            'mean_low': low, 'mean_high': high}
+
+
+def stock_book(panel):
+    """Test 4: the scan's pooled book over the sessions with a historical roster."""
+    held = panel.held(Rule('stock', *EARLY_RULE))[0]
+    book = pooled(held, panel.excess, panel.slots, panel.cost)
+    w = panel.u.member.any(axis=1).to_numpy()
+    return describe(book.net.to_numpy()[w], panel.bench[w], panel.rf[w], book.exposure.to_numpy()[w],
+                    book.turnover.to_numpy()[w])
+
+
+def early(index, stock):
+    tests = {'index_signal': index_signal(index), 'index_overlay': index_overlay(index),
+             'stock_signal': stock_signal(stock), 'stock_book': stock_book(stock)}
+    passed = {
+        'index_signal': tests['index_signal']['mean_excess'] > 0 and tests['index_signal']['p_value'] < 0.05,
+        'index_overlay': tests['index_overlay']['alpha_low'] > 0
+        and tests['index_overlay']['sharpe'] > tests['index_overlay']['bench_sharpe'],
+        'stock_signal': tests['stock_signal']['mean_low'] > 0,
+        'stock_book': tests['stock_book']['alpha_low'] > 0
+        and tests['stock_book']['sharpe'] > tests['stock_book']['bench_sharpe'],
+    }
+    passed = {k: bool(v) for k, v in passed.items()}
+    edge = passed['index_signal'] and passed['stock_signal']
+    return {'tests': tests, 'passed': passed, 'edge': edge,
+            'strategy': edge and (passed['index_overlay'] or passed['stock_book'])}
+
+
+def run_early(args):
+    """The pre-1995 follow-up: freezes ^GSPC and ^IRX under <raw>-early and writes early.json once."""
+    raw = args.raw.with_name(args.raw.name + '-early')
+    path = args.output / 'early.json'
+    if path.exists():
+        raise FileExistsError(f'{path}: the pre-1995 follow-up already ran; it runs once')
+    if args.fetch:
+        raw.mkdir(parents=True, exist_ok=True)
+        for symbol in ('^GSPC', '^IRX'):
+            fetch(symbol, start=EARLY_START, end=EARLY_STOCK_END).to_csv(raw_path(raw, symbol), index=False)
+    frames = {s: pd.read_csv(raw_path(raw, s), parse_dates=['date'], index_col='date') for s in ('^GSPC', '^IRX')}
+    calendar = frames['^GSPC'].index
+    rf = t_bill(frames['^IRX'].close, calendar)
+    index = Universe('index', frames['^GSPC'][['adj_close']].rename(columns={'adj_close': '^GSPC'}), rf)
+    index = index.cut(pd.Timestamp(EARLY_INDEX_END))
+    stocks = calendar[(calendar >= EARLY_STOCK_START) & (calendar <= pd.Timestamp(EARLY_STOCK_END))]
+    stock = load_stocks(args.archive, rf, until=pd.Timestamp(EARLY_STOCK_END), start=EARLY_STOCK_START,
+                        calendar=stocks)
+    result = early(Panel(index), Panel(stock))
+    args.output.mkdir(parents=True, exist_ok=True)
+    record = {'protocol': 'docs/td9-scan-protocol.md#follow-up-on-pre-1995-data',
+              'inputs': {s: {'file': raw_path(raw, s).name, 'sha256': file_digest(raw_path(raw, s)),
+                             'first': frames[s].index[0].date().isoformat(),
+                             'last': frames[s].index[-1].date().isoformat()} for s in frames},
+              'archive_sha256': ARCHIVE_HASHES} | result
+    path.write_text(json.dumps(record, indent=2, default=float) + '\n')
+    print(json.dumps(result, indent=1, default=float))
+
+
 # ---------------------------------------------------------------- command line
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('stage', choices=('development', 'holdout', 'survivorship'))
+    parser.add_argument('stage', choices=('development', 'holdout', 'survivorship', 'early'))
     parser.add_argument('--archive', type=Path, required=True, help='directory with the S&P 500 archive files')
     parser.add_argument('--raw', type=Path, default=Path('data/td9-scan/raw'))
     parser.add_argument('--output', type=Path, default=Path('data/td9-scan'))
     parser.add_argument('--fetch', action='store_true', help='download and freeze the Yahoo inputs first')
     args = parser.parse_args()
     check_archive(args.archive)
+    if args.stage == 'early':
+        run_early(args)
+        return
     if args.fetch:
         args.raw.mkdir(parents=True, exist_ok=True)
         for symbol in INPUTS:
