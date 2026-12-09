@@ -19,7 +19,7 @@
         <p class="kicker">Study</p>
         <h1>Is there a stable TD9 rule across tickers?</h1>
       </header>
-<p><strong>No.</strong> 162 TD9 rules were searched on 1995–2014 data across 26 ETFs and S&amp;P 500 stocks as they stood in the index on each date, delisted names included. The rules covered daily and weekly bars, buying after buy setups or after sell setups, a 200-day trend filter, TD perfection and five holding periods. None met all five stability tests on that data, and none met more than three. The four plain TD9 rules and the two rules closest to stable were then replayed once on 2015–2026, which the search never saw. Every one had a lower Sharpe ratio than an equal-weight hold of the same universe, and none had an alpha whose 95% interval cleared zero. A ticker's TD9 edge before 2015 did not predict its edge afterwards. Most of the weekly buy setup's edge in the <a href="../sp500-td9-timed/index.html">earlier S&amp;P 500 study</a> came from leaving delisted stocks out.</p>
+<p><strong>No.</strong> 162 TD9 rules were searched on 1995–2014 data across 26 ETFs and S&amp;P 500 stocks as they stood in the index on each date, delisted names included. The rules covered daily and weekly bars, buying after buy setups or after sell setups, a 200-day trend filter, TD perfection and five holding periods. None met all five stability tests on that data, and none met more than three. The four plain TD9 rules and the two rules closest to stable were then replayed once on 2015–2026, which the search never saw. Every one had a lower Sharpe ratio than an equal-weight hold of the same universe, and none had an alpha whose 95% interval cleared zero. A ticker's TD9 edge before 2015 did not predict its edge afterwards. Most of the weekly buy setup's edge in the <a href="../sp500-td9-timed/index.html">earlier S&amp;P 500 study</a> came from leaving delisted stocks out. That weekly buy setup was the last lead, and a pre-registered check on 1928–1994 data found no significant edge in it either.</p>
       <nav aria-label="On this page">
         <strong>On this page</strong>
         <ul>
@@ -28,6 +28,7 @@
           <li><a href="#results-on-20152026">Results on 2015–2026</a></li>
           <li><a href="#does-a-tickers-td9-edge-persist">Does a ticker&#x27;s TD9 edge persist?</a></li>
           <li><a href="#delisted-stocks-and-the-weekly-buy-setup">Delisted stocks and the weekly buy setup</a></li>
+          <li><a href="#before-1995">Before 1995</a></li>
           <li><a href="#columns">Columns</a></li>
           <li><a href="#reproduce">Reproduce</a></li>
           <li><a href="#limits">Limits</a></li>
@@ -368,6 +369,47 @@
 </table>
 </div>
 <p>Looking only at today's members more than doubles the edge, because stocks that keep falling tend to leave the index. Counting every member, the median excess was about zero (−0.04% and +0.30%). The daily buy setup's 9-day excess was +0.05% before 2015 and −0.02% after.</p>
+<h2 id="before-1995">Before 1995</h2>
+<p>The holdout used up 2015–2026, so the one remaining lead, the plain weekly buy setup held 9 weeks, was checked once on earlier data that no TD9 study here had used: the S&amp;P 500 price index from 1928 to 1992 (before SPY listed) and index members from 1970 to 1994. The four tests and the verdict rule were <a href="https://github.com/BichengWang/quant-research/blob/main/docs/td9-scan-protocol.md#follow-up-on-pre-1995-data">fixed before the run</a>. <a href="early.json">Download the results (JSON)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Test</th>
+<th scope="col">Sample</th>
+<th scope="col">Result</th>
+<th scope="col">Passed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Index signal: 9-week index return after a setup, minus the average 9 weeks</td>
+<td>32 setups, 1929–1992</td>
+<td>+1.30 points (median +2.88, 59% positive); 19% of random entry sets did as well</td>
+<td>No (needed under 5%)</td>
+</tr>
+<tr>
+<td>Index overlay: 2× the index for 9 weeks after a setup, 1× otherwise</td>
+<td>1960–1992</td>
+<td>Alpha +0.9% a year (−0.8% to +2.5%); Sharpe 0.11 against 0.05, on price returns without dividends</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Stock signal: 9-week return after a setup, minus the equal-weight members</td>
+<td>7,201 setups in 971 weeks, 1970–1994</td>
+<td>+0.20% (−0.20% to +0.62%); median −0.12%, 50% positive</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Stock book: the scan's pooled account</td>
+<td>1970–1994</td>
+<td>Alpha +3.9% a year (+0.2% to +7.8%); Sharpe 0.70 against 0.51</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The verdict needed both signal tests to pass, and neither did, so the weekly buy setup has no edge on this data either. The pooled stock account did beat its benchmark in 1970–1994, but its alpha was −1.7% a year in 1995–2014 and −3.0% in 2015–2026: one good period out of three. Its 1970–1994 alpha did not come from the setups' average return, which was near zero; it depended on how the trades were weighted over time.</p>
 <h2 id="columns">Columns</h2>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
 <table>
@@ -450,6 +492,7 @@
 python -m experiments.td9_scan.study development --archive &lt;archive-dir&gt; --fetch   # writes frozen.json; runs once
 python -m experiments.td9_scan.study holdout --archive &lt;archive-dir&gt;               # runs once
 python -m experiments.td9_scan.study survivorship --archive &lt;archive-dir&gt;
+python -m experiments.td9_scan.study early --archive &lt;archive-dir&gt; --fetch         # pre-1995 check; runs once
 python -m unittest experiments.td9_scan.test_study
 </code></pre>
 <p><code>&lt;archive-dir&gt;</code> holds the S&amp;P 500 archive from the <a href="../weekly-indicators/index.html">weekly ranking study</a>, checked against its SHA-256 hashes. <code>--fetch</code> freezes the Yahoo inputs under <code>data/td9-scan/raw/</code>; <code>frozen.json</code> records their hashes, and the holdout stage refuses to run if they changed. The frozen rules are in <a href="frozen.json"><code>frozen.json</code></a>, and the code in <a href="https://github.com/BichengWang/quant-research/blob/main/experiments/td9_scan"><code>experiments/td9_scan/</code></a>.</p>
@@ -458,12 +501,13 @@ python -m unittest experiments.td9_scan.test_study
 <li><strong>Close-only stock trading.</strong> Stocks trade at the close the session after a signal, because the archive lacks opening prices for many delisted stocks. On ETFs, entering at the next session's open instead changed holdout alphas by at most 0.3 points.</li>
 <li><strong>Delistings.</strong> A stock held past its last price earns nothing after it, so a final delisting return is missing.</li>
 <li><strong>Benchmarks.</strong> The equal-weight holds rebalance daily at no cost, which flatters them slightly.</li>
-<li><strong>One amendment.</strong> The near-miss arms were chosen after the development results, though before any holdout return was computed. The survivorship split was added after the holdout.</li>
+<li><strong>One amendment.</strong> The near-miss arms were chosen after the development results, though before any holdout return was computed. The survivorship split was added after the holdout. The pre-1995 check was designed after seeing every 1995–2026 result, which is why it tests only the one rule they pointed to.</li>
+<li><strong>Index without dividends.</strong> Before 1993 the index check uses price returns, which leave out dividends during the overlay's extra exposure. That understates its return by about the dividend yield times its 7% extra exposure, roughly 0.3 points a year.</li>
 <li><strong>Clustered signals.</strong> Setups bunch up in broad selloffs and rallies, so signal counts overstate the independent evidence.</li>
 </ul>
 <h2 id="sources">Sources</h2>
 <ul>
-<li>Yahoo Finance daily bars for the ETFs and the 13-week T-bill (^IRX), through December 4, 2026</li>
+<li>Yahoo Finance daily bars for the ETFs and the 13-week T-bill (^IRX), through December 4, 2026, and the S&amp;P 500 index (^GSPC) from December 1927</li>
 <li><a href="https://github.com/Johnbrick123/sp500-data/releases/tag/data">S&amp;P 500 historical dataset release</a> for stock prices and historical membership, through December 2, 2026</li>
 <li><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551">Bailey and López de Prado (2014)</a> for the deflated Sharpe ratio</li>
 <li><a href="../sp500-td9-timed/index.html">Does a 9-bar TD9 trade beat buy-and-hold on S&amp;P 500 stocks?</a>, the survivor-biased study this one extends</li>
