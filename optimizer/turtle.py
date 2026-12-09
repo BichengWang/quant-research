@@ -40,11 +40,12 @@ from statistics import median
 import numpy as np
 import pandas as pd
 
+from backtest.validation import deflated_sharpe
 from experiments.turtle import study
 from quant_research.snapshot import digest
 
 from . import turtle_report
-from .timed import deflated_sharpe, write_rows
+from .timed import write_rows
 
 FAILSAFE_RATIO = 55 / 20
 

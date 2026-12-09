@@ -42,12 +42,13 @@ import warnings
 from bisect import bisect_left, bisect_right
 from dataclasses import asdict, dataclass, field, replace
 from datetime import date
-from math import e, sqrt
+from math import sqrt
 from pathlib import Path
-from statistics import NormalDist, fmean, median
+from statistics import fmean, median
 
 import numpy as np
 
+from backtest.validation import deflated_sharpe
 from quant_research.batch import setup_signals
 from quant_research.engine import Execution, Mark, exposure_orders, simulate
 from quant_research.market import load_csv
@@ -56,8 +57,6 @@ from quant_research.td9 import Timed
 
 from . import timed_report
 from .universe import Split, Universe
-
-EULER_GAMMA = 0.5772156649015329
 
 
 @dataclass(frozen=True)
@@ -236,25 +235,6 @@ def series_metrics(r: np.ndarray, b: np.ndarray, first: date, last: date) -> dic
             "max_drawdown": float(np.max(1 - equity / peak)),
             "alpha": 252 * (average - beta * float(b.mean())) if variance else float("nan"),
             "beta": beta, "days": len(r)}
-
-
-def deflated_sharpe(r: np.ndarray, trial_sharpes: list[float], n_trials: int) -> dict:
-    """Probability that the selected Sharpe beats the best of `n_trials` unskilled trials."""
-    sr = float(r.mean() / r.std(ddof=1))
-    centered = r - r.mean()
-    g3 = float(np.mean(centered ** 3) / np.mean(centered ** 2) ** 1.5)
-    g4 = float(np.mean(centered ** 4) / np.mean(centered ** 2) ** 2)
-    sharpes = np.array([s for s in trial_sharpes if np.isfinite(s)]) / sqrt(252)
-    out = {"n_trials": n_trials, "sharpe": sr * sqrt(252), "skew": g3, "kurtosis": g4, "dsr": None}
-    if len(sharpes) < 2 or n_trials < 2:
-        return out
-    z = NormalDist().inv_cdf
-    sr0 = float(np.std(sharpes, ddof=1)) * ((1 - EULER_GAMMA) * z(1 - 1 / n_trials)
-                                            + EULER_GAMMA * z(1 - 1 / (n_trials * e)))
-    spread = sqrt(max(1 - g3 * sr + (g4 - 1) / 4 * sr * sr, 1e-12))
-    out.update(expected_max_sharpe=sr0 * sqrt(252),
-               dsr=NormalDist().cdf((sr - sr0) * sqrt(len(r) - 1) / spread))
-    return out
 
 
 # --- sharded evaluator ----------------------------------------------------------------------

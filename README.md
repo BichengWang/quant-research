@@ -55,7 +55,7 @@ uv run --no-project --python 3.13 --with-requirements optimizer/requirements.txt
 python3 -m unittest discover -s experiments/<study>   # each study's own tests, with its requirements
 ```
 
-The package tests need NumPy and Optuna, pandas, SciPy and Matplotlib for the Turtle search, and exchange_calendars for the portfolio engine; `uv` installs the pinned versions from `optimizer/requirements.txt` and `backtest/requirements.txt` into a throwaway environment. CI runs the same command on every pull request. Use Python 3.13: pandas 2.3.3 crashes in `bdate_range` on Python 3.15.
+The package tests need NumPy and Optuna, pandas, SciPy and Matplotlib for the Turtle search, and exchange_calendars, arch and skfolio for the portfolio engine; `uv` installs the pinned versions from `optimizer/requirements.txt` and `backtest/requirements.txt` into a throwaway environment. CI runs the same command on every pull request. Use Python 3.13: pandas 2.3.3 crashes in `bdate_range` on Python 3.15.
 
 ## Backtest engine
 
@@ -130,6 +130,22 @@ result.summary()   # CAGR, Sharpe, Sortino, drawdown, alpha, beta, turnover, exp
 - **Weights**: a row dated at a session's close trades at the next open; NaN rows keep the holdings. Weights are fractions of equity at that open: negative weights short, and weights above 1 in total borrow. Each decision re-sizes every tradable position; `band` skips positions already within that distance of their target.
 - **Execution** ([`engine.py`](backtest/engine.py)): `quant_research`'s capital, $ per order, $ per share slippage and margin rate, plus `fee_bps`, `slippage_bps`, a short borrow fee, interest on cash, and fractional shares. Dividends go to overnight holders on the ex-date and shorts pay them. A symbol without a bar keeps its last close and cannot trade; after its last bar the position closes at that close, less slippage. An account whose equity reaches zero stops and reports the session in `wiped_out`.
 - **Strategies** ([`strategies.py`](backtest/strategies.py)): buy-and-hold, fixed weights, Faber's trend filter, time-series momentum (Moskowitz, Ooi and Pedersen), cross-sectional and dual momentum, inverse volatility, a volatility-target overlay for any strategy, and the repository's TD9 timed rule as equal sleeves. Rebalances decide at the last session of each day, week, month, quarter or year.
+
+### Check the edge
+
+[`validation.py`](backtest/validation.py) asks whether a result survives the search that found it. Each check takes daily returns: one series, or a sessions × configurations frame of every setting tried.
+
+| Check | Question | Source |
+|---|---|---|
+| `lookahead(strategy, panel)` | Does any decision change when the panel ends at that day? | Freqtrade's [lookahead analysis](https://www.freqtrade.io/en/stable/lookahead-analysis/) |
+| `probabilistic_sharpe`, `min_track_record` | How likely is the true Sharpe above a benchmark, given skew and fat tails, and how many sessions would make it so? | Bailey and López de Prado (2012) |
+| `deflated_sharpe` | Does the best Sharpe beat the best of N unskilled trials? | Bailey and López de Prado (2014) |
+| `pbo(returns)` | How often does the best in-sample configuration land in the bottom half out of sample? | CSCV, Bailey et al. (2017) |
+| `cpcv(returns)`, `walk_forward(returns, ...)` | What does picking the best training configuration earn on purged, embargoed test folds? | [skfolio](https://github.com/skfolio/skfolio)'s `CombinatorialPurgedCV` and `WalkForward` |
+| `spa(benchmark, returns)` | Does any configuration beat the benchmark after the search? | Hansen's SPA test from [arch](https://github.com/bashtage/arch) |
+| `sharpe_interval(returns)` | What range of Sharpe ratios fits these returns? | Stationary bootstrap from arch |
+
+The lookahead check compares every decision before each cutoff and, on the cutoff itself, the decisions both runs make: a truncated panel cannot know whether the week or month continues. `optimizer` takes its deflated Sharpe from here.
 
 ## Tune hyperparameters
 
