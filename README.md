@@ -35,8 +35,9 @@ Every study uses one slug in the same places:
 | `pages/research/<slug>/` | The published page, generated from the article, with its reports, figures and result files |
 | [`experiments/<study>/`](experiments/) | Self-contained study code with its own pinned `requirements.txt` and its tests beside it |
 | [`quant_research/`](quant_research/) | The standard-library backtest engine, the standard HTML report and the CLI that studies share |
+| [`backtest/`](backtest/) | The shared-capital portfolio engine: price panels, target-weight strategies and the replay |
 | [`optimizer/`](optimizer/) | Parameter searches over engine strategies: shared universe and split, search spaces, objectives and run reports |
-| [`tests/<package>/`](tests/) | Tests for the shared packages: `quant_research`, `optimizer` and the published `pages` |
+| [`tests/<package>/`](tests/) | Tests for the shared packages: `quant_research`, `backtest`, `optimizer` and the published `pages` |
 | [`scripts/`](scripts/) | Site tooling, such as the article renderer |
 | [`moomoo/`](moomoo/) | Broker-specific strategy scripts |
 
@@ -50,15 +51,15 @@ To add or edit a study, write `docs/spikes/<slug>.md`, run `uv run scripts/build
 
 ```sh
 uv run --no-project --python 3.13 --with-requirements optimizer/requirements.txt \
-  python -m unittest discover -s tests -t .
+  --with-requirements backtest/requirements.txt python -m unittest discover -s tests -t .
 python3 -m unittest discover -s experiments/<study>   # each study's own tests, with its requirements
 ```
 
-The package tests need NumPy and Optuna, and pandas, SciPy and Matplotlib for the Turtle search; `uv` installs the pinned versions from `optimizer/requirements.txt` into a throwaway environment. CI runs the same command on every pull request. Use Python 3.13: pandas 2.3.3 crashes in `bdate_range` on Python 3.15.
+The package tests need NumPy and Optuna, pandas, SciPy and Matplotlib for the Turtle search, and exchange_calendars for the portfolio engine; `uv` installs the pinned versions from `optimizer/requirements.txt` and `backtest/requirements.txt` into a throwaway environment. CI runs the same command on every pull request. Use Python 3.13: pandas 2.3.3 crashes in `bdate_range` on Python 3.15.
 
 ## Backtest engine
 
-[`quant_research/`](quant_research/) is a standard-library engine and CLI. TD9 Setup is the first implemented strategy. The current workflow covers daily and weekly US stocks and ETFs, both as single-ticker backtests and as independent per-security screens. It does not simulate pooled capital or route live orders.
+[`quant_research/`](quant_research/) is a standard-library engine and CLI. TD9 Setup is the first implemented strategy. The current workflow covers daily and weekly US stocks and ETFs, both as single-ticker backtests and as independent per-security screens. It does not simulate pooled capital or route live orders; [`backtest/`](#portfolio-backtests) does the pooled-capital replay.
 
 ### Run locally
 
@@ -105,6 +106,30 @@ python3 -m quant_research batch "$snapshot" --output-dir data/reports/weekly \
 Add `--hold N` to `run` or `batch` to replace ratio sizing with a timed rule: after each setup, hold `--on-buy-pct` or `--on-sell-pct` of equity for N bars, then return to `--base-pct` (default 0). Negative percentages are shorts, which pay dividends and are not charged borrow fees. Exposures above 100% borrow the difference, which accrues `--borrow-apr` (default 0) per calendar day. A position that loses the account's equity stops that replay with an error. For example, `--hold 9 --on-buy-pct 100 --on-sell-pct -100` goes long for 9 bars after buy setups and short for 9 bars after sell setups. Add `--rebalance-weeks W` to also re-size the position to its current exposure every W weeks, so it does not drift with the price.
 
 Reports benchmark against buy-and-hold of the same security on the same available history. Replaying current constituents back through time is a survivorship-biased screen, not a point-in-time index backtest or a shared-cash portfolio. Use prices and ex-date dividends expressed on a consistent split basis. Do not supply total-return-adjusted execution prices together with cash dividends.
+
+## Portfolio backtests
+
+[`backtest/`](backtest/) replays many securities from one account. A strategy turns a price panel into dated target weights; the engine trades them at the next open with the same fill rules as `quant_research`, so a one-security replay reproduces `quant_research.engine.simulate` fill for fill (`tests/backtest/test_engine.py` checks it, TD9 included). Install its pins with `pip install -r backtest/requirements.txt`.
+
+```python
+from datetime import date
+
+from backtest.data import Panel, fetch
+from backtest.engine import Execution, run
+from backtest.strategies import CrossSectionalMomentum
+
+symbols = ["SPY", "QQQ", "IWM", "EFA", "EEM", "TLT", "IEF", "GLD"]
+fetch(symbols, date(2005, 1, 1), date(2026, 12, 4), "data")    # skips files that already exist
+panel = Panel.from_csv("data", symbols)                           # or Panel.from_snapshot(snapshot)
+weights = CrossSectionalMomentum(lookback=252, skip=21, top=3).weights(panel)
+result = run(panel, weights, Execution(fee=1.0, slippage=0.01, fee_bps=1), start="2008-01-02", benchmark="SPY")
+result.summary()   # CAGR, Sharpe, Sortino, drawdown, alpha, beta, turnover, exposure
+```
+
+- **Panel** ([`data.py`](backtest/data.py)): open, close, adjusted close and dividends as session × symbol frames, NaN where a symbol has no bar. It loads a frozen `quant_research snapshot`, `data/{SYMBOL}.csv` files or bars, and checks bars against a session calendar; `nyse_sessions` uses [exchange_calendars](https://github.com/gerrymanoim/exchange_calendars)' XNYS calendar.
+- **Weights**: a row dated at a session's close trades at the next open; NaN rows keep the holdings. Weights are fractions of equity at that open: negative weights short, and weights above 1 in total borrow. Each decision re-sizes every tradable position; `band` skips positions already within that distance of their target.
+- **Execution** ([`engine.py`](backtest/engine.py)): `quant_research`'s capital, $ per order, $ per share slippage and margin rate, plus `fee_bps`, `slippage_bps`, a short borrow fee, interest on cash, and fractional shares. Dividends go to overnight holders on the ex-date and shorts pay them. A symbol without a bar keeps its last close and cannot trade; after its last bar the position closes at that close, less slippage. An account whose equity reaches zero stops and reports the session in `wiped_out`.
+- **Strategies** ([`strategies.py`](backtest/strategies.py)): buy-and-hold, fixed weights, Faber's trend filter, time-series momentum (Moskowitz, Ooi and Pedersen), cross-sectional and dual momentum, inverse volatility, a volatility-target overlay for any strategy, and the repository's TD9 timed rule as equal sleeves. Rebalances decide at the last session of each day, week, month, quarter or year.
 
 ## Tune hyperparameters
 
