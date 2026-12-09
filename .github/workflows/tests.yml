@@ -30,4 +30,4 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v7
       - name: Package tests
-        run: uv run --no-project --python 3.13 --with-requirements optimizer/requirements.txt python -m unittest discover -s tests -t .
+        run: uv run --no-project --python 3.13 --with-requirements optimizer/requirements.txt --with-requirements backtest/requirements.txt python -m unittest discover -s tests -t .
