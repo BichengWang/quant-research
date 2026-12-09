@@ -1,0 +1,276 @@
+{
+  "protocol": "docs/td9-scan-protocol.md",
+  "inputs": {
+    "SPY": {
+      "file": "SPY.csv",
+      "sha256": "5a3e3a6acb4318f08c8dce1521f79cd4bb2f55ec792a3ddcd28f63dca86f6d63"
+    },
+    "QQQ": {
+      "file": "QQQ.csv",
+      "sha256": "c79bf2b572249dbf05a917465af6b59f8ae7309da60c56c991a2aec9a55ec1e4"
+    },
+    "IWM": {
+      "file": "IWM.csv",
+      "sha256": "925ba1317d142256f9191b6f03ff0f9f115c25bedad0758856308b453fb9e0b7"
+    },
+    "DIA": {
+      "file": "DIA.csv",
+      "sha256": "db8773f729170654d4136666f5fa925bb52222fe8aaf1490318a4f5e12d817b1"
+    },
+    "MDY": {
+      "file": "MDY.csv",
+      "sha256": "df0397864b58091637c316bea6ea2c9ba72a5bb8ecf6efd1033e735907f36942"
+    },
+    "XLB": {
+      "file": "XLB.csv",
+      "sha256": "c5c1d322d1a8911193012e95aac2899d95a22d5768d64e4ad247c4d18a773cc0"
+    },
+    "XLE": {
+      "file": "XLE.csv",
+      "sha256": "2e492755b185d902b8439423c19eec23af0999612bb9b70bbf2c35e758b00b44"
+    },
+    "XLF": {
+      "file": "XLF.csv",
+      "sha256": "7d228e458eb396b51068495745f68f29884dbe0f5dbf997c87c50d1c634ee8b1"
+    },
+    "XLI": {
+      "file": "XLI.csv",
+      "sha256": "65200847746a35d6510dc635b13914931c33b2d683961740c16526cc4f0f2ad5"
+    },
+    "XLK": {
+      "file": "XLK.csv",
+      "sha256": "1d4521dd7f0bf6dd3236b169f937e450b51dd3537aad3a045cef2ee9a3e1ae65"
+    },
+    "XLP": {
+      "file": "XLP.csv",
+      "sha256": "c0e424ecdf37c2aefedf2bc2e7c524c88e723fe91fd090d2510a84ff1d3344c8"
+    },
+    "XLU": {
+      "file": "XLU.csv",
+      "sha256": "aef75dd9b41b773aeca4e63e32fcea5412fa9d5cac35b2e10b542f8a783e79a3"
+    },
+    "XLV": {
+      "file": "XLV.csv",
+      "sha256": "b51e71bb0a6ca83d53f431b08f99592a85bce1aad25eeb3f15570199a9275cbd"
+    },
+    "XLY": {
+      "file": "XLY.csv",
+      "sha256": "a3d5eec90fc1996bdc4a8d4f1581df475f07867f8315381c15464a6dd91094ea"
+    },
+    "EFA": {
+      "file": "EFA.csv",
+      "sha256": "981a10ddab40319437041ebaabcaf472d94d49c9f04f2ec87b7abb54ebd92094"
+    },
+    "EEM": {
+      "file": "EEM.csv",
+      "sha256": "377a15a36463e8adde9323556822959a699f4fadcf6c8d0276b2567898ff4dcd"
+    },
+    "EWJ": {
+      "file": "EWJ.csv",
+      "sha256": "01f70f5757f7a5a44b744fa7f53add78ff5a2b2a55da4be408b478b87a7b1111"
+    },
+    "VNQ": {
+      "file": "VNQ.csv",
+      "sha256": "ce043294616ca8cb7b1f8ed5ab967f9ce766578c19ac99209019379906f56e40"
+    },
+    "TLT": {
+      "file": "TLT.csv",
+      "sha256": "6da31d030f34dfb74c4452969fb682f2a03de433569d16a8a49ee839d214b64c"
+    },
+    "IEF": {
+      "file": "IEF.csv",
+      "sha256": "071a3b787389534d0c1885a24122bb35426791e1acf98aedbd5fdad8e5f0fcab"
+    },
+    "LQD": {
+      "file": "LQD.csv",
+      "sha256": "0df57b781273a456103197dd5d4dcf882b6d80a96f73b4521f8c8e45caadacde"
+    },
+    "HYG": {
+      "file": "HYG.csv",
+      "sha256": "48b8798ef92a9480d31b14e4d46e1826cef9c7669b9b4da1222b3fac96cc2c9d"
+    },
+    "GLD": {
+      "file": "GLD.csv",
+      "sha256": "fd02eb50260d2686542c13064997cf0084b29784763bd935ea45e40f64054f25"
+    },
+    "SLV": {
+      "file": "SLV.csv",
+      "sha256": "58a96ba65dd1c23f9e160b5a96c35aa6c64600a4e01b1a9bf20fd3658e92ac1e"
+    },
+    "DBC": {
+      "file": "DBC.csv",
+      "sha256": "a474ad7425814d33db7b673ebed972bc750e0052dc1404b57be1d3e7c70c6553"
+    },
+    "USO": {
+      "file": "USO.csv",
+      "sha256": "a752689b406484ee4db810d7ab2ab5993c324e5a7e0afc18ed485644ac1bc238"
+    },
+    "^IRX": {
+      "file": "IRX.csv",
+      "sha256": "b1facab578000708e3414bbb42ec513368d56172a2bab543d0289e62af64b9af"
+    }
+  },
+  "archive_sha256": {
+    "prices.parquet": "602c1c4721de3362a2fac1f7b44f0ad7b9efd813d116f30eb438e4609b469bdc",
+    "members.parquet": "dafd6ff72924270536978ebbfce32e91f1ece15e952093ed774783d622539ecc",
+    "no_trade_days.csv": "e6ce9efaeea91b3e3e8198a6a3b20bf56d217e82fe83c83b133fab27492de2f1"
+  },
+  "frozen": [
+    {
+      "key": "etf/daily/sell/up/any/h13",
+      "label": "Daily sell setup, uptrend, hold 13 days",
+      "role": "near-miss",
+      "rule": {
+        "universe": "etf",
+        "bars": "daily",
+        "side": "sell",
+        "trend": "up",
+        "perfection": "any",
+        "hold": 13,
+        "lag": 4,
+        "count": 9
+      },
+      "development": {
+        "sharpe": 0.47406642740371435,
+        "bench_sharpe": 0.44820499816415127,
+        "alpha": 0.022586016134406053,
+        "alpha_low": -0.004786081647797995,
+        "alpha_high": 0.04727794186641145,
+        "volatility": 0.07788761163844168,
+        "exposure": 0.4313343923749007,
+        "positive_share": 0.6538461538461539
+      },
+      "stable": false
+    },
+    {
+      "key": "etf/daily/buy/any/any/h9",
+      "label": "Daily buy setup, hold 9 days",
+      "role": "reference",
+      "rule": {
+        "universe": "etf",
+        "bars": "daily",
+        "side": "buy",
+        "trend": "any",
+        "perfection": "any",
+        "hold": 9,
+        "lag": 4,
+        "count": 9
+      },
+      "development": {
+        "sharpe": -0.1431541229356817,
+        "bench_sharpe": 0.44820499816415127,
+        "alpha": -0.04176419103039031,
+        "alpha_low": -0.07280742451138268,
+        "alpha_high": -0.012330718974377562,
+        "volatility": 0.10615450849567479,
+        "exposure": 0.2251389992057188,
+        "positive_share": 0.2692307692307692
+      },
+      "stable": false
+    },
+    {
+      "key": "etf/weekly/buy/any/any/h9",
+      "label": "Weekly buy setup, hold 9 weeks",
+      "role": "reference",
+      "rule": {
+        "universe": "etf",
+        "bars": "weekly",
+        "side": "buy",
+        "trend": "any",
+        "perfection": "any",
+        "hold": 9,
+        "lag": 4,
+        "count": 9
+      },
+      "development": {
+        "sharpe": 0.11376753060822012,
+        "bench_sharpe": 0.44820499816415127,
+        "alpha": -0.014400174478949387,
+        "alpha_low": -0.05232734785790722,
+        "alpha_high": 0.023272862818612357,
+        "volatility": 0.10836170941749348,
+        "exposure": 0.18995234312946785,
+        "positive_share": 0.6666666666666666
+      },
+      "stable": false
+    },
+    {
+      "key": "stock/weekly/buy/up/any/h4",
+      "label": "Weekly buy setup, uptrend, hold 4 weeks",
+      "role": "near-miss",
+      "rule": {
+        "universe": "stock",
+        "bars": "weekly",
+        "side": "buy",
+        "trend": "up",
+        "perfection": "any",
+        "hold": 4,
+        "lag": 4,
+        "count": 9
+      },
+      "development": {
+        "sharpe": 0.5458723099050352,
+        "bench_sharpe": 0.5587146336237864,
+        "alpha": 0.010507856896361207,
+        "alpha_low": -0.003301227539787658,
+        "alpha_high": 0.02370404749317651,
+        "volatility": 0.03127111868740733,
+        "exposure": 0.08471008737092932,
+        "positive_share": NaN
+      },
+      "stable": false
+    },
+    {
+      "key": "stock/daily/buy/any/any/h9",
+      "label": "Daily buy setup, hold 9 days",
+      "role": "reference",
+      "rule": {
+        "universe": "stock",
+        "bars": "daily",
+        "side": "buy",
+        "trend": "any",
+        "perfection": "any",
+        "hold": 9,
+        "lag": 4,
+        "count": 9
+      },
+      "development": {
+        "sharpe": 0.2544967201441056,
+        "bench_sharpe": 0.5587146336237864,
+        "alpha": -0.04882691094658616,
+        "alpha_low": -0.09739602522788245,
+        "alpha_high": 0.0012493628589643974,
+        "volatility": 0.21442130253534575,
+        "exposure": 0.8254467831612392,
+        "positive_share": 0.4464487034949267
+      },
+      "stable": false
+    },
+    {
+      "key": "stock/weekly/buy/any/any/h9",
+      "label": "Weekly buy setup, hold 9 weeks",
+      "role": "reference",
+      "rule": {
+        "universe": "stock",
+        "bars": "weekly",
+        "side": "buy",
+        "trend": "any",
+        "perfection": "any",
+        "hold": 9,
+        "lag": 4,
+        "count": 9
+      },
+      "development": {
+        "sharpe": 0.4228267005411629,
+        "bench_sharpe": 0.5587146336237864,
+        "alpha": -0.017026276415360243,
+        "alpha_low": -0.06164412702610816,
+        "alpha_high": 0.034779394853795616,
+        "volatility": 0.23841451274764755,
+        "exposure": 0.80422954725973,
+        "positive_share": 0.615866388308977
+      },
+      "stable": false
+    }
+  ]
+}
