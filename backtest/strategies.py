@@ -216,3 +216,34 @@ class TD9:
         changes = pd.DataFrame(sleeves).reindex(columns=panel.symbols)
         held = changes.reindex(panel.days).ffill().fillna(0.0) / len(panel.symbols)
         return on(held, panel.days.isin(changes.index))
+
+
+@dataclass(frozen=True)
+class Optimized:
+    """Weights from a skfolio portfolio optimizer refit on the trailing `window` sessions at each decision.
+
+    `estimator` is any skfolio optimization estimator, for example `HierarchicalRiskParity()`,
+    `MeanRisk()` (minimum variance), `RiskBudgeting()` or `NestedClustersOptimization()`; each
+    decision fits a fresh clone on the daily returns of the symbols with a complete window. Symbols
+    without one hold nothing; with fewer than two, the decision holds cash.
+    """
+    estimator: object
+    window: int = 252
+    every: str = "month"
+
+    def weights(self, panel: Panel) -> pd.DataFrame:
+        from sklearn.base import clone
+
+        returns = panel.returns()
+        out = pd.DataFrame(np.nan, index=panel.days, columns=panel.symbols)
+        for i in np.flatnonzero(decision_days(panel.days, self.every)):
+            out.iloc[i] = 0.0
+            if i + 1 < self.window:
+                continue
+            sample = returns.iloc[i + 1 - self.window:i + 1]
+            sample = sample.loc[:, sample.notna().all()]
+            if sample.shape[1] < 2:
+                continue
+            fitted = clone(self.estimator).fit(sample)
+            out.iloc[i] = pd.Series(fitted.weights_, index=sample.columns).reindex(panel.symbols, fill_value=0.0)
+        return out

@@ -5,3 +5,5 @@ exchange-calendars==4.13.4
 arch==9.0.0
 scikit-learn==1.10.0
 skfolio==1.15.10
+vectorbt==1.0.0
+plotly==6.0.1
