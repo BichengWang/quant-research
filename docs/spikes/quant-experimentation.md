@@ -28,6 +28,8 @@ Treat this as a shortlist for specific experiments, not a dependency list. Prefe
 
 **Adoption test:** Name the experiment a tool enables, run it on the same frozen inputs as a local baseline, and keep it only if it adds useful evidence or solves a measured bottleneck. Check licenses and data rights before distributing a dependency or publishing results.
 
+**Adopted (December 2026):** The shared-capital portfolio engine in [`backtest/`](../../backtest/) takes four of these, each for something the local engine could not check alone. exchange_calendars checks panels against NYSE sessions. VectorBT replays the same target weights independently and matches the local equity curve to 1e-14 when the cost models agree. skfolio supplies the portfolio optimizers and the combinatorial purged and walk-forward splits. Freqtrade's lookahead approach re-runs every strategy on truncated panels. It adds [arch](https://github.com/bashtage/arch) for Hansen's SPA test and the stationary bootstrap. The core `quant_research` engine stays standard-library.
+
 ## Worked example: TradingView parity for TD9
 
 Port only the rules in [`td9.py`](../../quant_research/td9.py) to native [Pine v6](https://www.tradingview.com/pine-script-docs/concepts/strategies/): nine qualifying comparisons with the adjusted close four bars back, with equality breaking the count. This is Setup, not the full Sequential Countdown. The spike does not implement or run the Pine port.
