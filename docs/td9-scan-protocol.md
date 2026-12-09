@@ -45,6 +45,19 @@
 
 Written on December 8, 2026, after the development results and before any holdout return was computed. No rule in either universe passed all five development gates, and none passed more than three, so the holdout would have tested only the reference arms. To also test the most promising TD9 rule, the holdout adds one **near-miss** arm per universe: the rule that passed the most development gates, ties broken by development alpha. It faces the same holdout gates. The development stage was rerun with this one change to write the arms into `frozen.json`; its grid of 162 rules came out byte-identical.
 
+## Follow-up on pre-1995 data
+
+Written on December 9, 2026, after the holdout and before any pre-1995 return was computed. The holdout used up the 2015–2026 data. The scan's only lead was the plain weekly buy setup: on stocks it was followed by positive 9-week excess returns in both periods, and on ETFs it had a positive edge in both periods on 10 of 14 US equity ETFs. No TD9 study in this repository has used data before 1993 (the index) or 1995 (stocks), so that data serves as a second, earlier holdout for this one rule. Nothing else from the grid is tested.
+
+- **Inputs.** The S&P 500 price index (^GSPC, no dividends) from Yahoo, December 30, 1927 through December 31, 1992, the month before SPY listed, frozen with its SHA-256 hash; ^IRX from its first day. Stocks: the same archive's adjusted closes from January 1968 and its point-in-time members from the first roster (January 2, 1970) through December 31, 1994, on the ^GSPC session calendar.
+- **Rule.** Unchanged from the scan: the weekly TD9 buy setup (lag 4, count 9) after 40 weeks of history, bought at the next session's close and sold at the close of the first session 9 weeks after the entry week.
+- **Tests.**
+  1. *Index signal.* Each setup's 9-week price return minus the mean 9-week return of an entry in every week of the sample. Passes if the mean is positive and fewer than 5% of 10,000 random sets of the same number of weekly entries (seed 41) have a mean at least as high.
+  2. *Index overlay, 1960–1992* (when the T-bill series exists). Hold the index at 1× and at 2× for the 9 weeks after each setup, borrowing at the T-bill and paying 2 bp per side on each change. Passes if its alpha against the 1× hold has a 95% interval above zero (the scan's bootstrap) and its Sharpe is above the 1× hold's.
+  3. *Stock signal.* Each setup on an index member: the stock's 9-week return minus the equal-weight member benchmark's over the same sessions. Passes if the mean is positive with a 95% interval above zero, from 2,000 resamples of signal weeks (seed 41).
+  4. *Stock book.* The scan's pooled book (K = 20, 5 bp a side) over 1970–1994. Passes if its alpha interval is above zero and its Sharpe is above the equal-weight benchmark's.
+- **Verdict.** The weekly buy setup has an edge if tests 1 and 3 pass. It is a strategy worth trading only if test 2 or test 4 also passes.
+
 ## Execution and proof
 
 1. `experiments/td9_scan/study.py` and `test_study.py`. Tests cover setup counting against the engine's TD9 counter, future-price invariance of signals and filters, the development stage never reading a price after 2014, trade extension and weekly exits across holidays, pooled weights and costs, and the bootstrap.

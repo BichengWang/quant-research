@@ -1,0 +1,85 @@
+{
+  "protocol": "docs/td9-scan-protocol.md#follow-up-on-pre-1995-data",
+  "inputs": {
+    "^GSPC": {
+      "file": "GSPC.csv",
+      "sha256": "bffed30e021788125563d151c6e9cc20d99e0e8cf1f2d8a371aaf2fbbc988653",
+      "first": "1927-12-30",
+      "last": "1994-12-30"
+    },
+    "^IRX": {
+      "file": "IRX.csv",
+      "sha256": "2db5882f636adfc70440d9b19e9f6bd338f1e6e40c31934b6245f2098fbf3d4d",
+      "first": "1960-01-04",
+      "last": "1994-12-30"
+    }
+  },
+  "archive_sha256": {
+    "prices.parquet": "602c1c4721de3362a2fac1f7b44f0ad7b9efd813d116f30eb438e4609b469bdc",
+    "members.parquet": "dafd6ff72924270536978ebbfce32e91f1ece15e952093ed774783d622539ecc",
+    "no_trade_days.csv": "e6ce9efaeea91b3e3e8198a6a3b20bf56d217e82fe83c83b133fab27492de2f1"
+  },
+  "tests": {
+    "index_signal": {
+      "events": 32,
+      "weeks": 3343,
+      "mean_excess": 0.012962985356126874,
+      "median_excess": 0.028753903351429355,
+      "hit_rate": 0.59375,
+      "mean_9_week_return": 0.011804413586039873,
+      "p_value": 0.1895,
+      "first_signal": "1929-11-25"
+    },
+    "index_overlay": {
+      "sessions": 8303,
+      "sharpe": 0.10659803213672549,
+      "bench_sharpe": 0.05141930032314354,
+      "alpha": 0.009395173398390097,
+      "beta": 1.1290703311194923,
+      "excess_return": 0.017476681232804415,
+      "volatility": 0.16394937957567882,
+      "cagr": 0.06908775879917606,
+      "bench_cagr": 0.06208029520686997,
+      "max_drawdown": 0.6341633744335813,
+      "bench_max_drawdown": 0.4820359290935843,
+      "exposure": 1.0735878598097073,
+      "turnover": 0.8498133204865711,
+      "alpha_low": -0.00808058042374791,
+      "alpha_high": 0.02523305968387485
+    },
+    "stock_signal": {
+      "events": 7201,
+      "signal_weeks": 971,
+      "mean_excess": 0.0020074281211641355,
+      "median_excess": -0.0011904526322613213,
+      "hit_rate": 0.49507012914872933,
+      "mean_low": -0.001959049867779691,
+      "mean_high": 0.006240423762581574
+    },
+    "stock_book": {
+      "sessions": 6319,
+      "sharpe": 0.697304250291731,
+      "bench_sharpe": 0.5121219581999652,
+      "alpha": 0.03876252952187271,
+      "beta": 0.8104373296826444,
+      "excess_return": 0.09847920129983848,
+      "volatility": 0.14122845409107684,
+      "cagr": 0.1715903318952834,
+      "bench_cagr": 0.14233993129165556,
+      "max_drawdown": 0.3639753383914006,
+      "bench_max_drawdown": 0.4378264673224318,
+      "exposure": 0.8342934008545655,
+      "turnover": 15.8114470227826,
+      "alpha_low": 0.0017675449831068494,
+      "alpha_high": 0.07760949240437309
+    }
+  },
+  "passed": {
+    "index_signal": false,
+    "index_overlay": false,
+    "stock_signal": false,
+    "stock_book": true
+  },
+  "edge": false,
+  "strategy": false
+}
