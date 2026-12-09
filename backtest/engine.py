@@ -114,20 +114,22 @@ def run(panel: Panel, weights: pd.DataFrame, execution: Execution = Execution(),
     mark = np.full(n, np.nan)
     previous = None
     wiped = None
-    trades: list[tuple] = []
+    trades: list[tuple] = []  # per session with orders: (session, symbol indices, shares, prices, costs)
     rows: list[tuple] = []  # (cash, equity, return, turnover)
     held_rows, mark_rows = [], []
 
     earlier = np.flatnonzero(decided[:first])
     pending = int(earlier[-1]) if len(earlier) else None
 
-    def trade(i, j, quantity, price):
+    def trade(i, which, quantity, price):
+        """Fill `quantity` shares of each symbol in `which` at `price`; return the value traded."""
         nonlocal cash
-        cost = x.fee + x.fee_bps / 1e4 * abs(quantity) * price
-        cash -= quantity * price + cost
-        held[j] += quantity
-        trades.append((days[i], symbols[j], quantity, price, cost))
-        return abs(quantity) * price
+        value = np.abs(quantity) * price
+        cost = x.fee + x.fee_bps / 1e4 * value
+        cash -= quantity @ price + cost.sum()
+        held[which] += quantity
+        trades.append((i, which, quantity, price, cost))
+        return value.sum()
 
     for i in range(first, stop):
         day = days[i]
@@ -144,9 +146,10 @@ def run(panel: Panel, weights: pd.DataFrame, execution: Execution = Execution(),
         cash += held @ dividends[i]
         traded = 0.0
 
-        for j in np.flatnonzero((final_bar < i) & (held != 0)):
-            slip = x.slippage + x.slippage_bps / 1e4 * mark[j]
-            traded += trade(i, j, -held[j], mark[j] - slip if held[j] > 0 else mark[j] + slip)
+        gone = np.flatnonzero((final_bar < i) & (held != 0))
+        if len(gone):
+            slip = x.slippage + x.slippage_bps / 1e4 * mark[gone]
+            traded += trade(i, gone, -held[gone], mark[gone] - np.sign(held[gone]) * slip)
 
         tradable = np.isfinite(opens[i]) & np.isfinite(closes[i])
         at_open = np.where(tradable, opens[i], mark)
@@ -167,11 +170,14 @@ def run(panel: Panel, weights: pd.DataFrame, execution: Execution = Execution(),
             if band:
                 keep = (np.abs(w - current) < band) & ~((w == 0) & (held != 0))
                 goal = np.where(keep, held, goal)
-            for j in np.flatnonzero(goal != held):
-                quantity = goal[j] - held[j]
-                if quantity < 0 and sell[j] <= 0:
+            which = np.flatnonzero(goal != held)
+            if len(which):
+                quantity = goal[which] - held[which]
+                price = np.where(quantity > 0, buy[which], sell[which])
+                if (price <= 0).any():
+                    j = which[np.argmax(price <= 0)]
                     raise ValueError(f"{day.date()}: {symbols[j]} sells at a nonpositive price after slippage")
-                traded += trade(i, j, quantity, buy[j] if quantity > 0 else sell[j])
+                traded += trade(i, which, quantity, price)
         pending = i if decided[i] else None
 
         mark = np.where(np.isfinite(closes[i]), closes[i], mark)
@@ -192,8 +198,19 @@ def run(panel: Panel, weights: pd.DataFrame, execution: Execution = Execution(),
         shares=pd.DataFrame(held_rows, index=index, columns=panel.symbols),
         marks=pd.DataFrame(mark_rows, index=index, columns=panel.symbols),
         turnover=turnover_col.rename("turnover"),
-        trades=pd.DataFrame(trades, columns=["day", "symbol", "shares", "price", "cost"]),
+        trades=trade_frame(trades, days, symbols),
         benchmark=benchmark_returns(panel, benchmark, index), capital=x.capital, wiped_out=wiped)
+
+
+def trade_frame(trades: list[tuple], days: pd.DatetimeIndex, symbols: np.ndarray) -> pd.DataFrame:
+    columns = ["day", "symbol", "shares", "price", "cost"]
+    if not trades:
+        return pd.DataFrame(columns=columns)
+    sessions, which, quantity, price, cost = zip(*trades)
+    return pd.DataFrame({
+        "day": days[np.repeat(sessions, [len(w) for w in which])],
+        "symbol": symbols[np.concatenate(which)], "shares": np.concatenate(quantity),
+        "price": np.concatenate(price), "cost": np.concatenate(cost)})
 
 
 def benchmark_returns(panel: Panel, benchmark, index: pd.DatetimeIndex) -> pd.Series | None:
