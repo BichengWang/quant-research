@@ -3,7 +3,7 @@
 `weights(panel)` returns a frame indexed by the panel's sessions with one column per symbol. A
 row is a decision made with data through that session's close and trades at the next open (see
 `backtest.engine.run`); NaN rows keep the current holdings. Strategies must use only data up to
-each row's date.
+each row's date; `backtest.validation.lookahead` checks that by replaying on truncated panels.
 
 Rebalance schedules decide at the last session of each period, so trades land on the first
 session of the next one.
