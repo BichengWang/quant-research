@@ -1,0 +1,6 @@
+key,label,instruments,spearman,top_third_holdout_edge,bottom_third_holdout_edge,positive_share_holdout
+etf/daily/sell/up/any/h13,"Daily sell setup, uptrend, hold 13 days",26,-0.0830769,-0.0317905,-0.0266902,0.269231
+etf/daily/buy/any/any/h9,"Daily buy setup, hold 9 days",26,-0.0352137,0.0825726,0.104212,0.653846
+etf/weekly/buy/any/any/h9,"Weekly buy setup, hold 9 weeks",8,0.809524,0.331154,-0.0599579,0.625
+stock/daily/buy/any/any/h9,"Daily buy setup, hold 9 days",432,0.0655929,0.0244319,-0.028947,0.518519
+stock/weekly/buy/any/any/h9,"Weekly buy setup, hold 9 weeks",152,0.0130571,0.16182,0.16223,0.710526
