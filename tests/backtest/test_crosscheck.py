@@ -9,22 +9,8 @@ from backtest.engine import Execution, run
 from backtest.strategies import CrossSectionalMomentum, Optimized
 from backtest.sweep import grid, sweep
 from backtest.validation import lookahead
-from quant_research.market import Bar
+from tests.backtest.synthetic import walks
 from tests.optimizer.synthetic import sessions
-
-
-def walks(days, symbols, seed, *, dividends=False):
-    """Random walks with overnight gaps; quarterly dividends only when asked."""
-    rng = np.random.default_rng(seed)
-    out = {}
-    for k, symbol in enumerate(symbols):
-        price, bars = 40.0 + 10 * k, []
-        for i, day in enumerate(days):
-            opening = price * (1 + rng.normal(0, 0.005))
-            price = opening * (1 + rng.normal(0.0003, 0.01 * (k + 1)))
-            bars.append(Bar(day, opening, price, price, 0.2 if dividends and i % 63 == 30 else 0.0))
-        out[symbol] = bars
-    return out
 
 
 class VectorbtTests(TestCase):

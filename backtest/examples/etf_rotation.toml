@@ -1,0 +1,63 @@
+# Which ETF allocation rule earned the most per unit of risk from 2008, judged on 2008-2019 and
+# checked on 2020 onward?  Run from the repository root:
+#   python -m backtest run backtest/examples/etf_rotation.toml --output-dir data/experiments/etf-rotation
+name = "ETF allocation rules, 2008–2026"
+
+[data]
+symbols = ["SPY", "QQQ", "IWM", "EFA", "EEM", "TLT", "IEF", "GLD"]
+data_dir = "data"                                  # data/{SYMBOL}.csv; or: snapshot = "path/to/snapshot"
+fetch = { start = "2005-01-01", end = "2026-12-04" }   # download only the files that are missing
+
+[backtest]
+start = "2008-01-02"         # earlier history only warms up the signals
+end = "2026-12-04"
+holdout = "2020-01-02"       # the pick is made on sessions before this date
+benchmark = "SPY"            # compared with its dividend-adjusted buy-and-hold
+
+[execution]                  # backtest.engine.Execution
+capital = 100000.0
+fee = 1.0                    # dollars per order
+slippage = 0.01              # dollars per share
+fee_bps = 1.0                # basis points of traded value
+
+[validation]
+pbo_splits = 16
+cpcv = { folds = 8, test_folds = 2, purge = 21, embargo = 5 }
+walk_forward = { train = 756, test = 126 }
+spa_reps = 1000
+bootstrap_reps = 2000
+lookahead_cutoffs = 8
+
+# Each [[strategy]] is a backtest.strategies class; a list in `params` is a grid to search.
+[[strategy]]
+kind = "FixedWeights"
+name = "Equal weight"
+
+[[strategy]]
+kind = "CrossSectionalMomentum"
+name = "Dual momentum"
+params = { lookback = [63, 126, 252], skip = [0, 21], top = [1, 2, 3] }
+
+[[strategy]]
+kind = "TrendFilter"
+params = { lookback = [100, 200] }
+
+[[strategy]]
+kind = "TimeSeriesMomentum"
+params = { lookback = [126, 252], long_only = [true, false] }
+
+[[strategy]]
+kind = "InverseVolatility"
+params = { window = [21, 63] }
+
+[[strategy]]
+kind = "Optimized"
+name = "Hierarchical risk parity"
+estimator = "HierarchicalRiskParity"
+params = { window = 252 }
+
+[[strategy]]
+kind = "VolatilityTarget"
+name = "Equal weight at 10% volatility"
+inner = { kind = "FixedWeights" }
+params = { target = 0.10 }

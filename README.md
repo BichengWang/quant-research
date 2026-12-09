@@ -149,6 +149,19 @@ result.summary()   # CAGR, Sharpe, Sortino, drawdown, alpha, beta, turnover, exp
 
 The lookahead check compares every decision before each cutoff and, on the cutoff itself, the decisions both runs make: a truncated panel cannot know whether the week or month continues. `optimizer` takes its deflated Sharpe from here.
 
+### Run an experiment
+
+An experiment file names the data, every strategy with its parameter grid, the costs, a holdout date and the checks; [`backtest/examples/etf_rotation.toml`](backtest/examples/etf_rotation.toml) shows every option.
+
+```sh
+uv run --no-project --python 3.13 --with-requirements backtest/requirements.txt \
+  python -m backtest run backtest/examples/etf_rotation.toml --output-dir data/experiments/etf-rotation
+```
+
+The run downloads missing price files, stops if one setting of any strategy changes a decision on a truncated panel, replays every setting from cash in parallel, picks the best Sharpe before the holdout, runs the checks above on those training sessions, and reports the pick after the holdout. The output directory gets the standard `report.html`, `summary.csv` (every setting, with training and holdout Sharpe), `returns.csv`, the pick's `equity.csv` and `trades.csv`, `validation.json`, `equity.png`, and `manifest.json` with the experiment file's hash, the code revision, each price file's SHA-256 and the library versions.
+
+The example tries 29 settings of 7 allocation rules on 8 ETFs and takes about 10 seconds. With data through 2026-12-04 it picked hierarchical risk parity (training Sharpe 0.89, deflated Sharpe 0.95), which then had a Sharpe of 0.44 from 2020 against SPY's 0.76. The probability of backtest overfitting was 0.52 and the SPA p-value 0.81: no setting beat SPY after the search.
+
 ## Tune hyperparameters
 
 [`optimizer/`](optimizer/) holds every tuning job, kept apart from the engine because it needs NumPy and Optuna (`pip install -r optimizer/requirements.txt`). Each subcommand has one module of the same name (`td9.py`, `pairs.py`, `timed.py`); `universe.py` holds the frozen roster and train/holdout split they share, `fast.py` replays ratio sizing with the engine's fill arithmetic in a few hundred microseconds per run (its tests check it against `engine.backtest`), and `timed_report.py` writes the standard report of a `timed` run.

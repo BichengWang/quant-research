@@ -15,12 +15,17 @@ _job: dict = {}
 
 
 def grid(kind, **options) -> dict[str, Strategy]:
-    """Every combination of `options` (name -> list of values) as `kind(**combination)`, keyed by its settings."""
-    names = list(options)
+    """Every combination of `options` as `kind(**combination)`, keyed by the settings that vary.
+
+    A list is a set of values to try; anything else is passed as is. A grid with nothing to vary has
+    one entry, keyed by the empty string.
+    """
+    choices = {k: v if isinstance(v, list) else [v] for k, v in options.items()}
+    varying = [k for k, v in choices.items() if len(v) > 1]
     out = {}
-    for values in product(*(options[n] for n in names)):
-        settings = dict(zip(names, values))
-        out[", ".join(f"{k}={v}" for k, v in settings.items())] = kind(**settings)
+    for values in product(*choices.values()):
+        settings = dict(zip(choices, values))
+        out[", ".join(f"{k}={settings[k]}" for k in varying)] = kind(**settings)
     return out
 
 
@@ -37,7 +42,7 @@ def _replay(item):
 
 
 def sweep(panel: Panel, strategies: Mapping[str, Strategy], execution: Execution = Execution(), *,
-          start=None, end=None, benchmark: str | None = None, workers: int | None = None
+          start=None, end=None, benchmark: str | pd.Series | None = None, workers: int | None = None
           ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Daily returns (sessions × strategies) and one summary row per strategy.
 
