@@ -1,0 +1,477 @@
+<!doctype html>
+<!-- Generated from docs/spikes/new-strategies.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which newer strategies still work out of sample? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Which newer strategies still work out of sample?</h1>
+      </header>
+<p><strong>One of six passed. Holding ether only while it closed above its 50-day average had a net Sharpe ratio of 0.96 from December 2017 to November 2026, against 0.50 for holding ether throughout, and cut the worst drawdown from 94% to 58%.</strong> Holding a 7–10-year Treasury ETF (IEF) over the last three sessions of each month came next: a Sharpe of 0.73 since 2019, while holding IEF lost money. It missed the multiple-testing bar by the narrowest possible margin. A 2025 rule that front-runs 60/40 rebalancing earned a Sharpe of 0.11 after its paper's sample. IBS and RSI(2) on sector ETFs stayed positive but trailed holding the sectors, and the S&amp;P 500 daytime-reversal deciles earned nothing. Each strategy was tested only on data its authors had not used, or on instruments it had never been run on, with every rule fixed before any of its returns was computed (<a href="https://github.com/BichengWang/quant-research/blob/main/docs/new-strategies-protocol.md">protocol</a>).</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#the-answer">The answer</a></li>
+          <li><a href="#return-risk-and-trading">Return, risk and trading</a></li>
+          <li><a href="#before-the-test-windows">Before the test windows</a></li>
+          <li><a href="#by-year">By year</a></li>
+          <li><a href="#using-the-two-survivors">Using the two survivors</a></li>
+          <li><a href="#how-the-test-worked">How the test worked</a></li>
+          <li><a href="#reproduce">Reproduce</a></li>
+          <li><a href="#coverage-and-limits">Coverage and limits</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+<p><img src="test.png" alt="Growth of $1 in excess of T-bills for each strategy over its own test window, after costs, with holding the same instruments in gray for the four timing rules." /></p>
+<h2 id="the-answer">The answer</h2>
+<p>Sharpe ratios are on daily returns in excess of the 13-week T-bill, net of costs, over each strategy's own test window, which ends on November 30, 2026. The interval is a 95% circular block bootstrap; the p-value is the share of bootstrap draws at or below zero, adjusted with Holm's method for the six tests. A strategy <em>works</em> if its adjusted p-value is below 0.05, it stays positive at twice the costs and one session late, and a timing rule beats holding what it trades. It is <em>promising</em> if it passes all of that except the adjustment, with its unadjusted interval above zero. <a href="metrics.csv" download="">Download every case (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Strategy</th>
+<th scope="col">Test window</th>
+<th style="text-align:right" scope="col">Net Sharpe</th>
+<th style="text-align:right" scope="col">95% interval</th>
+<th style="text-align:right" scope="col">Holm p</th>
+<th style="text-align:right" scope="col">2× costs</th>
+<th style="text-align:right" scope="col">One session late</th>
+<th style="text-align:right" scope="col">Holding the same</th>
+<th scope="col">Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ether above its 50-day average</td>
+<td>Dec 2017 – Nov 2026</td>
+<td style="text-align:right">0.96</td>
+<td style="text-align:right">0.20 to 1.60</td>
+<td style="text-align:right">0.042</td>
+<td style="text-align:right">0.93</td>
+<td style="text-align:right">1.02</td>
+<td style="text-align:right">0.50</td>
+<td>Works</td>
+</tr>
+<tr>
+<td>IEF over each month's last 3 sessions</td>
+<td>Jan 2019 – Nov 2026</td>
+<td style="text-align:right">0.73</td>
+<td style="text-align:right">0.10 to 1.36</td>
+<td style="text-align:right">0.050</td>
+<td style="text-align:right">0.53</td>
+<td style="text-align:right">0.51</td>
+<td style="text-align:right">−0.23</td>
+<td>Promising</td>
+</tr>
+<tr>
+<td>RSI(2) on 9 sector ETFs</td>
+<td>Jan 2015 – Nov 2026</td>
+<td style="text-align:right">0.52</td>
+<td style="text-align:right">0.05 to 1.09</td>
+<td style="text-align:right">0.058</td>
+<td style="text-align:right">0.45</td>
+<td style="text-align:right">0.51</td>
+<td style="text-align:right">0.63</td>
+<td>Failed</td>
+</tr>
+<tr>
+<td>IBS on 9 sector ETFs</td>
+<td>Jan 2015 – Nov 2026</td>
+<td style="text-align:right">0.48</td>
+<td style="text-align:right">−0.06 to 0.95</td>
+<td style="text-align:right">0.11</td>
+<td style="text-align:right">0.26</td>
+<td style="text-align:right">0.46</td>
+<td style="text-align:right">0.63</td>
+<td>Failed</td>
+</tr>
+<tr>
+<td>Front-running 60/40 rebalancers</td>
+<td>Mar 2023 – Nov 2026</td>
+<td style="text-align:right">0.11</td>
+<td style="text-align:right">−0.83 to 0.98</td>
+<td style="text-align:right">0.80</td>
+<td style="text-align:right">−0.17</td>
+<td style="text-align:right">0.06</td>
+<td style="text-align:right">—</td>
+<td>Failed</td>
+</tr>
+<tr>
+<td>S&amp;P 500 daytime-reversal deciles</td>
+<td>Jan 2018 – Nov 2026</td>
+<td style="text-align:right">−0.02</td>
+<td style="text-align:right">−0.63 to 0.63</td>
+<td style="text-align:right">0.80</td>
+<td style="text-align:right">−0.20</td>
+<td style="text-align:right">−0.06</td>
+<td style="text-align:right">—</td>
+<td>Failed</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Ether's trend rule worked on a coin it was never tested on.</strong> It is the bitcoin rule from <a href="https://ideas.repec.org/a/bla/finmgt/v50y2021i1p107-137.html">Detzel et al. (2021)</a>, which had the highest Sharpe in the <a href="../sharpe-scan/index.html">Sharpe scan</a>, carried over unchanged. It held ether about half the time, paid 1.8% a year in costs, and earned a positive Sharpe in eight of nine years; 2022 was the exception (−0.68). Its best years, 2020 and 2021 (2.24 and 1.52), carry much of the total. Ether and bitcoin move together, so this extends the bitcoin result rather than confirming it independently.</li>
+<li><strong>Month-end Treasuries earned their return in 14% of the sessions.</strong> The rule held IEF for three sessions a month and earned 1.8% a year over T-bills at 2.4% volatility, while holding IEF throughout lost 1.7% a year through the 2020–2023 bond sell-off. Seven of its eight years were positive. Its raw p-value was 0.010, 20 of 2,000 bootstrap draws; Holm's adjustment multiplied it by five to exactly 0.050, and the bar was below 0.05. One draw fewer at or below zero would have passed it.</li>
+<li><strong>The rebalancing rule replicated, then faded.</strong> On ETFs in the paper's own years it had a gross Sharpe of 0.94, close to the 1.11 the paper reports with futures. After the paper's sample ended it earned 0.40 before costs and 0.11 after, and lost money at twice the costs. 44 months is short: the interval reaches 0.98, so a true Sharpe near the paper's is not ruled out, but nothing here supports it.</li>
+<li><strong>Liquidity provision on sector ETFs still paid, but less than owning the sectors.</strong> IBS and RSI(2) had 20% and 12% of capital invested on average and earned Sharpe ratios of 0.48 and 0.52, below the 0.63 of holding the nine sectors. In 1999–2014 both beat holding (0.80 and 0.61 against 0.37), which was a period with two bear markets. RSI(2)'s interval stays above zero.</li>
+<li><strong>Daytime reversals did not predict large-cap returns.</strong> The deciles earned a Sharpe of 0.10 in 2010–2017, inside the paper's own sample, and −0.02 after it. The paper's 0.92% a month came from all US stocks, small ones included.</li>
+</ul>
+<h2 id="return-risk-and-trading">Return, risk and trading</h2>
+<p>Test windows, net of costs, over the T-bill. Exposure is the average gross position as a share of capital. Turnover is the traded weight per year, counting each side. The break-even cost is the cost per side that would erase the return before costs.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Strategy</th>
+<th style="text-align:right" scope="col">Excess return</th>
+<th style="text-align:right" scope="col">Volatility</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Exposure</th>
+<th style="text-align:right" scope="col">Turnover / year</th>
+<th style="text-align:right" scope="col">Break-even cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ether above its 50-day average</td>
+<td style="text-align:right">55.2%</td>
+<td style="text-align:right">57.6%</td>
+<td style="text-align:right">57.6%</td>
+<td style="text-align:right">0.51</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">313 bp</td>
+</tr>
+<tr>
+<td>Ether held throughout</td>
+<td style="text-align:right">41.4%</td>
+<td style="text-align:right">83.3%</td>
+<td style="text-align:right">93.6%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>IEF over each month's last 3 sessions</td>
+<td style="text-align:right">1.8%</td>
+<td style="text-align:right">2.4%</td>
+<td style="text-align:right">3.1%</td>
+<td style="text-align:right">0.14</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">9.4 bp</td>
+</tr>
+<tr>
+<td>IEF held throughout</td>
+<td style="text-align:right">−1.7%</td>
+<td style="text-align:right">7.1%</td>
+<td style="text-align:right">29.5%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>RSI(2) on 9 sector ETFs</td>
+<td style="text-align:right">2.2%</td>
+<td style="text-align:right">4.3%</td>
+<td style="text-align:right">12.0%</td>
+<td style="text-align:right">0.12</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16 bp</td>
+</tr>
+<tr>
+<td>IBS on 9 sector ETFs</td>
+<td style="text-align:right">3.5%</td>
+<td style="text-align:right">7.3%</td>
+<td style="text-align:right">15.4%</td>
+<td style="text-align:right">0.20</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">6.4 bp</td>
+</tr>
+<tr>
+<td>9 sector ETFs held throughout</td>
+<td style="text-align:right">10.5%</td>
+<td style="text-align:right">16.6%</td>
+<td style="text-align:right">36.9%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>Front-running 60/40 rebalancers</td>
+<td style="text-align:right">0.6%</td>
+<td style="text-align:right">5.6%</td>
+<td style="text-align:right">7.7%</td>
+<td style="text-align:right">0.53</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">2.8 bp</td>
+</tr>
+<tr>
+<td>S&amp;P 500 daytime-reversal deciles</td>
+<td style="text-align:right">−0.1%</td>
+<td style="text-align:right">5.9%</td>
+<td style="text-align:right">23.0%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">4.5 bp</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Excess returns are arithmetic means of daily returns × 252. Compounded, $1 in ether's rule grew to $31.5 over T-bills (47% a year) and $1 held in ether to $1.78 (7% a year).</p>
+<p>The two survivors are barely related to the stock market or to each other. On their test windows, the daily correlation with SPY's excess return was 0.13 for ether's rule and 0.02 for month-end Treasuries, and 0.00 between them. IBS and RSI(2) on sectors had correlations of 0.60 and 0.45 with SPY. <a href="correlation.csv" download="">Download the correlations (CSV)</a></p>
+<h2 id="before-the-test-windows">Before the test windows</h2>
+<p>The same rules on the years before each test window: the papers' own samples for the rebalancing, month-end Treasury and daytime-reversal rules, and 1999–2014 for the sector rules. These are replication checks, not tests.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Strategy</th>
+<th scope="col">Window</th>
+<th style="text-align:right" scope="col">Net Sharpe</th>
+<th style="text-align:right" scope="col">Before costs</th>
+<th style="text-align:right" scope="col">One session late</th>
+<th style="text-align:right" scope="col">Holding the same</th>
+<th scope="col">Paper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IEF over each month's last 3 sessions</td>
+<td>Aug 2002 – Dec 2018</td>
+<td style="text-align:right">0.83</td>
+<td style="text-align:right">1.03</td>
+<td style="text-align:right">0.47</td>
+<td style="text-align:right">0.55</td>
+<td>About 1 (Treasury notes, 1990–2018)</td>
+</tr>
+<tr>
+<td>Front-running 60/40 rebalancers</td>
+<td>Aug 2002 – Mar 17, 2023</td>
+<td style="text-align:right">0.74</td>
+<td style="text-align:right">0.94</td>
+<td style="text-align:right">−0.19</td>
+<td style="text-align:right">—</td>
+<td>1.11 (futures, 1997–2023)</td>
+</tr>
+<tr>
+<td>IBS on 9 sector ETFs</td>
+<td>Jan 1999 – Dec 2014</td>
+<td style="text-align:right">0.80</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">0.22</td>
+<td style="text-align:right">0.37</td>
+<td>—</td>
+</tr>
+<tr>
+<td>RSI(2) on 9 sector ETFs</td>
+<td>Oct 1999 – Dec 2014</td>
+<td style="text-align:right">0.61</td>
+<td style="text-align:right">0.68</td>
+<td style="text-align:right">0.68</td>
+<td style="text-align:right">0.37</td>
+<td>—</td>
+</tr>
+<tr>
+<td>S&amp;P 500 daytime-reversal deciles</td>
+<td>Jan 2010 – Dec 2017</td>
+<td style="text-align:right">0.10</td>
+<td style="text-align:right">0.41</td>
+<td style="text-align:right">0.04</td>
+<td style="text-align:right">—</td>
+<td>0.92% a month, all US stocks</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>The ETF versions match the papers where they should.</strong> IEF's month-end Sharpe of about 1 before costs and the rebalancing rule's 0.94 are close to the published figures, so the test windows measure the rules as published rather than a broken copy.</li>
+<li><strong>The rebalancing rule's edge lives in the first session.</strong> Applied one session late it lost money even in the paper's own years, so the rule needs a market-on-close order sized from prices a few minutes before the close.</li>
+</ul>
+<h2 id="by-year">By year</h2>
+<p>Net Sharpe ratio by calendar year in each test window; a dash means the year is outside it. <a href="yearly.csv" download="">Download every year (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Year</th>
+<th style="text-align:right" scope="col">Ether trend</th>
+<th style="text-align:right" scope="col">Month-end IEF</th>
+<th style="text-align:right" scope="col">RSI(2) sectors</th>
+<th style="text-align:right" scope="col">IBS sectors</th>
+<th style="text-align:right" scope="col">Rebalancing</th>
+<th style="text-align:right" scope="col">Daytime reversal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2015</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.73</td>
+<td style="text-align:right">−0.09</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>2016</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">1.57</td>
+<td style="text-align:right">1.07</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>2017</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">2.16</td>
+<td style="text-align:right">1.10</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>2018</td>
+<td style="text-align:right">0.17</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">−0.93</td>
+<td style="text-align:right">−0.99</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.79</td>
+</tr>
+<tr>
+<td>2019</td>
+<td style="text-align:right">0.49</td>
+<td style="text-align:right">1.64</td>
+<td style="text-align:right">1.10</td>
+<td style="text-align:right">−0.20</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">−0.14</td>
+</tr>
+<tr>
+<td>2020</td>
+<td style="text-align:right">2.24</td>
+<td style="text-align:right">1.85</td>
+<td style="text-align:right">−0.16</td>
+<td style="text-align:right">1.91</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.35</td>
+</tr>
+<tr>
+<td>2021</td>
+<td style="text-align:right">1.52</td>
+<td style="text-align:right">0.11</td>
+<td style="text-align:right">1.44</td>
+<td style="text-align:right">0.74</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.30</td>
+</tr>
+<tr>
+<td>2022</td>
+<td style="text-align:right">−0.68</td>
+<td style="text-align:right">0.97</td>
+<td style="text-align:right">−0.25</td>
+<td style="text-align:right">0.49</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.58</td>
+</tr>
+<tr>
+<td>2023</td>
+<td style="text-align:right">1.23</td>
+<td style="text-align:right">0.08</td>
+<td style="text-align:right">0.41</td>
+<td style="text-align:right">−0.29</td>
+<td style="text-align:right">0.79</td>
+<td style="text-align:right">−1.47</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align:right">0.44</td>
+<td style="text-align:right">0.94</td>
+<td style="text-align:right">0.33</td>
+<td style="text-align:right">1.40</td>
+<td style="text-align:right">0.46</td>
+<td style="text-align:right">−0.96</td>
+</tr>
+<tr>
+<td>2025</td>
+<td style="text-align:right">1.57</td>
+<td style="text-align:right">1.34</td>
+<td style="text-align:right">1.89</td>
+<td style="text-align:right">0.08</td>
+<td style="text-align:right">0.03</td>
+<td style="text-align:right">−1.73</td>
+</tr>
+<tr>
+<td>2026</td>
+<td style="text-align:right">0.77</td>
+<td style="text-align:right">−0.60</td>
+<td style="text-align:right">1.66</td>
+<td style="text-align:right">0.71</td>
+<td style="text-align:right">−0.67</td>
+<td style="text-align:right">1.20</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>2023 for the rebalancing rule starts on March 20, and 2026 ends on November 30.</p>
+<h2 id="using-the-two-survivors">Using the two survivors</h2>
+<ul>
+<li><strong>Ether's trend rule.</strong> At each UTC daily close, hold ether (or a spot ether ETF) if the close is above the average of the last 50 closes, otherwise hold cash. Expect long flat spells and a drawdown above 50% even with the rule. Its Sharpe of 0.96 is below bitcoin's 1.35 under the same rule in 2015–2026.</li>
+<li><strong>Month-end Treasuries.</strong> Buy IEF at the close four sessions before the month's last session and sell at the last session's close. The return is about 2% a year over T-bills, uncorrelated with stocks, and it fits a bond or cash sleeve better than a stand-alone account.</li>
+<li><strong>What not to take from this.</strong> Neither result is a forecast. Each rests on one test window of eight to nine years; one cleared the multiple-testing bar with an adjusted p-value of 0.042 and the other missed it by one bootstrap draw. The next evidence is the months after November 2026.</li>
+</ul>
+<h2 id="how-the-test-worked">How the test worked</h2>
+<p>The <a href="https://github.com/BichengWang/quant-research/blob/main/docs/new-strategies-protocol.md">protocol</a> fixed every rule, parameter, cost, window and gate and was committed before any of these returns was computed; the code and its tests were committed before the single run. Nothing was tuned, and nothing was rerun.</p>
+<ul>
+<li><strong>Why these six.</strong> The <a href="../indicator-evidence/index.html">indicator review</a> and later studies found that most classic signals faded after 2015, while short-horizon liquidity provision on index ETFs and bitcoin's trend still earned something here. Newer papers attribute predictable returns to institutional flows: month-end rebalancing of balanced funds (<a href="https://www.nber.org/papers/w33554">Harvey, Mazzoleni and Melone 2025</a>) and month-end demand for Treasuries (<a href="https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2019/12/17-19.Schwarz.pdf">Hartley and Schwarz 2019</a>). The FOMC-cycle and Treasury-auction effects were left out because published tests after their samples already found them gone or tiny. The protocol lists what was known in advance about each candidate.</li>
+<li><strong>Rules.</strong> The rebalancing rule simulates 60/40 SPY/IEF portfolios that rebalance when their equity weight drifts past a band (26 bands from 0% to 2.5%, averaged) or at each month-end. It holds SPY long and IEF short in weight ½ × (−band drift ÷ 1.5% + <em>M</em>), where <em>M</em> is the sign of the month-end portfolio's drift, reversed, on the month's last five sessions, the sign that drift had four sessions earlier on the next month's first session, and 0 otherwise. The daytime-reversal rule ranks S&amp;P 500 members each month by the share of days with a positive overnight and a negative daytime return, relative to their previous 12 months (<a href="https://doi.org/10.1016/j.jfineco.2021.09.019">Akbas, Boehmer, Jiang and Koch 2022</a>). IBS buys a ninth of capital in each sector ETF at a close in the bottom fifth of the day's range (<a href="https://www.naaim.org/wp-content/uploads/2014/04/00V_Alexander_Pagonidis_The-IBS-Effect-Mean-Reversion-in-Equity-ETFs-1.pdf">Pagonidis 2014</a>); RSI(2) buys when the 2-day RSI is below 10 above the 200-day average and sells above the 5-day average (Connors and Alvarez 2008).</li>
+<li><strong>Accounting.</strong> Weights are set at a session's close from data through that close and held to the next close. Long-only rules earn returns over the T-bill; long-short books are self-financed. Costs per side are 2 bp for ETFs, 5 bp for S&amp;P 500 stocks and 10 bp for ether, with no borrow fee. Ether trades on calendar days from each UTC close, and its returns are compounded onto the next US session.</li>
+<li><strong>Data.</strong> Yahoo Finance daily bars for SPY, IEF, ETH-USD, ^IRX and the nine original Select Sector SPDRs through November 30, 2026, frozen with SHA-256 hashes in <a href="summary.json"><code>summary.json</code></a>, and the S&amp;P 500 archive with historical membership used by <a href="../market-state/index.html#reproduce-the-spike">the candle study</a>. The archive is missing 14% to 47% of its opening prices in each year from 1995 to 2007, so the daytime-reversal rule reads from 2008 and ranks from 2009; after 2017 it ranked 99.6% of each month's roster on average.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<p>Use Python 3.13 and the S&amp;P 500 archive from <a href="../market-state/index.html#reproduce-the-spike">the candle study</a>; the command rejects a hash mismatch. The run takes about ten seconds.</p>
+<pre><code class="language-sh">uv run --no-project --python 3.13 --with-requirements experiments/new_strategies/requirements.txt \
+  python -m experiments.new_strategies.study --archive data/sp500-source --fetch
+uv run --no-project --python 3.13 --with-requirements experiments/new_strategies/requirements.txt \
+  python -m unittest experiments.new_strategies.test_study
+</code></pre>
+<p><code>--fetch</code> downloads the Yahoo bars into <code>data/new-strategies/raw/</code>; later runs without it read those files. Yahoo revises its history, so compare the input hashes in <code>summary.json</code> before comparing numbers. Results go to <code>data/new-strategies/run/</code>: <code>metrics.csv</code> (every strategy, window and case), <code>yearly.csv</code>, <code>correlation.csv</code>, <code>daily_net.csv</code> and <code>summary.json</code> with the gates.</p>
+<h2 id="coverage-and-limits">Coverage and limits</h2>
+<ul>
+<li><strong>Short test windows.</strong> Over 3.7 to 12 years, the 95% intervals above run from ±0.5 to ±0.9 around each Sharpe ratio. The rebalancing rule's 44 months cannot separate a dead edge from a weakened one.</li>
+<li><strong>Proxies for futures.</strong> The rebalancing and Treasury papers use futures and individual Treasury notes; SPY and IEF stand in for them, with dividends and coupons in their returns.</li>
+<li><strong>Execution.</strong> Close-traded rules assume a fill at the close that set the signal; the one-session-late case bounds what a delay costs. Costs are flat per side, with no market impact, short-borrow fee or taxes.</li>
+<li><strong>Ether's history.</strong> Yahoo's ether series starts in November 2017, so the rule has no earlier window. The years include the 2020–2021 boom and the 2022 collapse.</li>
+<li><strong>Daytime reversals in large caps only.</strong> The paper's universe included small stocks, where the effect may be stronger. Missing opens excluded some delisted names from the ranking.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://www.nber.org/papers/w33554">Harvey, Mazzoleni and Melone (2025)</a>, The Unintended Consequences of Rebalancing, version of December 15, 2025</li>
+<li><a href="https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2019/12/17-19.Schwarz.pdf">Hartley and Schwarz (2019)</a>, Predictable End-of-Month Treasury Returns</li>
+<li><a href="https://doi.org/10.1016/j.jfineco.2021.09.019">Akbas, Boehmer, Jiang and Koch (2022)</a>, Overnight Returns, Daytime Reversals, and Future Stock Returns</li>
+<li><a href="https://ideas.repec.org/a/bla/finmgt/v50y2021i1p107-137.html">Detzel, Liu, Strauss, Zhou and Zhu (2021)</a>, bitcoin moving averages</li>
+<li><a href="https://www.naaim.org/wp-content/uploads/2014/04/00V_Alexander_Pagonidis_The-IBS-Effect-Mean-Reversion-in-Equity-ETFs-1.pdf">Pagonidis (2014)</a>, internal bar strength; Connors and Alvarez, <em>Short Term Trading Strategies That Work</em> (2008), RSI(2)</li>
+<li><a href="https://www.federalreserve.gov/econres/feds/files/2026023pap.pdf">Federal Reserve (2026)</a> on the FOMC cycle after 2016; <a href="https://www.newyorkfed.org/research/staff_reports/sr1188">Fleming, Liu and Nguyen (2026)</a> on Treasury auction price pressure</li>
+<li>Yahoo Finance daily bars and the S&amp;P 500 archive described in <a href="../market-state/index.html#reproduce-the-spike">the candle study</a></li>
+<li>This repository: <a href="../sharpe-scan/index.html">Sharpe scan</a>, <a href="../indicator-evidence/index.html">indicator review</a></li>
+</ul>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/new-strategies.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

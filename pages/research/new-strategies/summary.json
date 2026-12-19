@@ -1,0 +1,190 @@
+{
+  "protocol": "docs/new-strategies-protocol.md",
+  "inputs": {
+    "SPY": {
+      "file": "SPY.csv",
+      "sha256": "6ed856041364f29cd88be747ce97d5709c55e6e9bca4865f1d8eb8e7fa4e1a5d",
+      "first": "1993-01-29",
+      "last": "2026-11-30"
+    },
+    "IEF": {
+      "file": "IEF.csv",
+      "sha256": "329d4c5308b42907d36b49fed635960d91cd3791fcac3ac6ccd0c26ef016e60c",
+      "first": "2002-07-30",
+      "last": "2026-11-30"
+    },
+    "ETH-USD": {
+      "file": "ETH-USD.csv",
+      "sha256": "b6c3cf9189c6886139ae51f3a565260523a64667fea4ae7fc836083050a5f2b9",
+      "first": "2017-11-09",
+      "last": "2026-11-30"
+    },
+    "^IRX": {
+      "file": "IRX.csv",
+      "sha256": "1dcb5cdb9e83e6eb5a83acf18d955afe7272edefe44d78bddfb7af0b6d896411",
+      "first": "1990-01-02",
+      "last": "2026-11-30"
+    },
+    "XLB": {
+      "file": "XLB.csv",
+      "sha256": "ed6250e14357319843e51fb1b01b7320ee8964d12dc992770c118f5d4da8d32d",
+      "first": "1998-12-22",
+      "last": "2026-11-30"
+    },
+    "XLE": {
+      "file": "XLE.csv",
+      "sha256": "937166276f13104379b809633403ffe43cafe265f1bab711bb55d1d6dee28937",
+      "first": "1998-12-22",
+      "last": "2026-11-30"
+    },
+    "XLF": {
+      "file": "XLF.csv",
+      "sha256": "8fd8616125b4bbb426707b543c0dcbb016450ce63ef71adc51f921cc0464aa2f",
+      "first": "1998-12-22",
+      "last": "2026-11-30"
+    },
+    "XLI": {
+      "file": "XLI.csv",
+      "sha256": "678d0accb50da767b4945c1bd6f96d847bb96995d241a2d54878a00a73647301",
+      "first": "1998-12-22",
+      "last": "2026-11-30"
+    },
+    "XLK": {
+      "file": "XLK.csv",
+      "sha256": "8e9227f14bc8c191516b2b3a31642027dcc37df3ac7fed4dd3181743fecfbcb3",
+      "first": "1998-12-22",
+      "last": "2026-11-30"
+    },
+    "XLP": {
+      "file": "XLP.csv",
+      "sha256": "90a70c3de1fbcdabe4d7210b1c6631fa82bc3446f6b4e3b7aa9c839b0f6807bf",
+      "first": "1998-12-22",
+      "last": "2026-11-30"
+    },
+    "XLU": {
+      "file": "XLU.csv",
+      "sha256": "c0e9b112edb439af817bfeab89e491290f3d0608d04d2c68ea01023a25267e85",
+      "first": "1998-12-22",
+      "last": "2026-11-30"
+    },
+    "XLV": {
+      "file": "XLV.csv",
+      "sha256": "d165a0d14bf283c53b71d8be007037fc0c25d3915e08488c3b5197aca7a767b5",
+      "first": "1998-12-22",
+      "last": "2026-11-30"
+    },
+    "XLY": {
+      "file": "XLY.csv",
+      "sha256": "d036695fd98e958359381d80af0b1fc5d01a0e2c42f4c7eadf54c00ff543ea6c",
+      "first": "1998-12-22",
+      "last": "2026-11-30"
+    }
+  },
+  "archive_sha256": {
+    "prices.parquet": "602c1c4721de3362a2fac1f7b44f0ad7b9efd813d116f30eb438e4609b469bdc",
+    "members.parquet": "dafd6ff72924270536978ebbfce32e91f1ece15e952093ed774783d622539ecc",
+    "no_trade_days.csv": "e6ce9efaeea91b3e3e8198a6a3b20bf56d217e82fe83c83b133fab27492de2f1"
+  },
+  "reversal_audit": {
+    "test": {
+      "mean_ranked_roster_share": 0.9957908151298426,
+      "held_position_days_without_price": 170
+    },
+    "check": {
+      "mean_ranked_roster_share": 0.9799060584440097,
+      "held_position_days_without_price": 147
+    }
+  },
+  "gates": {
+    "rebalancing": {
+      "start": "2023-03-20",
+      "end": "2026-11-30",
+      "sharpe": 0.11140628363153497,
+      "interval_95": [
+        -0.8260787124726097,
+        0.9775538774016885
+      ],
+      "p": 0.402,
+      "holm_p": 0.804,
+      "double_cost_sharpe": -0.17492766401403828,
+      "late_sharpe": 0.060286812415018584,
+      "hold_sharpe": null,
+      "verdict": "failed"
+    },
+    "treasury_month_end": {
+      "start": "2019-01-02",
+      "end": "2026-11-30",
+      "sharpe": 0.7251693216604195,
+      "interval_95": [
+        0.1022099094850572,
+        1.3635841449693802
+      ],
+      "p": 0.01,
+      "holm_p": 0.05,
+      "double_cost_sharpe": 0.527659937645982,
+      "late_sharpe": 0.5111074895012127,
+      "hold_sharpe": -0.23368103059044942,
+      "verdict": "promising"
+    },
+    "eth_trend": {
+      "start": "2017-12-29",
+      "end": "2026-11-30",
+      "sharpe": 0.9576066564812139,
+      "interval_95": [
+        0.20401828073248535,
+        1.5960224785426096
+      ],
+      "p": 0.007,
+      "holm_p": 0.042,
+      "double_cost_sharpe": 0.925516325321108,
+      "late_sharpe": 1.0183757160064872,
+      "hold_sharpe": 0.49699445972860434,
+      "verdict": "works"
+    },
+    "ibs_sectors": {
+      "start": "2015-01-02",
+      "end": "2026-11-30",
+      "sharpe": 0.480563071563997,
+      "interval_95": [
+        -0.05528963977909064,
+        0.949225075337507
+      ],
+      "p": 0.0375,
+      "holm_p": 0.11249999999999999,
+      "double_cost_sharpe": 0.2620048794179418,
+      "late_sharpe": 0.45817496485942244,
+      "hold_sharpe": 0.6317811777593646,
+      "verdict": "failed"
+    },
+    "rsi2_sectors": {
+      "start": "2015-01-02",
+      "end": "2026-11-30",
+      "sharpe": 0.5218739803659201,
+      "interval_95": [
+        0.050138924402835544,
+        1.088196686777365
+      ],
+      "p": 0.0145,
+      "holm_p": 0.058,
+      "double_cost_sharpe": 0.4472125942620859,
+      "late_sharpe": 0.5130169203028244,
+      "hold_sharpe": 0.6317811777593646,
+      "verdict": "failed"
+    },
+    "daytime_reversal": {
+      "start": "2018-01-02",
+      "end": "2026-11-30",
+      "sharpe": -0.017180893601918254,
+      "interval_95": [
+        -0.6282266336105111,
+        0.6301575329740872
+      ],
+      "p": 0.5215,
+      "holm_p": 0.804,
+      "double_cost_sharpe": -0.19669785221318892,
+      "late_sharpe": -0.06410999162986228,
+      "hold_sharpe": null,
+      "verdict": "failed"
+    }
+  }
+}

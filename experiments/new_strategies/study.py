@@ -26,7 +26,7 @@ ETF_BP, STOCK_BP = 2.0, 5.0            # ether pays the Sharpe scan's 10 bp bitc
 TARGET = 0.6
 BANDS = np.arange(26) / 1000           # threshold bands 0.0%, 0.1%, ..., 2.5%
 THRESHOLD_SCALE = 0.015
-READ_FROM = pd.Timestamp('2008-01-01')  # the archive lacks most opens before 2008
+READ_FROM = pd.Timestamp('2008-01-01')  # the archive misses 14%-47% of its opens in each year from 1995 to 2007
 CANDIDATES = ('rebalancing', 'treasury_month_end', 'eth_trend', 'ibs_sectors', 'rsi2_sectors', 'daytime_reversal')
 LABELS = {'rebalancing': 'Front-running 60/40 rebalancers', 'treasury_month_end': "IEF over each month's last 3 days",
           'eth_trend': 'Ether above its 50-day average', 'ibs_sectors': 'IBS on 9 sector ETFs',
