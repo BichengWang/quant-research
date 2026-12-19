@@ -1,0 +1,7 @@
+window,arm,roster,first_day,last_day,sessions,cagr,volatility,sharpe,max_drawdown
+development,mom50,final roster only,1970-02-02,2014-12-31,11334,0.154183,0.175098,0.61816,0.542357
+development,lowvol50,final roster only,1970-02-02,2014-12-31,11334,0.134644,0.131668,0.641568,0.417477
+development,combo50,final roster only,1970-02-02,2014-12-31,11334,0.14124,0.14072,0.650339,0.416258
+holdout,mom50,final roster only,2015-01-02,2026-12-02,2997,0.139723,0.2266,0.599499,0.36682
+holdout,lowvol50,final roster only,2015-01-02,2026-12-02,2997,0.0945609,0.146642,0.547791,0.353037
+holdout,combo50,final roster only,2015-01-02,2026-12-02,2997,0.0938369,0.156108,0.51948,0.345663

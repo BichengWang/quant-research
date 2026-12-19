@@ -1,0 +1,108 @@
+{
+  "protocol": "docs/sp500-factor-tilts-protocol.md",
+  "inputs": {
+    "^IRX": {
+      "file": "IRX.csv",
+      "sha256": "593a58d8602c9757cfad7c378ff73eeadd9382ccf7988ea90ee4102bf08c66d1"
+    },
+    "archive": {
+      "prices.parquet": "602c1c4721de3362a2fac1f7b44f0ad7b9efd813d116f30eb438e4609b469bdc",
+      "members.parquet": "dafd6ff72924270536978ebbfce32e91f1ece15e952093ed774783d622539ecc",
+      "no_trade_days.csv": "e6ce9efaeea91b3e3e8198a6a3b20bf56d217e82fe83c83b133fab27492de2f1"
+    }
+  },
+  "settings": {
+    "protocol": "docs/sp500-factor-tilts-protocol.md",
+    "arms": {
+      "ew": [
+        "ew",
+        0
+      ],
+      "mom50": [
+        "mom",
+        50
+      ],
+      "mom100": [
+        "mom",
+        100
+      ],
+      "lowvol50": [
+        "lowvol",
+        50
+      ],
+      "lowvol100": [
+        "lowvol",
+        100
+      ],
+      "combo50": [
+        "combo",
+        50
+      ],
+      "combo100": [
+        "combo",
+        100
+      ]
+    },
+    "skip": 21,
+    "lookback": 252,
+    "stale": 5,
+    "vol_window": 252,
+    "vol_min": 200,
+    "cost_bp": 5.0,
+    "sensitivity_bp": [
+      0.0,
+      10.0,
+      20.0
+    ],
+    "development": [
+      "1970-02-02",
+      "2014-12-31"
+    ],
+    "holdout": [
+      "2015-01-02",
+      "2026-12-02"
+    ],
+    "reps": 2000,
+    "spa_reps": 1000,
+    "seed": 0
+  },
+  "spa": {
+    "development_vs_ew": {
+      "lower": 0.114,
+      "consistent": 0.14,
+      "upper": 0.14,
+      "block": 9,
+      "best": "mom50"
+    },
+    "development_vs_spy": {
+      "lower": 0.162,
+      "consistent": 0.162,
+      "upper": 0.162,
+      "block": 11,
+      "best": "mom50",
+      "first_day": "1995-01-04"
+    },
+    "holdout_vs_ew": {
+      "lower": 0.411,
+      "consistent": 0.526,
+      "upper": 0.526,
+      "block": 11,
+      "best": "mom50"
+    },
+    "holdout_vs_spy": {
+      "lower": 0.592,
+      "consistent": 0.776,
+      "upper": 0.776,
+      "block": 1,
+      "best": "mom50",
+      "first_day": "2015-01-02"
+    }
+  },
+  "verdicts": {
+    "tilt_beats_index": false,
+    "arms_beating_spy": [],
+    "arms_better_sharpe_than_spy": [],
+    "arms_better_than_ew": [],
+    "arms_replicating_on_development": []
+  }
+}

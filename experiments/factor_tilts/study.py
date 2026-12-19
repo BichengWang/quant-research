@@ -266,6 +266,9 @@ def evaluate(data, strategies, start, end, window):
             del result
         if primary:
             daily = dict(returns) | ({'spy': spy} if spy is not None else {})
+    if spy is not None:                                 # SPY itself, from its first return in the window
+        r = spy.dropna()
+        rows.append({'window': window, 'arm': 'spy', 'cost_bp': np.nan} | describe(r, data.rf.reindex(r.index)))
     return pd.DataFrame(rows), pd.DataFrame(daily)
 
 
@@ -419,6 +422,7 @@ def main():
                                  | describe(r, data.rf.reindex(r.index)))
 
     write(table, out / 'holdout.csv')
+    daily.rename_axis('day').to_csv(out / 'holdout_daily.csv', float_format='%.10g')
     write(pd.concat([pd.read_csv(out / 'development_periods.csv'), periods(daily, data.rf, 'holdout')]),
           out / 'periods.csv')
     write(pd.DataFrame(survivor_rows), out / 'survivorship.csv')
