@@ -56,9 +56,9 @@ def raw_path(raw, symbol):
     return raw / f"{symbol.replace('^', '')}.csv"
 
 
-def load_yahoo(raw):
+def load_yahoo(raw, symbols=SYMBOLS):
     bars = {}
-    for symbol in SYMBOLS:
+    for symbol in symbols:
         path = raw_path(raw, symbol)
         if not path.exists():
             raise FileNotFoundError(f'{path}: run with --fetch to freeze Yahoo inputs')
@@ -118,13 +118,13 @@ def wilder_rsi(close, n):
     return 100 - 100 / (1 + up / down)
 
 
-def ibs_weights(bars, calendar):
+def ibs_weights(bars, calendar, symbols=IBS_ETFS):
     columns = {}
-    for symbol in IBS_ETFS:
+    for symbol in symbols:
         b = bars[symbol].reindex(calendar)
         span = b.high - b.low
         ibs = (b.close - b.low) / span.where(span > 0)
-        columns[symbol] = (ibs < 0.2).astype(float).where(b.close.notna()) / len(IBS_ETFS)
+        columns[symbol] = (ibs < 0.2).astype(float).where(b.close.notna()) / len(symbols)
     return pd.DataFrame(columns)
 
 
@@ -244,16 +244,20 @@ def sharpe(x):
     return x.mean() / spread * np.sqrt(DAYS) if spread > 0 else np.nan  # NaN for a year spent flat
 
 
-def bootstrap_sharpe(x, draws=2000, block=21, seed=41):
-    """95% interval of the annualized Sharpe from circular block-bootstrap resamples."""
+def bootstrap_draws(x, draws=2000, block=21, seed=41):
+    """Annualized Sharpe ratios of circular block-bootstrap resamples."""
     x = np.asarray(x, dtype=float)
     n = len(x)
     rng = np.random.default_rng(seed)
     starts = rng.integers(0, n, size=(draws, -(-n // block)))
     index = (starts[:, :, None] + np.arange(block)).reshape(draws, -1)[:, :n] % n
     sample = x[index]
-    values = sample.mean(axis=1) / sample.std(axis=1, ddof=1) * np.sqrt(DAYS)
-    return tuple(np.percentile(values, [2.5, 97.5]))
+    return sample.mean(axis=1) / sample.std(axis=1, ddof=1) * np.sqrt(DAYS)
+
+
+def bootstrap_sharpe(x, draws=2000, block=21, seed=41):
+    """95% interval of the annualized Sharpe from circular block-bootstrap resamples."""
+    return tuple(np.percentile(bootstrap_draws(x, draws, block, seed), [2.5, 97.5]))
 
 
 def deflated_sharpe(sr, trial_variance, trials, n, skewness, kurt):
