@@ -1,0 +1,6 @@
+,leveraged_trend,insider_opportunistic,dividend_month,managed_momentum,spy
+leveraged_trend,1.000,0.056,-0.048,0.073,0.658
+insider_opportunistic,0.056,1.000,-0.016,-0.308,0.123
+dividend_month,-0.048,-0.016,1.000,-0.006,-0.079
+managed_momentum,0.073,-0.308,-0.006,1.000,-0.035
+spy,0.658,0.123,-0.079,-0.035,1.000

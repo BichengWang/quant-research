@@ -115,7 +115,7 @@ Chen and Zimmermann's [Open Source Asset Pricing](https://www.openassetpricing.c
 4. **Use trend following as insurance, not as a return source.** It paid in 2008 and 2022 and lost or stalled in most other years.
 5. **Expect any published edge to lose about 60% of its return.** Size positions on the post-publication estimate, not the paper's.
 
-The [S&P 500 tilt study](sp500-factor-tilts.md) ran the price-based half of the next test: monthly momentum and low-volatility tilts within the historical S&P 500, net of costs, against SPY. None beat SPY on 2015–2026. Profitability needs point-in-time fundamentals the repository does not hold. The [newer-strategies study](new-strategies.md) then scored six rules on data their papers did not use: ether's 50-day trend passed, month-end Treasuries came within one bootstrap draw, and the rest failed.
+The [S&P 500 tilt study](sp500-factor-tilts.md) ran the price-based half of the next test: monthly momentum and low-volatility tilts within the historical S&P 500, net of costs, against SPY. None beat SPY on 2015–2026. Profitability needs point-in-time fundamentals the repository does not hold. The [newer-strategies study](new-strategies.md) then scored six rules on data their papers did not use: ether's 50-day trend passed, month-end Treasuries came within one bootstrap draw, and the rest failed. The [stock-strategies study](stock-strategies.md) did the same for four stock rules, none of which passed; volatility-scaled momentum came closest.
 
 ## How the numbers were computed
 
