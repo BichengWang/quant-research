@@ -115,7 +115,7 @@ Chen and Zimmermann's [Open Source Asset Pricing](https://www.openassetpricing.c
 4. **Use trend following as insurance, not as a return source.** It paid in 2008 and 2022 and lost or stalled in most other years.
 5. **Expect any published edge to lose about 60% of its return.** Size positions on the post-publication estimate, not the paper's.
 
-The next test this repository can run with data it already holds: a monthly momentum-and-profitability tilt within the historical S&P 500, net of costs, against SPY. Momentum was already the baseline that beat pullback picks in [the weekly selection study](weekly-indicators.md).
+The [S&P 500 tilt study](sp500-factor-tilts.md) ran the price-based half of the next test: monthly momentum and low-volatility tilts within the historical S&P 500, net of costs, against SPY. None beat SPY on 2015–2026. Profitability needs point-in-time fundamentals the repository does not hold.
 
 ## How the numbers were computed
 

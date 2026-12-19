@@ -1,0 +1,450 @@
+<!doctype html>
+<!-- Generated from docs/spikes/sp500-factor-tilts.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do momentum and low-volatility tilts beat the S&amp;P 500? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Do momentum and low-volatility tilts beat the S&amp;P 500?</h1>
+      </header>
+<p><strong>No.</strong> Six long-only tilts, each holding the 50 or 100 S&amp;P 500 members with the strongest 12–1 momentum, the lowest volatility, or the best mix of both, rebalanced monthly from one account after 5 bp a side, all failed to beat SPY on 2015–2026 data. SPY compounded at 13.2% a year with a Sharpe ratio of 0.67. The 50-stock momentum book came closest, at 12.4% with 30% more volatility. The low-volatility and combined books compounded at 9.0–10.0% without a better Sharpe ratio, and no book's edge over SPY or over the equal-weight members was distinguishable from zero. On 1970–2014 the same rules showed the textbook pattern, with momentum ahead and low volatility smoother, but none passed the same test there either. Checking the books against today's constituents only would have shown momentum beating SPY after 2015.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#the-answer">The answer</a></li>
+          <li><a href="#before-2015">Before 2015</a></li>
+          <li><a href="#by-period">By period</a></li>
+          <li><a href="#survivorship-delistings-and-data-errors">Survivorship, delistings and data errors</a></li>
+          <li><a href="#how-the-study-worked">How the study worked</a></li>
+          <li><a href="#reproduce">Reproduce</a></li>
+          <li><a href="#coverage-and-limits">Coverage and limits</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+<p><img src="equity.png" alt="Growth of $1 for the six tilts and the equal-weight members on 1970–2014, and with SPY on 2015–2026, after costs." /></p>
+<h2 id="the-answer">The answer</h2>
+<p>Every portfolio held the members of the S&amp;P 500 on each month-end, equally weighted, and traded at the next session's close. January 2, 2015 through December 2, 2026, after 5 bp of traded value per side. <a href="holdout.csv" download="">Download every arm and cost (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Portfolio</th>
+<th style="text-align:right" scope="col">CAGR</th>
+<th style="text-align:right" scope="col">Volatility</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Turnover a year</th>
+<th style="text-align:right" scope="col">Return vs SPY</th>
+<th style="text-align:right" scope="col">IR vs SPY (95% interval)</th>
+<th style="text-align:right" scope="col">Return vs equal weight</th>
+<th style="text-align:right" scope="col">IR vs equal weight (95% interval)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPY</td>
+<td style="text-align:right">13.2%</td>
+<td style="text-align:right">17.6%</td>
+<td style="text-align:right">0.67</td>
+<td style="text-align:right">33.7%</td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td>Equal-weight members</td>
+<td style="text-align:right">10.9%</td>
+<td style="text-align:right">18.1%</td>
+<td style="text-align:right">0.55</td>
+<td style="text-align:right">39.8%</td>
+<td style="text-align:right">83%</td>
+<td style="text-align:right">−1.9%</td>
+<td style="text-align:right">−0.29 (−0.85 to 0.27)</td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td>Momentum, 50 stocks</td>
+<td style="text-align:right">12.4%</td>
+<td style="text-align:right">22.8%</td>
+<td style="text-align:right">0.54</td>
+<td style="text-align:right">35.9%</td>
+<td style="text-align:right">770%</td>
+<td style="text-align:right">+0.4%</td>
+<td style="text-align:right">0.03 (−0.46 to 0.52)</td>
+<td style="text-align:right">+2.3%</td>
+<td style="text-align:right">0.15 (−0.33 to 0.68)</td>
+</tr>
+<tr>
+<td>Momentum, 100 stocks</td>
+<td style="text-align:right">11.4%</td>
+<td style="text-align:right">19.6%</td>
+<td style="text-align:right">0.54</td>
+<td style="text-align:right">35.1%</td>
+<td style="text-align:right">643%</td>
+<td style="text-align:right">−1.2%</td>
+<td style="text-align:right">−0.14 (−0.69 to 0.45)</td>
+<td style="text-align:right">+0.7%</td>
+<td style="text-align:right">0.07 (−0.41 to 0.59)</td>
+</tr>
+<tr>
+<td>Low volatility, 50 stocks</td>
+<td style="text-align:right">9.2%</td>
+<td style="text-align:right">14.6%</td>
+<td style="text-align:right">0.53</td>
+<td style="text-align:right">35.2%</td>
+<td style="text-align:right">280%</td>
+<td style="text-align:right">−4.1%</td>
+<td style="text-align:right">−0.31 (−0.88 to 0.25)</td>
+<td style="text-align:right">−2.1%</td>
+<td style="text-align:right">−0.18 (−0.74 to 0.38)</td>
+</tr>
+<tr>
+<td>Low volatility, 100 stocks</td>
+<td style="text-align:right">10.0%</td>
+<td style="text-align:right">14.4%</td>
+<td style="text-align:right">0.59</td>
+<td style="text-align:right">34.8%</td>
+<td style="text-align:right">222%</td>
+<td style="text-align:right">−3.3%</td>
+<td style="text-align:right">−0.30 (−0.86 to 0.24)</td>
+<td style="text-align:right">−1.4%</td>
+<td style="text-align:right">−0.14 (−0.71 to 0.43)</td>
+</tr>
+<tr>
+<td>Combined, 50 stocks</td>
+<td style="text-align:right">9.0%</td>
+<td style="text-align:right">15.6%</td>
+<td style="text-align:right">0.49</td>
+<td style="text-align:right">34.5%</td>
+<td style="text-align:right">610%</td>
+<td style="text-align:right">−4.1%</td>
+<td style="text-align:right">−0.37 (−0.94 to 0.19)</td>
+<td style="text-align:right">−2.2%</td>
+<td style="text-align:right">−0.19 (−0.77 to 0.38)</td>
+</tr>
+<tr>
+<td>Combined, 100 stocks</td>
+<td style="text-align:right">9.8%</td>
+<td style="text-align:right">15.3%</td>
+<td style="text-align:right">0.55</td>
+<td style="text-align:right">34.8%</td>
+<td style="text-align:right">467%</td>
+<td style="text-align:right">−3.4%</td>
+<td style="text-align:right">−0.35 (−0.90 to 0.22)</td>
+<td style="text-align:right">−1.5%</td>
+<td style="text-align:right">−0.16 (−0.68 to 0.44)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>&quot;Return vs&quot; is the annualized mean of the daily difference; IR is that difference's mean divided by its standard deviation, × √252. Turnover counts buys and sells, so replacing the whole book once is 200%. Sharpe is measured over the T-bill.</p>
+<ul>
+<li><strong>No tilt beat the index.</strong> Hansen's SPA test, which accounts for having tried six books, gave a p-value of 0.78 against SPY and 0.53 against the equal-weight members. Every Sharpe ratio, 0.49 to 0.59, was below SPY's, and no Sharpe difference or IR interval lay above zero. All three verdicts of the <a href="https://github.com/BichengWang/quant-research/blob/main/docs/sp500-factor-tilts-protocol.md">frozen protocol</a> failed.</li>
+<li><strong>Equal weighting cost 1.9 points a year on its own.</strong> Every tilt here is equally weighted, so this is part of each one's gap to SPY. The largest stocks led the index after 2015; on 1995–2014 the equal-weight members had beaten SPY by 2.3 points a year.</li>
+<li><strong>Momentum matched SPY's average daily return, not its growth.</strong> The 50-stock book's daily returns averaged 0.4 points a year more than SPY's, but its 22.8% volatility cost more than that in compounding, so it ended at $4.03 per dollar against SPY's $4.37. It traded about a third of its value each way every month. Even without costs it compounded at 12.8%, below SPY.</li>
+<li><strong>Low volatility kept its risk promise and lost the return.</strong> Its books ran at 14.4–14.6% volatility with betas of 0.57 to 0.64 against SPY, but their worst drawdowns, about 35% in March 2020, were as deep as SPY's. In calendar 2022 they lost 2–3% while SPY fell 18.2%; in 2023 they gained under 1% while SPY gained 26.2%.</li>
+</ul>
+<h2 id="before-2015">Before 2015</h2>
+<p>The same rules on February 2, 1970 through December 31, 2014, with every price after 2014 cut before anything was computed. SPY's figures cover 1995–2014, the years the archive has it. <a href="development.csv" download="">Download (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Portfolio</th>
+<th style="text-align:right" scope="col">CAGR</th>
+<th style="text-align:right" scope="col">Volatility</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Return vs equal weight</th>
+<th style="text-align:right" scope="col">IR vs equal weight (95% interval)</th>
+<th style="text-align:right" scope="col">Sharpe minus equal weight's (95% interval)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equal-weight members</td>
+<td style="text-align:right">12.9%</td>
+<td style="text-align:right">17.2%</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">60.2%</td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td>Momentum, 50 stocks</td>
+<td style="text-align:right">15.7%</td>
+<td style="text-align:right">20.8%</td>
+<td style="text-align:right">0.56</td>
+<td style="text-align:right">58.9%</td>
+<td style="text-align:right">+3.1%</td>
+<td style="text-align:right">0.29 (−0.03 to 0.61)</td>
+<td style="text-align:right">+0.07 (−0.11 to 0.24)</td>
+</tr>
+<tr>
+<td>Momentum, 100 stocks</td>
+<td style="text-align:right">15.1%</td>
+<td style="text-align:right">18.5%</td>
+<td style="text-align:right">0.58</td>
+<td style="text-align:right">55.6%</td>
+<td style="text-align:right">+2.2%</td>
+<td style="text-align:right">0.28 (−0.06 to 0.65)</td>
+<td style="text-align:right">+0.08 (−0.06 to 0.23)</td>
+</tr>
+<tr>
+<td>Low volatility, 50 stocks</td>
+<td style="text-align:right">12.3%</td>
+<td style="text-align:right">11.6%</td>
+<td style="text-align:right">0.62</td>
+<td style="text-align:right">42.2%</td>
+<td style="text-align:right">−1.3%</td>
+<td style="text-align:right">−0.14 (−0.45 to 0.19)</td>
+<td style="text-align:right">+0.13 (−0.05 to 0.32)</td>
+</tr>
+<tr>
+<td>Low volatility, 100 stocks</td>
+<td style="text-align:right">12.8%</td>
+<td style="text-align:right">12.3%</td>
+<td style="text-align:right">0.63</td>
+<td style="text-align:right">41.0%</td>
+<td style="text-align:right">−0.8%</td>
+<td style="text-align:right">−0.11 (−0.41 to 0.22)</td>
+<td style="text-align:right">+0.13 (−0.01 to 0.27)</td>
+</tr>
+<tr>
+<td>Combined, 50 stocks</td>
+<td style="text-align:right">13.5%</td>
+<td style="text-align:right">13.4%</td>
+<td style="text-align:right">0.63</td>
+<td style="text-align:right">38.6%</td>
+<td style="text-align:right">−0.1%</td>
+<td style="text-align:right">−0.01 (−0.34 to 0.33)</td>
+<td style="text-align:right">+0.14 (−0.03 to 0.32)</td>
+</tr>
+<tr>
+<td>Combined, 100 stocks</td>
+<td style="text-align:right">13.5%</td>
+<td style="text-align:right">13.6%</td>
+<td style="text-align:right">0.63</td>
+<td style="text-align:right">42.9%</td>
+<td style="text-align:right">−0.0%</td>
+<td style="text-align:right">−0.00 (−0.32 to 0.33)</td>
+<td style="text-align:right">+0.13 (0.00 to 0.28)</td>
+</tr>
+<tr>
+<td>SPY, 1995–2014</td>
+<td style="text-align:right">9.7%</td>
+<td style="text-align:right">19.7%</td>
+<td style="text-align:right">0.44</td>
+<td style="text-align:right">55.2%</td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Momentum led but did not pass.</strong> The 50-stock book beat the equal-weight members by 3.1 points a year over 45 years, and the lower end of its IR interval was −0.03. The SPA p-value across the six books was 0.14. The lead came from the 1970s (+6.2 points a year) and the 1990s (+9.9); momentum lost 4.3 points a year in the 2000s, which include its 2009 crash, and was flat in 2010–2014. <a href="periods.csv" download="">Download every period (CSV)</a></li>
+<li><strong>Low volatility gave the same return with a third less risk.</strong> The low-volatility and combined books had Sharpe ratios of 0.62–0.63 against 0.50 and drawdowns of 39–43% against 60%. Against SPY on 1995–2014, the two 100-stock books' Sharpe advantages of +0.23 and +0.25 had intervals above zero (0.01 to 0.47 and 0.04 to 0.46). That descriptive edge is what the holdout tested, and it did not hold: after 2015 their Sharpe ratios trailed SPY's by 0.08 and 0.12.</li>
+</ul>
+<h2 id="by-period">By period</h2>
+<p>Low volatility worked until 2019 and failed after it; momentum did the reverse. Each period is a slice of the holdout replay. <a href="yearly.csv" download="">Calendar-year returns (CSV)</a> · <a href="monthly.csv" download="">Monthly returns, 1970–2026 (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Portfolio</th>
+<th style="text-align:right" scope="col">CAGR 2015–2019</th>
+<th style="text-align:right" scope="col">Sharpe 2015–2019</th>
+<th style="text-align:right" scope="col">CAGR 2020–2026</th>
+<th style="text-align:right" scope="col">Sharpe 2020–2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPY</td>
+<td style="text-align:right">11.6%</td>
+<td style="text-align:right">0.81</td>
+<td style="text-align:right">14.3%</td>
+<td style="text-align:right">0.63</td>
+</tr>
+<tr>
+<td>Equal-weight members</td>
+<td style="text-align:right">9.8%</td>
+<td style="text-align:right">0.68</td>
+<td style="text-align:right">11.8%</td>
+<td style="text-align:right">0.50</td>
+</tr>
+<tr>
+<td>Momentum, 50 stocks</td>
+<td style="text-align:right">8.5%</td>
+<td style="text-align:right">0.53</td>
+<td style="text-align:right">15.3%</td>
+<td style="text-align:right">0.56</td>
+</tr>
+<tr>
+<td>Momentum, 100 stocks</td>
+<td style="text-align:right">9.6%</td>
+<td style="text-align:right">0.63</td>
+<td style="text-align:right">12.7%</td>
+<td style="text-align:right">0.52</td>
+</tr>
+<tr>
+<td>Low volatility, 50 stocks</td>
+<td style="text-align:right">11.5%</td>
+<td style="text-align:right">0.97</td>
+<td style="text-align:right">7.6%</td>
+<td style="text-align:right">0.35</td>
+</tr>
+<tr>
+<td>Low volatility, 100 stocks</td>
+<td style="text-align:right">12.3%</td>
+<td style="text-align:right">1.04</td>
+<td style="text-align:right">8.4%</td>
+<td style="text-align:right">0.40</td>
+</tr>
+<tr>
+<td>Combined, 50 stocks</td>
+<td style="text-align:right">10.1%</td>
+<td style="text-align:right">0.75</td>
+<td style="text-align:right">8.1%</td>
+<td style="text-align:right">0.37</td>
+</tr>
+<tr>
+<td>Combined, 100 stocks</td>
+<td style="text-align:right">10.8%</td>
+<td style="text-align:right">0.82</td>
+<td style="text-align:right">9.1%</td>
+<td style="text-align:right">0.43</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="survivorship-delistings-and-data-errors">Survivorship, delistings and data errors</h2>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Book</th>
+<th scope="col">Sample</th>
+<th style="text-align:right" scope="col">CAGR, members on each date</th>
+<th style="text-align:right" scope="col">CAGR, today's members only</th>
+<th style="text-align:right" scope="col">Sharpe, members on each date</th>
+<th style="text-align:right" scope="col">Sharpe, today's members only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Momentum, 50 stocks</td>
+<td>1970–2014</td>
+<td style="text-align:right">15.7%</td>
+<td style="text-align:right">15.4%</td>
+<td style="text-align:right">0.56</td>
+<td style="text-align:right">0.62</td>
+</tr>
+<tr>
+<td>Low volatility, 50 stocks</td>
+<td>1970–2014</td>
+<td style="text-align:right">12.3%</td>
+<td style="text-align:right">13.5%</td>
+<td style="text-align:right">0.62</td>
+<td style="text-align:right">0.64</td>
+</tr>
+<tr>
+<td>Combined, 50 stocks</td>
+<td>1970–2014</td>
+<td style="text-align:right">13.5%</td>
+<td style="text-align:right">14.1%</td>
+<td style="text-align:right">0.63</td>
+<td style="text-align:right">0.65</td>
+</tr>
+<tr>
+<td>Momentum, 50 stocks</td>
+<td>2015–2026</td>
+<td style="text-align:right">12.4%</td>
+<td style="text-align:right">14.0%</td>
+<td style="text-align:right">0.54</td>
+<td style="text-align:right">0.60</td>
+</tr>
+<tr>
+<td>Low volatility, 50 stocks</td>
+<td>2015–2026</td>
+<td style="text-align:right">9.2%</td>
+<td style="text-align:right">9.5%</td>
+<td style="text-align:right">0.53</td>
+<td style="text-align:right">0.55</td>
+</tr>
+<tr>
+<td>Combined, 50 stocks</td>
+<td>2015–2026</td>
+<td style="text-align:right">9.0%</td>
+<td style="text-align:right">9.4%</td>
+<td style="text-align:right">0.49</td>
+<td style="text-align:right">0.52</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>A backtest on today's constituents would have reversed the momentum verdict.</strong> Picking only from the 503 stocks in the index on December 2, 2026 raised the 50-stock momentum book to 14.0% a year after 2015, above SPY's 13.2%. Before 2015 it raised every book's Sharpe ratio. <a href="survivorship.csv" download="">Download (CSV)</a></li>
+<li><strong>Delisting returns are missing, and the bound is loose.</strong> After a stock's last price the engine sold it at that price. That happened to 25 positions of the 50-stock momentum book after 2015 and 198 before. Most S&amp;P 500 delistings are acquisitions, which end at the deal price. If every one of them had instead lost a further 30%, the average delisting loss <a href="https://doi.org/10.1111/j.1540-6261.1997.tb03818.x">Shumway (1997)</a> found for failing stocks, the book would lose at most 1.3 points a year after 2015 and 2.7 before, about as much as its edge over equal weight. The low-volatility books' bounds were 0.5–0.8 points.</li>
+<li><strong>Extreme moves changed no book by more than 0.33 points a year.</strong> The check sums each book's return on held stock-days that moved above +100% or below −60%. The largest were Moderna's +177% on August 19, 2026, on 36 times the previous week's average volume, which added 0.33 points a year to the 50-stock momentum book after 2015; and 3Com's −80% on July 28, 2000, which cost the same book 2.0% that day. That drop coincides with 3Com's distribution of its Palm shares, which the archive's adjusted close does not appear to credit.</li>
+</ul>
+<h2 id="how-the-study-worked">How the study worked</h2>
+<p>The <a href="https://github.com/BichengWang/quant-research/blob/main/docs/sp500-factor-tilts-protocol.md">frozen protocol</a> fixed every rule, cost, statistic and verdict and was committed before any return was computed; the study code was committed before the development stage ran. Nothing was tuned.</p>
+<ul>
+<li><strong>Data.</strong> The S&amp;P 500 archive with historical membership used by the <a href="../weekly-indicators/index.html">weekly selection study</a>, checked against the same SHA-256 hashes: daily rosters from 1970 and adjusted closes from 1968 through December 2, 2026, delisted stocks included. Its adjusted closes include dividends. SPY comes from the same archive, from 1995. The T-bill rate is Yahoo Finance's ^IRX, frozen with its hash in <a href="summary.json"><code>summary.json</code></a>.</li>
+<li><strong>Signals.</strong> Momentum is the return from 252 to 21 sessions before the month-end (<a href="https://doi.org/10.1111/j.1540-6261.1993.tb04702.x">Jegadeesh and Titman 1993</a>). Volatility is the standard deviation of the last 252 daily returns, with at least 200 observed, the window the <a href="https://www.spglobal.com/spdji/en/documents/education/education-low-volatility-a-practitioners-guide.pdf">S&amp;P 500 Low Volatility Index</a> uses (<a href="https://doi.org/10.1111/j.1540-6261.2006.00836.x">Ang, Hodrick, Xing and Zhang 2006</a>; <a href="https://doi.org/10.2469/faj.v67.n1.4">Baker, Bradley and Wurgler 2011</a>). The combined score averages the two percentile ranks. A stock must be a member with a close on the month-end; the ranked books also need both signals.</li>
+<li><strong>Execution.</strong> The repository's shared-capital <a href="https://github.com/BichengWang/quant-research/blob/main/backtest/engine.py">portfolio engine</a> replays each book from cash. A month-end decision trades at the next session's close, on adjusted closes, because many delisted stocks have no opening prices before 2010. Every decision re-sizes every position to its equal weight, with fractional shares, and pays 5 bp of traded value per side; 0, 10 and 20 bp are in the CSVs. Stocks that leave the index are sold at the next month-end.</li>
+<li><strong>Statistics.</strong> IR and Sharpe-difference intervals come from 2,000 stationary-bootstrap draws (<code>backtest.validation</code>), and the SPA test from the <code>arch</code> package with 1,000 draws. Before any replay, every book was re-run on panels truncated at 8 decision dates, and no decision changed.</li>
+<li><strong>One rerun.</strong> After the holdout ran, SPY's own rows were added to the two results tables and both stages were run again. Every other row and file came out byte-identical.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<p>Use Python 3.13 and the archive from the <a href="../weekly-indicators/index.html#reproduce">weekly selection study</a>; the command rejects a hash mismatch. Each stage takes one to two minutes on a laptop, and the holdout stage refuses to run before the development stage or twice.</p>
+<pre><code class="language-sh">uv run --no-project --python 3.13 --with-requirements experiments/factor_tilts/requirements.txt \
+  python -m experiments.factor_tilts.study development --archive data/sp500-source --fetch
+uv run --no-project --python 3.13 --with-requirements experiments/factor_tilts/requirements.txt \
+  python -m experiments.factor_tilts.study holdout --archive data/sp500-source
+uv run --no-project --python 3.13 --with-requirements experiments/factor_tilts/requirements.txt \
+  python -m unittest discover -s experiments/factor_tilts -t .
+</code></pre>
+<p>Results go to <code>data/factor-tilts/</code>. <code>holdout.csv</code> and <code>development.csv</code> have one row per book and cost, with the statistics against SPY (<code>spy_</code> columns) and the equal-weight members (<code>ew_</code>); <code>periods.csv</code>, <code>yearly.csv</code> and <code>monthly.csv</code> split the 5 bp returns; <code>survivorship.csv</code> has the today's-members books; <code>summary.json</code> has the SPA tests, the verdicts and the input hashes. ^IRX is fetched again with <code>--fetch</code>, so compare its hash before comparing numbers.</p>
+<h2 id="coverage-and-limits">Coverage and limits</h2>
+<ul>
+<li><strong>Equal weights only.</strong> The archive has no shares outstanding, so the books cannot be weighted by market value as SPY is. A cap-weighted version would separate the signals from equal weighting, but it needs another data source and a fresh sample: this holdout is used up.</li>
+<li><strong>No profitability.</strong> The archive has no fundamentals, and nothing links its delisted stocks to a fundamentals source.</li>
+<li><strong>Flat costs.</strong> 5 bp a side is realistic for S&amp;P 500 stocks today. Commissions were fixed until 1975 and spreads were wider for decades after, so the development returns are optimistic, most of all for momentum's 770% a year.</li>
+<li><strong>Archive quality.</strong> The archive uses vendor ticker aliases rather than stable identifiers, carries no delisting returns, and may miss spin-off credits such as 3Com's. Fills are at the close on adjusted prices, with no market impact.</li>
+<li><strong>The factors were not new to this repository.</strong> The <a href="../indicator-evidence/index.html">indicator review</a> had already computed the long-short momentum and low-beta factors after 2015, and the <a href="../weekly-indicators/index.html">weekly selection study</a> had compared weekly momentum picks with the equal-weight members. The protocol lists what was known.</li>
+<li><strong>Taxes and fees.</strong> Momentum's turnover realizes short-term gains every year. SPY's 0.0945% expense ratio is in its price; the books pay no management fee.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>S&amp;P 500 historical dataset <a href="https://github.com/Johnbrick123/sp500-data/releases/tag/data">release</a>: prices and historical membership, through December 2, 2026</li>
+<li>Yahoo Finance: 13-week T-bill (^IRX)</li>
+<li>Hansen (2005), <a href="https://doi.org/10.1198/073500105000000063">A Test for Superior Predictive Ability</a></li>
+<li>This repository: <a href="../indicator-evidence/index.html">indicator review</a>, <a href="../weekly-indicators/index.html">weekly selection</a>, <a href="../td9-scan/index.html">TD9 scan</a>, <a href="https://github.com/BichengWang/quant-research/blob/main/backtest">portfolio engine</a></li>
+</ul>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/sp500-factor-tilts.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
