@@ -245,7 +245,7 @@ def sharpe(x):
 
 
 def bootstrap_draws(x, draws=2000, block=21, seed=41):
-    """Annualized Sharpe ratios of circular block-bootstrap resamples."""
+    """Annualized Sharpe ratios of circular block-bootstrap resamples; a 2-D input's columns move together."""
     x = np.asarray(x, dtype=float)
     n = len(x)
     rng = np.random.default_rng(seed)

@@ -107,11 +107,11 @@ def treasury_weights(available):
 
 # ---------------------------------------------------------------- daytime reversals (Akbas et al. 2022)
 
-def load_archive(archive, sessions):
-    """Open, close and adjusted close of every archive stock on valid days, and the dated rosters."""
+def load_archive(archive, sessions, columns=('open', 'close', 'adj_close')):
+    """The given price columns of every archive stock on valid days, and the dated rosters."""
     check_archive(archive)
-    prices = pd.read_parquet(archive / 'prices.parquet',
-                             columns=['date', 'ticker', 'open', 'close', 'adj_close', 'volume'],
+    read = ['date', 'ticker', 'close', 'adj_close', 'volume'] + [c for c in columns if c not in ('close', 'adj_close')]
+    prices = pd.read_parquet(archive / 'prices.parquet', columns=read,
                              filters=[('date', '>=', sessions[0]), ('date', '<=', sessions[-1])])
     no_trade = pd.read_csv(archive / 'no_trade_days.csv', parse_dates=['date'])
     blocked = pd.MultiIndex.from_frame(no_trade[['date', 'ticker']])
@@ -120,8 +120,9 @@ def load_archive(archive, sessions):
              & np.isfinite(prices.adj_close) & ~keys.isin(blocked))
     prices = prices.loc[valid.to_numpy()]
     frames = {column: prices.pivot(index='date', columns='ticker', values=column).reindex(sessions)
-              for column in ('open', 'close', 'adj_close')}
-    frames['open'] = frames['open'].where(frames['open'] > 0)
+              for column in columns}
+    if 'open' in frames:
+        frames['open'] = frames['open'].where(frames['open'] > 0)
     rosters = pd.read_parquet(archive / 'members.parquet').groupby('date').ticker.agg(tuple)
     return frames, rosters
 
@@ -170,10 +171,10 @@ def decile_weights(score, sessions, rosters):
     return pd.DataFrame(rows).T.reindex(sessions).ffill(), pd.Series(coverage)
 
 
-def reversal_book(frames, weights):
-    returns = frames['adj_close'].ffill().pct_change(fill_method=None)  # 0 after a name's last close
-    zero = pd.Series(0.0, index=returns.index)
-    return weighted(weights, returns, zero, STOCK_BP)  # equal-dollar legs: the T-bill cancels
+def stock_book(adj_close, weights, rf=None):
+    """Book of stock weights; without `rf`, equal-dollar long-short legs whose T-bill cancels."""
+    returns = adj_close.ffill().pct_change(fill_method=None)  # 0 after a name's last close
+    return weighted(weights, returns, pd.Series(0.0, index=returns.index) if rf is None else rf, STOCK_BP)
 
 
 # ---------------------------------------------------------------- books
@@ -195,7 +196,7 @@ def build(bars, frames, reversal, lag):
         'eth_trend': btc_sessions(bars['ETH-USD'], irx, calendar, lag),
         'ibs_sectors': weighted(lagged(ibs_weights(bars, calendar, SECTORS), lag), returns[sectors], rf, ETF_BP),
         'rsi2_sectors': weighted(lagged(rsi2, lag), returns[sectors], rf, ETF_BP),
-        'daytime_reversal': reversal_book(frames, lagged(reversal, lag)).reindex(calendar),
+        'daytime_reversal': stock_book(frames['adj_close'], lagged(reversal, lag)).reindex(calendar),
     }
 
 
