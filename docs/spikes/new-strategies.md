@@ -81,7 +81,7 @@ Net Sharpe ratio by calendar year in each test window; a dash means the year is 
 
 ## Using the two survivors
 
-- **Ether's trend rule.** At each UTC daily close, hold ether (or a spot ether ETF) if the close is above the average of the last 50 closes, otherwise hold cash. Expect long flat spells and a drawdown above 50% even with the rule. Its Sharpe of 0.96 is below bitcoin's 1.35 under the same rule in 2015–2026.
+- **Ether's trend rule.** At each UTC daily close, hold ether (or a spot ether ETF) if the close is above the average of the last 50 closes, otherwise hold cash. Expect long flat spells and a drawdown above 50% even with the rule. Its Sharpe of 0.96 is below bitcoin's 1.35 under the same rule in 2015–2026. A later test did not find the same edge on [other coins](crypto-trend.md).
 - **Month-end Treasuries.** Buy IEF at the close four sessions before the month's last session and sell at the last session's close. The return is about 2% a year over T-bills, uncorrelated with stocks, and it fits a bond or cash sleeve better than a stand-alone account.
 - **What not to take from this.** Neither result is a forecast. Each rests on one test window of eight to nine years; one cleared the multiple-testing bar with an adjusted p-value of 0.042 and the other missed it by one bootstrap draw. The next evidence is the months after November 2026.
 
