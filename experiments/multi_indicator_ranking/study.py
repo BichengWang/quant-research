@@ -167,10 +167,15 @@ def percentile(x):
 
 
 def exits(close):
-    """Exit price at each session and the row it was traded on: that close, the next within 60 sessions, or the last."""
+    """Exit price at each session, and the row by which it is known.
+
+    The price is that session's close, else the next one within 60 sessions, else the last one, which
+    is only known to be the exit once those 60 sessions have passed.
+    """
     price = close.bfill(limit=RESUME).fillna(close.ffill()).to_numpy()
-    rows = close.notna().mul(np.arange(len(close)), axis=0).where(close.notna())
-    return price, rows.bfill(limit=RESUME).fillna(rows.ffill()).fillna(-1).to_numpy().astype(int)
+    position = np.arange(len(close))
+    rows = close.notna().mul(position, axis=0).where(close.notna()).bfill(limit=RESUME).to_numpy()
+    return price, np.where(np.isnan(rows), position[:, None] + RESUME, rows).astype(int)
 
 
 def build(data):
@@ -194,16 +199,19 @@ def build(data):
         pieces.append(frame.rename_axis('decision').reset_index())
     panel = pd.concat(pieces, ignore_index=True).merge(calendar, on='decision')
 
-    exit_price, exit_day = exits(close)
+    exit_price, known_row = exits(close)
     row, exit_row = close.index.get_indexer(panel.entry), close.index.get_indexer(panel.exit)
     column = close.columns.get_indexer(panel.ticker)
     entry_price = close.to_numpy()[row, column]
     panel['ret'] = exit_price[exit_row, column] / entry_price - 1        # NaN without a close at the entry
-    panel['known'] = close.index[np.maximum(exit_day[exit_row, column], exit_row)]
+    after = close.index.append(pd.DatetimeIndex([pd.Timestamp.max.floor('D')]))     # not known within the data
+    panel['known'] = after[np.minimum(known_row[exit_row, column], len(close))]
     panel['exit_missing'] = np.isnan(close.to_numpy()[exit_row, column]) & np.isfinite(entry_price)
 
     panel = panel.sort_values(['decision', 'ticker'], ignore_index=True)
     by_week = panel.groupby('decision')
+    # One late exit changes every rank in its week, so a week's labels are known together.
+    panel['known'] = panel.known.where(panel.ret.notna()).groupby(panel.decision).transform('max')
     breadth = pd.DataFrame({'breadth_20d': by_week.above_20d.mean(), 'breadth_buy9': by_week.buy9_day.mean(),
                             'breadth_sell9': by_week.sell9_day.mean()})
     context = market_features(data.market).loc[breadth.index].join(breadth)
@@ -238,12 +246,10 @@ def training_set(panel, train, features):
     return data.construct()
 
 
-def weekly_ic(panel, score, rows=None):
+def weekly_ic(panel, score):
     """Spearman correlation of a score with the label within each week."""
     frame = pd.DataFrame({'decision': panel.decision, 'score': score, 'label': panel.label})
     frame = frame.loc[frame.score.notna() & frame.label.notna()]
-    if rows is not None:
-        frame = frame.loc[frame.index.isin(np.flatnonzero(rows))]
     week = frame.decision
     ranks = frame[['score', 'label']].groupby(week).rank()
     ranks -= ranks.groupby(week).transform('mean')
@@ -303,7 +309,8 @@ def predict(panel, years, chosen):
                 gains += [{'arm': name, 'year': year, 'seed': seed, 'feature': f, 'gain': g / max(gain.sum(), 1e-12)}
                           for f, g in zip(features, gain)]
         print(f'predict {year}', flush=True)
-    out = panel.loc[tested, ['decision', 'entry', 'exit', 'ticker', 'ret', 'label', 'exit_missing', 'mom']].copy()
+    out = panel.loc[tested, ['decision', 'entry', 'exit', 'ticker', 'ret', 'label', 'exit_missing', 'mom']]
+    out = out.rename(columns={'ticker': 'symbol'})        # `ticker` is an arm
     for name in SETS:
         out[name] = scores[name][tested]
     importance = pd.DataFrame(gains).groupby(['arm', 'feature'], sort=False).gain.mean().reset_index()
@@ -314,7 +321,7 @@ def predict(panel, years, chosen):
 
 def rank_table(scores, arm, columns):
     """Position of every eligible stock in its week, best first from 1; ties go to the first ticker."""
-    table = scores.pivot(index='decision', columns='ticker', values=arm).reindex(columns=columns)
+    table = scores.pivot(index='decision', columns='symbol', values=arm).reindex(columns=columns)
     return table.rank(axis=1, ascending=False, method='first')
 
 
@@ -391,17 +398,18 @@ def weekly_active(equity, benchmark, marks):
 
 
 def evaluate(data, scores, sample):
-    columns = data.close.columns[data.close.columns.isin(scores.ticker)]
+    columns = data.close.columns[data.close.columns.isin(scores.symbol)]
     panel = book(data.close[columns])
     weights = books(scores, columns)
-    marks = pd.DatetimeIndex(scores.entry.unique()).union(scores.exit.unique())
-    start, end = marks[0], marks[-1]
+    trade_days = pd.DatetimeIndex(scores.entry.unique()).union(scores.exit.unique())
     ic = pd.DataFrame({arm: weekly_ic(scores, scores[arm]) for arm in ARMS})
 
     rows, equity, active, daily = [], {}, {}, {}
     for cost, late in [(c, 0) for c in COSTS_BP] + [(COSTS_BP[0], 1)]:
+        at = panel.days.get_indexer(trade_days) + late            # a late book is measured between its own trades
+        marks = panel.days[at[at < len(panel.days)]]
         for name, w in weights.items():
-            result = replay(panel, w, start, end, cost, late)
+            result = replay(panel, w, marks[0], marks[-1], cost, late)
             r = result.returns
             rf = data.rf.reindex(r.index)
             equity[name] = result.equity
@@ -449,15 +457,15 @@ def ic_table(ic, sample):
 
 
 def deciles(scores, sample):
-    """Mean weekly return over the eligible average, by decile of each arm's score (10 is best)."""
+    """Mean label, and mean weekly return over the eligible average, by decile of each arm's score (10 is best)."""
     rows = []
     excess = scores.ret - scores.groupby('decision').ret.transform('mean')
     for arm in ARMS:
         place = scores.groupby('decision')[arm].rank(method='first', pct=True)
         decile = np.ceil(place * 10).clip(1, 10).astype(int)
-        weekly = excess.groupby([scores.decision, decile]).mean()
-        rows += [{'sample': sample, 'arm': arm, 'decile': int(d), 'excess_bp': v * 1e4}
-                 for d, v in weekly.groupby(level=1).mean().items()]
+        weekly = pd.DataFrame({'label': scores.label, 'excess': excess}).groupby([scores.decision, decile]).mean()
+        rows += [{'sample': sample, 'arm': arm, 'decile': int(d), 'mean_label': v.label, 'excess_bp': v.excess * 1e4}
+                 for d, v in weekly.groupby(level=1).mean().iterrows()]
     return pd.DataFrame(rows)
 
 
@@ -573,6 +581,10 @@ def main():
     else:
         both = pd.concat([pd.read_csv(out / f'{s}_ic_summary.csv') for s in YEARS])
         write(both, out / 'ic_summary.csv')
+        weekly = pd.concat([pd.read_csv(out / f'{s}_ic.csv', parse_dates=['decision'], index_col='decision')
+                            for s in YEARS])
+        yearly = weekly.groupby(weekly.index.year).mean().rename_axis('year').reset_index()
+        write(yearly, out / 'ic_yearly.csv')
         figure(both, daily, out / 'ranking.png')
         (out / 'summary.json').write_text(json.dumps(
             {'protocol': PROTOCOL, 'inputs': inputs, 'settings': settings, 'chosen': chosen,

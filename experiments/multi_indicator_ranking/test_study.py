@@ -85,9 +85,14 @@ class Labels(unittest.TestCase):
         panel = study.build(sample(close))[0]
         rows = panel.loc[panel.decision.eq(week.decision)].set_index('ticker')
         self.assertAlmostEqual(rows.ret.S00, 1 / close.at[week.entry, 'S00'] - 1)
-        self.assertEqual(rows.known.S00, resume)
         self.assertAlmostEqual(rows.ret.S01, close.S01.dropna().iloc[-1] / close.at[week.entry, 'S01'] - 1)
-        self.assertEqual(rows.known.S01, week.exit)
+        # The takeover is only settled 60 sessions on, and it holds back the whole week's ranks.
+        settled = close.index[close.index.get_loc(week.exit) + study.RESUME]
+        self.assertEqual(set(rows.known), {settled})
+        _, known = study.exits(close[['S00']])
+        self.assertEqual(known[close.index.get_loc(week.exit), 0], close.index.get_loc(resume))
+        before = panel.loc[panel.decision.lt(week.decision)]
+        self.assertTrue((before.known == before.exit).all())
 
     def test_a_stock_without_an_entry_close_has_no_label(self):
         close = walk()
@@ -132,6 +137,35 @@ class Folds(unittest.TestCase):
         self.assertEqual(panel.decision[train].max(), pd.Timestamp('1991-12-20'))    # exits on December 30
         self.assertFalse((train & test).any())
 
+    def test_scores_ignore_later_prices(self):
+        close = walk()
+        changed = close.copy()
+        cut = pd.Timestamp('1992-01-31')
+        changed.loc[changed.index > cut] *= np.linspace(1, 3, (close.index > cut).sum())[:, None]
+        chosen = {name: {'leaves': 4, 'trees': 5, 'min_rows': 20} for name in study.SETS}
+        a, b = (study.predict(study.build(sample(c))[0], [1992], chosen)[0] for c in (close, changed))
+        early = a.decision <= cut
+        self.assertEqual(early.sum(), 5 * len(TICKERS))
+        for arm in study.ARMS:
+            pd.testing.assert_series_equal(a[arm][early], b[arm][early])
+
+    def test_predictions_flow_into_books_and_tests(self):
+        data = sample(walk())
+        chosen = {name: {'leaves': 4, 'trees': 5, 'min_rows': 20} for name in study.SETS}
+        scores, importance = study.predict(study.build(data)[0], [1992], chosen)
+        metrics, ic, active, daily = study.evaluate(data, scores, 'holdout')
+        result, verdicts = study.tests(ic, metrics)
+        self.assertEqual(set(scores.symbol), set(TICKERS))
+        self.assertEqual(set(verdicts), {'indicators_help_rank', 'market_context_helps', 'tradable'})
+        main = metrics.loc[metrics.cost_bp.eq(5) & metrics.late.eq(0)].set_index('book')
+        self.assertEqual(main.holdings['full'], 2)
+        self.assertEqual(main.holdings['ew'], 12)
+        self.assertEqual(result['H3']['value'], main.ir['full'])
+        self.assertAlmostEqual(importance.groupby('arm').gain.sum().max(), 1)
+        self.assertEqual(study.deciles(scores, 'holdout').groupby('arm').size().max(), 10)
+        weeks = scores.decision.nunique()
+        self.assertEqual({len(a) for (_, _, late), a in active.items() if not late}, {weeks})
+
     def test_prediction_ignores_the_labels_it_is_scored_on(self):
         panel = study.build(sample(walk()))[0]
         chosen = {name: {'leaves': 4, 'trees': 5, 'min_rows': 20} for name in study.SETS}
@@ -150,7 +184,7 @@ class Books(unittest.TestCase):
         return frame
 
     def test_ties_go_to_the_first_ticker(self):
-        scores = pd.DataFrame({'decision': DAYS[0], 'ticker': TICKERS[::-1], 'mom': 0.0})
+        scores = pd.DataFrame({'decision': DAYS[0], 'symbol': TICKERS[::-1], 'mom': 0.0})
         ranks = study.rank_table(scores, 'mom', TICKERS)
         self.assertEqual(ranks.iloc[0].tolist(), list(range(1, 13)))
         self.assertEqual(study.picks(ranks).iloc[0].sum(), 2)                  # ceil(12 / 10)
