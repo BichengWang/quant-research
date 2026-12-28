@@ -25,6 +25,7 @@ class Page(HTMLParser):
 class PublishedSpikes(unittest.TestCase):
     def test_every_spike_has_an_indexed_article(self):
         landing = Page(Path('pages/index.html'))
+        self.assertEqual(landing.tags.count('article'), landing.tags.count('h3'), 'one title per index entry')
         for source in sorted(Path('docs/spikes').glob('*.md')):
             with self.subTest(spike=source.stem):
                 route = f'research/{source.stem}/index.html'
