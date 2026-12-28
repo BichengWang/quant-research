@@ -1,0 +1,168 @@
+{
+  "protocol": "docs/multi-indicator-ranking-protocol.md",
+  "inputs": {
+    "prices.parquet": "d078a56d7b1c36ebe5119023adc65dbce778eabf29304529607d8be417e6b395",
+    "members.parquet": "d36206ec1565084529e4fd49021bdde403766699ad937d33746877a149975c10",
+    "GSPC.csv": "fa974cec51321cd79fde1005a046011dc788aa72a1f6414079581c292c304164",
+    "VIX.csv": "0fe93e1849f4cb82734ad2a3af4faa9970baa4ed3dcdd52de0890313446bdd58",
+    "VIX3M.csv": "f081a3d40af9b481042e0c826b0e5afafa9d42b52540aa5ecb6abddc1a8c96f3",
+    "IRX.csv": "f5e969c65bce54ca311d7a1bba6e404c7717dbdebd7dd96e99f664b383809da2",
+    "TNX.csv": "b5e29c0012d38d3ff1dfa36b1ecc674417403cfb9b287555df02a4cf99daca5d",
+    "HYG.csv": "9cb30798949335d4862148f102057f7182b2a7e97393484ba063913b0cb4d170",
+    "IEF.csv": "1af0db2bcf1f820fce685d9dd301fefaafef9382a6c54caa4c461587e02894bf"
+  },
+  "settings": {
+    "protocol": "docs/multi-indicator-ranking-protocol.md",
+    "sets": {
+      "td9rsi": [
+        "td_day",
+        "td_week",
+        "buy9_day",
+        "sell9_day",
+        "buy9_week",
+        "sell9_week",
+        "rsi2",
+        "rsi14"
+      ],
+      "ticker": [
+        "td_day",
+        "td_week",
+        "buy9_day",
+        "sell9_day",
+        "buy9_week",
+        "sell9_week",
+        "rsi2",
+        "rsi14",
+        "above_200d",
+        "mom_252_21",
+        "ret_252",
+        "drawdown_252",
+        "vol_20",
+        "vol_ratio"
+      ],
+      "full": [
+        "td_day",
+        "td_week",
+        "buy9_day",
+        "sell9_day",
+        "buy9_week",
+        "sell9_week",
+        "rsi2",
+        "rsi14",
+        "above_200d",
+        "mom_252_21",
+        "ret_252",
+        "drawdown_252",
+        "vol_20",
+        "vol_ratio",
+        "vix",
+        "vix_term",
+        "variance_premium",
+        "credit",
+        "term_spread",
+        "breadth_20d",
+        "breadth_buy9",
+        "breadth_sell9"
+      ]
+    },
+    "grid": {
+      "leaves": [
+        4,
+        8,
+        16
+      ],
+      "trees": [
+        50,
+        150,
+        400
+      ],
+      "min_rows": [
+        500,
+        5000
+      ]
+    },
+    "lightgbm": {
+      "objective": "regression",
+      "learning_rate": 0.05,
+      "bagging_fraction": 0.5,
+      "bagging_freq": 1,
+      "feature_fraction": 0.5,
+      "lambda_l2": 5.0,
+      "deterministic": true,
+      "force_col_wise": true,
+      "feature_pre_filter": false,
+      "num_threads": 6,
+      "verbosity": -1
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "costs_bp": [
+      5.0,
+      0.0,
+      10.0
+    ],
+    "keep": 0.3,
+    "draws": 10000,
+    "block": 13,
+    "seed": 41
+  },
+  "chosen": {
+    "td9rsi": {
+      "leaves": 16,
+      "trees": 50,
+      "min_rows": 5000,
+      "grid_ic": 0.009809431324294494
+    },
+    "ticker": {
+      "leaves": 16,
+      "trees": 50,
+      "min_rows": 500,
+      "grid_ic": 0.029418748921977118
+    },
+    "full": {
+      "leaves": 16,
+      "trees": 50,
+      "min_rows": 5000,
+      "grid_ic": 0.029983970389710145
+    }
+  },
+  "first_decision": "2015-01-02",
+  "last_decision": "2026-11-20",
+  "tests": {
+    "H1": {
+      "value": 0.011838885170866629,
+      "low": -0.0022542777891300754,
+      "high": 0.02738968293981456,
+      "p": 0.0516,
+      "weeks": 621,
+      "holm_p": 0.1548
+    },
+    "H2": {
+      "value": 0.0046638770397867185,
+      "low": -0.0015661389996028795,
+      "high": 0.011113241272537815,
+      "p": 0.0718,
+      "weeks": 621,
+      "holm_p": 0.1548
+    },
+    "H3": {
+      "value": 0.19041760498251037,
+      "low": -0.3158154040913463,
+      "high": 0.7040135511803595,
+      "p": 0.2367,
+      "at_10bp": -0.15069464660464302,
+      "one_session_late": -0.04626844798636438,
+      "holm_p": 0.2367
+    }
+  },
+  "verdicts": {
+    "indicators_help_rank": false,
+    "market_context_helps": false,
+    "tradable": false
+  }
+}
