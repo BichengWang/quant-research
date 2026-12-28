@@ -1,6 +1,6 @@
 # The 50-day trend rule on every liquid coin: frozen protocol
 
-**Question.** Holding a coin only while it closes above its 50-day average earned a net Sharpe ratio of 1.35 on [bitcoin](spikes/sharpe-scan.md) and 0.96 on [ether](spikes/new-strategies.md), the only rule in this repository to pass its test. Those are the two coins that survived best. Does the same rule work on the rest of the market as it stood on each date, including the coins that later collapsed or were delisted? And does it add anything to running it on bitcoin alone? Every rule, cost, statistic and verdict below was fixed on December 28, 2026, before any price of these coins was downloaded.
+**Question.** Holding a coin only while it closes above its 50-day average earned a net Sharpe ratio of 1.35 on [bitcoin](spikes/sharpe-scan.md) and 0.96 on [ether](spikes/new-strategies.md), the only rule in this repository to pass its test. Those are the two coins that survived best. Does the same rule work on the rest of the market as it stood on each date, including the coins that later collapsed or were delisted? And does it add anything to running it on bitcoin alone? Every rule, cost, statistic and verdict below was fixed on December 28, 2026, before any return of these coins was computed. While the protocol was being reviewed, the daily files of about ten large pairs were opened to check their time stamps and missing days, not their prices.
 
 ## What was known before the run
 
