@@ -1,0 +1,252 @@
+<!doctype html>
+<!-- Generated from docs/spikes/crypto-trend.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Does bitcoin&#x27;s 50-day trend rule work on other coins? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Does bitcoin&#x27;s 50-day trend rule work on other coins?</h1>
+      </header>
+<p><strong>No, not on this evidence.</strong> Holding a coin only while it closes above its 50-day average earned a net Sharpe ratio of 1.15 on bitcoin from August 2018 to November 2026. The same rule on the 20 most traded other coins of each month, including those that later collapsed or were delisted, earned 0.52, with a 95% interval from −0.25 to 1.24. It lost far less than holding those coins, but the difference missed the test once three questions were accounted for, and next to the bitcoin rule it added nothing: its alpha was −10% a year. Every rule was fixed before any return was computed (<a href="https://github.com/BichengWang/quant-research/blob/main/docs/crypto-trend-protocol.md">protocol</a>).</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#the-answer">The answer</a></li>
+          <li><a href="#the-three-books">The three books</a></li>
+          <li><a href="#what-a-backtest-on-todays-coins-would-have-shown">What a backtest on today&#x27;s coins would have shown</a></li>
+          <li><a href="#how-the-test-worked">How the test worked</a></li>
+          <li><a href="#reproduce">Reproduce</a></li>
+          <li><a href="#coverage-and-limits">Coverage and limits</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+<p><img src="trend.png" alt="Growth of $1 over T-bills after costs, August 2018 to November 2026, on a log scale: the bitcoin rule ends at $27, the rule on other coins at $3.00 and holding those coins at $0.12." /></p>
+<h2 id="the-answer">The answer</h2>
+<p>The rule passed its test on <a href="../new-strategies/index.html">ether</a>, after the highest Sharpe ratio of the <a href="../sharpe-scan/index.html">published rules tried on bitcoin and funds</a>. Bitcoin and ether are the two largest coins, picked with hindsight, so this study asks whether it works on the rest of the market as it stood on each date. Intervals and p-values come from 10,000 block-bootstrap draws; Holm's method adjusts for the three tests.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Test</th>
+<th scope="col">Statistic</th>
+<th style="text-align:right" scope="col">Value</th>
+<th style="text-align:right" scope="col">95% interval</th>
+<th style="text-align:right" scope="col">p</th>
+<th style="text-align:right" scope="col">Holm p</th>
+<th style="text-align:right" scope="col">2× costs</th>
+<th style="text-align:right" scope="col">One day late</th>
+<th scope="col">Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does the rule earn money on these coins?</td>
+<td>Sharpe</td>
+<td style="text-align:right">0.52</td>
+<td style="text-align:right">−0.25 to 1.24</td>
+<td style="text-align:right">0.095</td>
+<td style="text-align:right">0.19</td>
+<td style="text-align:right">0.40</td>
+<td style="text-align:right">0.52</td>
+<td>Not shown</td>
+</tr>
+<tr>
+<td>Does it beat holding the same coins?</td>
+<td>Sharpe minus holding's</td>
+<td style="text-align:right">0.37</td>
+<td style="text-align:right">−0.07 to 0.79</td>
+<td style="text-align:right">0.050</td>
+<td style="text-align:right">0.15</td>
+<td style="text-align:right">0.26</td>
+<td style="text-align:right">0.37</td>
+<td>Not shown</td>
+</tr>
+<tr>
+<td>Does it add to the bitcoin rule?</td>
+<td>Alpha a year on the bitcoin rule</td>
+<td style="text-align:right">−9.9%</td>
+<td style="text-align:right">−34.9% to 15.9%</td>
+<td style="text-align:right">0.79</td>
+<td style="text-align:right">0.79</td>
+<td style="text-align:right">−14.0%</td>
+<td style="text-align:right">−6.9%</td>
+<td>Not shown</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>The best-known crash was not the problem.</strong> The rule had been out of LUNA since April 26, 2022, two weeks before the coin went to zero. It simply worked on fewer than half of the coins: it earned a positive Sharpe ratio on 39% of the 196 coins it could trade and beat holding on 47% of them.</li>
+<li><strong>The good years were early.</strong> 2021 returned 265% over T-bills. The rule then lost 51% in 2022, 25% in 2025 and 9% in 2026, years in which the bitcoin rule lost 50% and gained 2% and 13%.</li>
+<li><strong>It did protect capital, at a price.</strong> Holding the coins lost 20% a year with a 97% drawdown. The rule gained 17% a year with a 70% drawdown and was invested 44% of the time. It trades its capital 28 times a year, which costs about 5.6% a year at 20 basis points a side.</li>
+<li><strong>The results on bitcoin and ether stand, with a narrower reading.</strong> They are evidence about those two coins. They do not support running the rule on a basket of others.</li>
+</ul>
+<h2 id="the-three-books">The three books</h2>
+<p>August 1, 2018 to November 30, 2026, net of costs, with idle cash earning the T-bill. <a href="metrics.csv" download="">Download every case (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Book</th>
+<th style="text-align:right" scope="col">CAGR</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Volatility</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Invested</th>
+<th style="text-align:right" scope="col">Turnover a year</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The rule on the top 20 other coins</td>
+<td style="text-align:right">17.3%</td>
+<td style="text-align:right">0.52</td>
+<td style="text-align:right">46%</td>
+<td style="text-align:right">70%</td>
+<td style="text-align:right">44%</td>
+<td style="text-align:right">28×</td>
+</tr>
+<tr>
+<td>Holding the same coins</td>
+<td style="text-align:right">−20.4%</td>
+<td style="text-align:right">0.15</td>
+<td style="text-align:right">86%</td>
+<td style="text-align:right">97%</td>
+<td style="text-align:right">100%</td>
+<td style="text-align:right">7×</td>
+</tr>
+<tr>
+<td>The rule on bitcoin</td>
+<td style="text-align:right">52.6%</td>
+<td style="text-align:right">1.15</td>
+<td style="text-align:right">42%</td>
+<td style="text-align:right">57%</td>
+<td style="text-align:right">53%</td>
+<td style="text-align:right">20×</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Holding shows a positive Sharpe ratio with a negative growth rate because its average daily return is positive while its volatility of 86% costs more than that in compounding.</p>
+<p>Return over T-bills by calendar year. <a href="yearly.csv" download="">Download every year (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Year</th>
+<th style="text-align:right" scope="col">The rule on other coins</th>
+<th style="text-align:right" scope="col">Holding them</th>
+<th style="text-align:right" scope="col">The rule on bitcoin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2018, from August</td>
+<td style="text-align:right">−22%</td>
+<td style="text-align:right">−64%</td>
+<td style="text-align:right">−30%</td>
+</tr>
+<tr>
+<td>2019</td>
+<td style="text-align:right">22%</td>
+<td style="text-align:right">−1%</td>
+<td style="text-align:right">80%</td>
+</tr>
+<tr>
+<td>2020</td>
+<td style="text-align:right">64%</td>
+<td style="text-align:right">115%</td>
+<td style="text-align:right">313%</td>
+</tr>
+<tr>
+<td>2021</td>
+<td style="text-align:right">265%</td>
+<td style="text-align:right">210%</td>
+<td style="text-align:right">127%</td>
+</tr>
+<tr>
+<td>2022</td>
+<td style="text-align:right">−51%</td>
+<td style="text-align:right">−86%</td>
+<td style="text-align:right">−50%</td>
+</tr>
+<tr>
+<td>2023</td>
+<td style="text-align:right">29%</td>
+<td style="text-align:right">66%</td>
+<td style="text-align:right">132%</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align:right">22%</td>
+<td style="text-align:right">11%</td>
+<td style="text-align:right">72%</td>
+</tr>
+<tr>
+<td>2025</td>
+<td style="text-align:right">−25%</td>
+<td style="text-align:right">−64%</td>
+<td style="text-align:right">2%</td>
+</tr>
+<tr>
+<td>2026, to November</td>
+<td style="text-align:right">−9%</td>
+<td style="text-align:right">−48%</td>
+<td style="text-align:right">13%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="what-a-backtest-on-todays-coins-would-have-shown">What a backtest on today's coins would have shown</h2>
+<p>Restricting the monthly ranking to coins still trading on November 30, 2026 raises the rule's Sharpe ratio from 0.52 to 0.62 and its growth from 17% to 23% a year. <a href="survivorship.csv" download="">Download (CSV)</a></p>
+<p>The share of coins on which the rule made money was the same for the 147 still trading (39%) and the 49 whose series ended (39%). A series can end because a coin died or because Binance moved it to a new symbol, as with MATIC and POL, so the second group is not a list of failures. <a href="coins.csv" download="">Download every coin (CSV)</a></p>
+<p>Three positions were still held when their series ended. Had each been worth nothing afterwards, the rule would have earned about 1.8 points a year less.</p>
+<h2 id="how-the-test-worked">How the test worked</h2>
+<ul>
+<li><strong>Data.</strong> Binance's <a href="https://data.binance.vision/">public archive</a> of daily spot bars for all 794 pairs quoted in USDT, delisted ones included, each file checked against its published hash. The name filters removed 207 pairs before any return was computed: 123 tokenized stocks and funds, 50 leveraged tokens, 28 stablecoins, currencies and gold tokens, and 6 for bitcoin, ether and tokens that track another coin.</li>
+<li><strong>Universe.</strong> At each month's last close, the 20 coins with the highest dollar volume over 30 days among those with 50 days of history. The first month with at least 10 was July 2018, with 13; there have been 20 since March 2019.</li>
+<li><strong>Reused symbols.</strong> Binance listed a new coin under LUNAUSDT 18 days after the old one collapsed. Reading that as one series would book an enormous gain that nobody earned. Every series is therefore split at a missing day, and each piece counts as a separate coin.</li>
+<li><strong>Rule.</strong> At each UTC close, each member above its 50-day average gets an equal share of the account, one twentieth when there are 20 members, and the rest is cash. The average, taken from <a href="https://ideas.repec.org/a/bla/finmgt/v50y2021i1p107-137.html">Detzel et al. (2021)</a>, was never tuned.</li>
+<li><strong>Execution.</strong> The shared <a href="https://github.com/BichengWang/quant-research/blob/main/backtest">portfolio engine</a> fills at the close that set the signal, at 20 basis points a side for these coins and 10 for bitcoin. Trading a day later changed the result by less than 0.01 in Sharpe.</li>
+<li><strong>Replication.</strong> A second implementation, written from the protocol with its own account loop, matched every daily return to within 1e-10 and every test statistic.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<p>Use Python 3.13. The download is several thousand small files; the study then takes under a minute.</p>
+<pre><code class="language-sh">uv run --no-project --python 3.13 --with-requirements experiments/crypto_trend/requirements.txt \
+  python -m experiments.crypto_trend.study --fetch
+uv run --no-project --python 3.13 --with-requirements experiments/crypto_trend/requirements.txt \
+  python -m unittest experiments.crypto_trend.test_study
+</code></pre>
+<p>Inputs and results go to <code>data/crypto-trend/</code>. The hash of every input file is in <a href="summary.json"><code>summary.json</code></a>, and each month's members are in <a href="members.csv" download=""><code>members.csv</code></a>.</p>
+<h2 id="coverage-and-limits">Coverage and limits</h2>
+<ul>
+<li><strong>Eight years, mostly one factor.</strong> The coins move together, so 196 of them are far from 196 independent tests. A true Sharpe ratio of 0.5 would often fail to clear zero over this window, so the first two results are &quot;not shown&quot;, not &quot;shown to be zero&quot;.</li>
+<li><strong>One exchange.</strong> Volume ranks, prices and listings are Binance's. Its listing choices shape the universe.</li>
+<li><strong>Flat costs.</strong> 20 basis points a side is a guess at fees and spread for liquid coins, with no market impact. At twice that, the rule's Sharpe ratio falls to 0.40.</li>
+<li><strong>One missing pair.</strong> MONUSDT has weekly but no daily files in the archive, so it could not enter.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://ideas.repec.org/a/bla/finmgt/v50y2021i1p107-137.html">Detzel, Liu, Strauss, Zhou and Zhu (2021)</a>, moving averages on bitcoin</li>
+<li><a href="https://data.binance.vision/">Binance public data</a>, daily spot bars; Yahoo Finance, 13-week T-bill (^IRX)</li>
+<li>This repository: <a href="../sharpe-scan/index.html">Sharpe scan</a>, <a href="../new-strategies/index.html">newer strategies</a>, <a href="https://github.com/BichengWang/quant-research/blob/main/backtest">portfolio engine</a></li>
+</ul>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/crypto-trend.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
