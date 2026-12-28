@@ -1,42 +1,91 @@
-# Weekly stock ranking with LightGBM
+# Do more indicators improve weekly stock ranking?
 
-Do Altair's price, breadth, and market indicators improve weekly stock selection beyond TD9 and RSI after trading costs? The proposed experiment fits one LightGBM regressor across all eligible securities and years in each training window. Start with historical S&P 500 constituents. A broader US equity universe can use the same pipeline once its membership and delisting histories are available.
+**Not provably, and not enough to trade.** A LightGBM model given TD9, RSI, trend, risk, breadth and market indicators ranked S&P 500 stocks slightly better than chance in 2015–2026: its scores had a mean weekly rank correlation of 0.020 with the next week's returns (95% interval 0.008 to 0.033). A model with TD9 and RSI alone had 0.009. The gap between them missed the test (p = 0.052, or 0.15 after adjusting for three tests). Buying the model's top tenth each week compounded at 12.7% a year after costs, against 11.3% for holding every member equally and 13.3% for SPY, and its lead over the equal-weight members was not distinguishable from zero. The rules were fixed before any model was fitted ([protocol](../multi-indicator-ranking-protocol.md)).
 
-![Frozen inputs feed daily features and weekly return labels. Decision rows and available labels train the walk-forward model. The fitted model scores eligible stocks from their decision rows, then the ranks set weights for one shared portfolio replay.](../../pages/research/multi-indicator-ranking/ranking-pipeline.svg)
+![Left: mean weekly rank correlation of momentum and three nested models with 95% intervals, in 2000–2014 and 2015–2026. Right: each top-tenth book divided by the equal-weight members, 2015–2026, after costs.](../../pages/research/multi-indicator-ranking/ranking.png)
 
-## Historical inputs
+## The answer
 
-Extend the existing snapshot with membership intervals, effective-dated ticker aliases, corporate actions, terminal proceeds for delistings, and publication times for market series. Use the stable security ID throughout. Include a security on each decision date when it was an eligible member, even if it later left the index. The current dated roster supports a prototype subject to survivorship bias. [Snapshot design](../sp500-td9-design.md)
+Every test is on decisions from January 2015 to November 2026, 621 weeks. The rank correlation (IC) compares a week's scores with the returns that followed: 0 is no information, 1 a perfect ranking. Intervals come from 10,000 block-bootstrap draws.
 
-Set the weekly decision cutoff after the final exchange session closes and before the next open. Fix the exact cutoff in the run manifest. Join only observations available by that instant, using the data vintage then available for revised series. Carry indicator history from before a security joined the universe when prices are available. Record missing observations as nulls and report coverage by feature and year.
+| Test | Statistic | Value | 95% interval | p | Holm p | Verdict |
+|---|---|---:|---:|---:|---:|---|
+| Do the added indicators improve on TD9 and RSI? | IC, all indicators minus TD9 and RSI | 0.012 | −0.002 to 0.027 | 0.052 | 0.15 | Not shown |
+| Does market context add to the stock's own indicators? | IC, all indicators minus stock indicators | 0.005 | −0.002 to 0.011 | 0.072 | 0.15 | Not shown |
+| Is the ranking worth trading? | Information ratio over equal weight, net | 0.19 | −0.32 to 0.70 | 0.24 | 0.24 | Not shown |
 
-## Daily numeric features
+- **The ranking carries some information.** The full model's IC was positive in 9 of 12 years, and its interval excludes zero. That interval was a descriptive figure in the protocol, not one of the three tests. The IC fell by a third from 0.031 in 2000–2014, the years used to choose the model's settings.
+- **Costs take most of it.** Before costs the top tenth beat the equal-weight members with an information ratio of 0.53 (0.02 to 1.05). The book trades its capital 68 times a year, so 5 basis points a side costs about 3.4% a year. At 10 basis points, or trading one session later, it fell behind the equal-weight members.
+- **TD9 adds little.** Its counts and flags supplied 5% of the full model's split gain, and RSI 11%. The TD9-and-RSI book had the worst result, 8.0% a year with a 50% drawdown.
+- **Trading less helped, but that is a lead and not a result.** Keeping a stock until it leaves the top 30% halved turnover and raised growth to 14.7% a year. It was not a test, and its information ratio of 0.38 still has an interval that includes zero (−0.08 to 0.83).
 
-Store one Parquet row per security and session. Version each feature's formula, units, price basis, warm-up, and gap rule. Compute market-wide series once per date and join them to each eligible stock. Their value to a ranking model comes from how ticker signals behave under different market conditions.
+## How well each model ranked
 
-| Scope | Features |
-|---|---|
-| Ticker setup | Signed daily and completed-weekly TD9 counts. A close below the close four periods earlier extends a negative count, a higher close extends a positive count, and equality resets it. Add flags for the first close at −9 and +9. |
-| Ticker momentum and risk | Altair RSI(2), Wilder RSI(14), percentage distance from the 200-session average, 12-month return, drawdown from the 52-week high, and 20-session realized volatility divided by its one-year level. |
-| Index and market | Index-specific implied volatility and variance risk premium, VIX divided by three-month VIX, Fear & Greed, HYG/IEF relative to its 50-session average, and the 10-year minus 3-month Treasury yield spread. |
-| Breadth | Share of eligible stocks above their own 20-session average and shares first reaching buy-9 or sell-9. Record the eligible and observed counts for each measure. For Altair's S&P 500 sector aggregate, sum the 11 sector percentages using sector membership as of that date. |
+[Download the summary](../../pages/research/multi-indicator-ranking/ic_summary.csv) · [by year](../../pages/research/multi-indicator-ranking/ic_yearly.csv)
 
-Check local values against Altair's published readings on matched dates. Its ticker factors use split-adjusted closes, while the current TD9 replay uses the input adjusted close. Make that convention explicit in each comparison. Compare the weekly feature only after the week closes. Rebuild historical breadth from the members on each date because Altair's published history uses current constituents. [Altair methodology](https://altairworld.com/indicators) · [Indicator definitions](https://altairworld.com/api/market/indicators) · [Existing TD9 calculation](../../quant_research/td9.py)
+| Ranking | IC 2000–2014 | IC 2015–2026 | 95% interval, 2015–2026 |
+|---|---:|---:|---:|
+| 12–1 momentum, no model | 0.016 | 0.012 | −0.003 to 0.028 |
+| TD9 and RSI | 0.009 | 0.009 | −0.001 to 0.019 |
+| Plus trend and risk | 0.029 | 0.016 | 0.005 to 0.027 |
+| Plus market context | 0.031 | 0.020 | 0.008 to 0.033 |
 
-## Target and walk-forward training
+The full model did not clearly beat plain momentum either: the difference was 0.008, with an interval from −0.004 to 0.021.
 
-Sample the daily panel at the weekly cutoff. For each eligible stock, measure total return from the next session's open to the following weekly rebalance open, including dividends or terminal proceeds. Subtract the equal-weight return of that decision week's universe over the same interval. A Monday holiday moves the entry to Tuesday's open. Store the entry and exit timestamps alongside each label. If an outcome is unresolved, flag the affected benchmark week and report it explicitly. Dropping the security would silently change the benchmark.
+The full model sorted stocks in roughly the right order. Its bottom tenth trailed the average stock by 10 basis points a week and its top tenth led by 10, before costs. About half of that spread is in the stocks to avoid, which a long-only book cannot short. [Download every decile (CSV)](../../pages/research/multi-indicator-ranking/deciles.csv)
 
-Keep all tickers for a given week in the same fold. Expand the training window over time and admit a training row only once its outcome is known before the next decision cutoff. Estimate the model on historical rows and save its score for every eligible stock in the next evaluation window. Use validation weeks to select tree size, minimum observations per leaf, and boosting rounds by mean weekly Spearman correlation between predictions and realized returns. Freeze the settings, feature list, and portfolio rule before evaluating the final chronological holdout. [LightGBM parameters](https://lightgbm.readthedocs.io/en/stable/Parameters.html)
+Market indicators supplied 52% of the full model's split gain, although they are the same for every stock in a week and cannot rank stocks by themselves. The model used them heavily; the second test could not show that this helped. [Download the gains (CSV)](../../pages/research/multi-indicator-ranking/importance.csv)
 
-## Portfolio comparison
+## The books
 
-At each rebalance, target equal weights in the top 10% by score. Resolve score ties by stable security ID. Execute at the next open using one cash ledger, sell before buying, and apply the existing whole-share, fee, slippage, and dividend conventions. Record skipped fills and uninvested cash. The existing batch allocates starting cash independently to each stock, so a shared-cash replay is a separate deliverable. [Batch design](../sp500-td9-design.md)
+January 5, 2015 to November 30, 2026, after 5 basis points a side. [Download every book, cost and sample (CSV)](../../pages/research/multi-indicator-ranking/metrics.csv)
 
-Run four comparisons over identical dates and eligible names. The equal-weight universe is the benchmark. A 12-month momentum rank, LightGBM with TD9 and RSI, and LightGBM with the full feature set each use the same top-decile allocation. Report weekly rank correlation for the ranked strategies, plus net excess return, turnover, exposure, drawdown, and coverage by year for the portfolio comparison.
+| Book | CAGR | Sharpe | Max drawdown | Turnover a year | Information ratio over equal weight (95% interval) |
+|---|---:|---:|---:|---:|---:|
+| SPY | 13.3% | 0.68 | 34% | | |
+| Equal-weight members | 11.3% | 0.56 | 40% | 1.5× | |
+| Momentum | 12.2% | 0.53 | 36% | 16× | 0.11 (−0.36 to 0.62) |
+| TD9 and RSI | 8.0% | 0.37 | 50% | 85× | −0.29 (−0.92 to 0.33) |
+| Plus trend and risk | 10.7% | 0.48 | 38% | 68× | −0.01 (−0.43 to 0.43) |
+| Plus market context | 12.7% | 0.55 | 38% | 68× | 0.19 (−0.32 to 0.70) |
+| Plus market context, low turnover | 14.7% | 0.63 | 37% | 37× | 0.38 (−0.08 to 0.83) |
 
-## Build order and acceptance checks
+No book had a better Sharpe ratio than SPY. In 2000–2014 the full model's book had an information ratio of 0.61 with an interval above zero, so a study that stopped at the years used to choose its settings would have called it tradable.
 
-1. **Historical panel.** Freeze the inputs and materialize the daily features. Rebuilding from inputs truncated at a decision cutoff must reproduce that day's feature row. Check a holiday-shortened week, a membership change, a missing session, and a TD9 run that extends past nine.
-2. **Walk-forward scores.** Materialize labels separately from features. Verify each fold's training outcomes were known at scoring time. Save fold boundaries, parameters, feature versions, snapshot hash, code revision, and out-of-sample predictions so the comparison can be rerun.
-3. **Shared portfolio.** Replay all four strategies on the same snapshot and reconcile cash, holdings, fees, dividends, and terminal proceeds to daily equity. Use the untouched holdout to report what the additional indicators contributed after costs.
+## How the study worked
+
+- **Data.** The public [`snapshot-2026-12`](https://github.com/Johnbrick123/sp500-data/releases/tag/snapshot-2026-12) release of the S&P 500 archive, with the members of each date and delisted stocks included, and Yahoo Finance series for the market indicators. At least 98.6% of members were eligible in every year.
+- **Clock.** Decide at a week's last close, trade at the next session's close, hold for a week. The earlier design traded at the open, but many opening prices are missing before 2010.
+- **Models.** LightGBM predicts each stock's percentile rank for the coming week. It is refitted every January on all earlier weeks since 1990 whose outcomes were already known. Eighteen settings per feature set were compared on 2000–2014 only, and the best was frozen before the 2015–2026 run. [Download the grid (CSV)](../../pages/research/multi-indicator-ranking/grid.csv)
+- **Halted stocks.** The archive repeats a halted stock's last price. Silicon Valley Bank shows $106.04 for days after its failure and next traded at $0.40. Such rows are dropped, and a stock without a price at the exit is sold at its next real trade within 60 sessions, or else at its last price, which is usually the deal price of a takeover.
+- **Checks.** A second implementation, written from the protocol, matched every label and trade date before the models ran. It then refitted the models on its own data and reproduced the full model's IC (0.0206 against 0.0204) and information ratio (0.20 against 0.19). A code review before the first fit found and fixed two ways in which a late exit price could have reached the training labels.
+- **What changed from the design.** Fear & Greed and index-specific volatility were left out because no free history covers the training years.
+
+## Reproduce
+
+Use Python 3.13. On macOS, LightGBM also needs the OpenMP runtime (`brew install libomp`). Each stage runs once and refuses to overwrite its result.
+
+```sh
+gh release download snapshot-2026-12 -R Johnbrick123/sp500-data -D data/sp500-snapshot-2026-12
+run="uv run --no-project --python 3.13 --with-requirements experiments/multi_indicator_ranking/requirements.txt python"
+$run -m experiments.multi_indicator_ranking.study development --archive data/sp500-snapshot-2026-12 --fetch
+$run -m experiments.multi_indicator_ranking.study holdout --archive data/sp500-snapshot-2026-12
+$run -m unittest experiments.multi_indicator_ranking.test_study
+```
+
+Results go to `data/multi-indicator-ranking/`. Settings, input hashes and tests are in [`summary.json`](../../pages/research/multi-indicator-ranking/summary.json), and coverage by year is in [`coverage.csv`](../../pages/research/multi-indicator-ranking/coverage.csv). Yahoo revises its history, so compare the hashes before comparing numbers.
+
+## Coverage and limits
+
+- **The holdout was not fresh for every ingredient.** This repository had already scored [momentum](sp500-factor-tilts.md) and [TD9](td9-scan.md) on the same years. No model had been fitted on them.
+- **Large US stocks and prices only.** There are no fundamentals, analyst data or small stocks, where published machine-learning results are stronger.
+- **Flat costs.** 5 basis points a side ignores market impact, and the result depends on this figure.
+- **Equal weights.** Holding stocks equally cost about two points a year against SPY in these years, and every book here carries that handicap.
+- **The low-turnover book needs new data.** These years can no longer test it.
+
+## Sources
+
+- [Krauss, Do and Huck (2017)](https://www.econstor.eu/bitstream/10419/130166/1/856307327.pdf), machine learning on S&P 500 stocks; [Blitz et al. (2023)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4474637), the horizon of machine-learned alpha
+- [LightGBM parameters](https://lightgbm.readthedocs.io/en/stable/Parameters.html); [Altair indicator definitions](https://altairworld.com/indicators)
+- S&P 500 archive, [`snapshot-2026-12`](https://github.com/Johnbrick123/sp500-data/releases/tag/snapshot-2026-12); Yahoo Finance daily series
+- This repository: [weekly selection](weekly-indicators.md), [factor tilts](sp500-factor-tilts.md), [TD9 scan](td9-scan.md), [macro indicators](macro-regime.md)
