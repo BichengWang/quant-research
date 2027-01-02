@@ -1,5 +1,10 @@
 {
  "month": "2026-11",
+ "strategy": {
+  "hash": "7ef315a25b4006d00803e904db71617c190be5da25f58b931f46c1d0abf1cba7",
+  "commit": "c248f6caeecebea51c36fcf17d13fea68e7e2535",
+  "url": "https://github.com/BichengWang/quant-research/blob/c248f6caeecebea51c36fcf17d13fea68e7e2535/experiments/forecast_evaluation/strategy.py"
+ },
  "through": "2026-11-30",
  "published": 2677,
  "ended": 224,
@@ -61,13 +66,13 @@
   },
   {
    "name": "SPY",
-   "total": -0.0247923,
-   "yearly": -0.0485938,
+   "total": -0.0247924,
+   "yearly": -0.048594,
    "volatility": 0.169866,
-   "sharpe": -0.20884,
-   "sortino": -0.289924,
+   "sharpe": -0.208841,
+   "sortino": -0.289925,
    "drawdown": 0.114595,
-   "calmar": -0.424047,
+   "calmar": -0.424049,
    "worst_days": -0.0271289
   },
   {
@@ -75,8 +80,8 @@
    "total": -0.105123,
    "yearly": -0.197794,
    "volatility": 0.282453,
-   "sharpe": -0.639467,
-   "sortino": -0.873313,
+   "sharpe": -0.639468,
+   "sortino": -0.873314,
    "drawdown": 0.19905,
    "calmar": -0.993692,
    "worst_days": -0.0443114
@@ -104,7 +109,7 @@
   "worst_days": -0.00650703,
   "sessions": 127,
   "gross": 0.309181,
-  "net": -0.0151184,
+  "net": -0.0151183,
   "positions": 27.189,
   "turnover": 11.5819,
   "cost": 0.00583691,
@@ -152,6 +157,214 @@
    "payoff": 1.61367,
    "profit_factor": 3.18372,
    "sessions": 14.5909
+  }
+ ],
+ "profit_groups": [
+  {
+   "group": "Index",
+   "tickers": 4,
+   "trades": 16,
+   "profit": 0.00283891,
+   "long": 0.000125813,
+   "short": 0.00271309,
+   "mean_return": 0.00487642,
+   "sharpe": 1.01918,
+   "alpha_t": 1.05254
+  },
+  {
+   "group": "AI",
+   "tickers": 20,
+   "trades": 75,
+   "profit": 0.0513748,
+   "long": -0.008909,
+   "short": 0.0602838,
+   "mean_return": 0.0551022,
+   "sharpe": 2.02122,
+   "alpha_t": 1.88535
+  },
+  {
+   "group": "Big",
+   "tickers": 8,
+   "trades": 31,
+   "profit": 0.00482068,
+   "long": 0.00434014,
+   "short": 0.000480545,
+   "mean_return": 0.0362808,
+   "sharpe": 0.842555,
+   "alpha_t": 0.52374
+  },
+  {
+   "group": "Alpha",
+   "tickers": 8,
+   "trades": 22,
+   "profit": 0.0041078,
+   "long": -0.000199133,
+   "short": 0.00430694,
+   "mean_return": 0.028124,
+   "sharpe": 0.461439,
+   "alpha_t": 0.438411
+  },
+  {
+   "group": "Candidates",
+   "tickers": 15,
+   "trades": 26,
+   "profit": -0.00272399,
+   "long": 0.000335496,
+   "short": -0.00305949,
+   "mean_return": 0.00239121,
+   "sharpe": -0.394219,
+   "alpha_t": -0.311996
+  },
+  {
+   "group": "Other",
+   "tickers": 15,
+   "trades": 25,
+   "profit": -0.00412427,
+   "long": -0.0131345,
+   "short": 0.00901027,
+   "mean_return": 0.00432625,
+   "sharpe": -0.311149,
+   "alpha_t": -0.233215
+  }
+ ],
+ "forecast_groups": [
+  {
+   "group": "Index",
+   "tickers": 4,
+   "count": 96,
+   "expected": -0.0104947,
+   "realized": -0.0455684,
+   "directed_return": {
+    "value": 0.0264625,
+    "count": 25,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   },
+   "error_reduction": {
+    "value": 0.0648776,
+    "count": 96,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   }
+  },
+  {
+   "group": "AI",
+   "tickers": 9,
+   "count": 24,
+   "expected": -0.0261801,
+   "realized": -0.263215,
+   "directed_return": {
+    "value": 0.176749,
+    "count": 12,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   },
+   "error_reduction": {
+    "value": 0.119243,
+    "count": 24,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   }
+  },
+  {
+   "group": "Big",
+   "tickers": 8,
+   "count": 29,
+   "expected": -0.0329125,
+   "realized": 0.0675332,
+   "directed_return": {
+    "value": -0.0917038,
+    "count": 13,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   },
+   "error_reduction": {
+    "value": -0.0971828,
+    "count": 29,
+    "low": -0.401303,
+    "high": 0.206938,
+    "t": -0.821439,
+    "p": 0.448777
+   }
+  },
+  {
+   "group": "Alpha",
+   "tickers": 5,
+   "count": 12,
+   "expected": -0.0197765,
+   "realized": -0.19001,
+   "directed_return": {
+    "value": 0.107854,
+    "count": 10,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   },
+   "error_reduction": {
+    "value": 0.217011,
+    "count": 12,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   }
+  },
+  {
+   "group": "Candidates",
+   "tickers": 5,
+   "count": 11,
+   "expected": -0.031288,
+   "realized": -0.0160228,
+   "directed_return": {
+    "value": -0.00172713,
+    "count": 10,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   },
+   "error_reduction": {
+    "value": -1.09238,
+    "count": 11,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   }
+  },
+  {
+   "group": "Other",
+   "tickers": 5,
+   "count": 51,
+   "expected": -0.0641112,
+   "realized": -0.0978839,
+   "directed_return": {
+    "value": 0.0551444,
+    "count": 47,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   },
+   "error_reduction": {
+    "value": 0.00941503,
+    "count": 45,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   }
   }
  ],
  "forecasts": {
@@ -296,7 +509,7 @@
    "volatility": 0.0530838,
    "sharpe": 2.33231,
    "drawdown": 0.0189325,
-   "beta": -0.0991444,
+   "beta": -0.0991445,
    "alpha_t": 1.6467
   },
   {
@@ -376,7 +589,7 @@
    "month": -0.0014735988448567605,
    "total": 0.00963714,
    "volatility": 0.0206993,
-   "sharpe": 1.40036,
+   "sharpe": 1.40035,
    "drawdown": 0.00845806
   },
   {
@@ -430,15 +643,15 @@
   {
    "model": "gpt-5-5",
    "month": 0.0017525619186742336,
-   "total": -0.00085503,
+   "total": -0.000855031,
    "volatility": 0.0163028,
-   "sharpe": -0.109979,
+   "sharpe": -0.10998,
    "drawdown": 0.0105653
   },
   {
    "model": "gemini-3-7-flash",
    "month": -0.0018454129448675083,
-   "total": -0.000986743,
+   "total": -0.000986745,
    "volatility": 0.022699,
    "sharpe": -0.157431,
    "drawdown": 0.0113962
@@ -464,7 +677,7 @@
    "month": -0.009063993797628456,
    "total": -0.0196678,
    "volatility": 0.150524,
-   "sharpe": -0.757809,
+   "sharpe": -0.75781,
    "drawdown": 0.0836391
   },
   {
@@ -515,7 +728,7 @@
    "open": false,
    "exit": "2026-11-20",
    "sessions": 68,
-   "weight": 0.0209909,
+   "weight": 0.0209908,
    "profit": 0.00642079,
    "return": 0.305885
   },

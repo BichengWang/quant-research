@@ -27,6 +27,16 @@ MIN_SAMPLE = 20  # fewer forecasts than this get no range
 MIN_CROSS_SECTION = 5  # tickers a date needs to be ranked
 CHECKPOINTS = (5, 10, 21, 42, 63)
 BUCKETS = ((-math.inf, -0.10), (-0.10, -0.05), (-0.05, 0.0), (0.0, 0.05), (0.05, 0.10), (0.10, math.inf))  # expected return
+# Each ticker is in one group, so the groups add up to the whole strategy. Tickers not listed are "Other".
+GROUPS = {name: tuple(tickers.split()) for name, tickers in {
+    "Index": "SPY QQQ SOXX XBI",
+    "AI": "NVDA AMD ANET ARM MU INTC AVGO SMCI SNDK MRVL QCOM BE GEV CRDO NBIS LITE COHR AMAT ORCL DELL",
+    "Big": "CRM MSFT META AAPL GOOGL AMZN TSLA NFLX",
+    "Alpha": "STRL MKSI KGC LLY UBER TEAM NOW INTU",
+    "Candidates": "TCEHY PDD BABA JD MCD NKE ADBE TLT UNH NVO U RBLX PYPL LEN LULU TMUS PFE SPGI ZM KKR",
+}.items()}
+OTHER = "Other"
+GROUP_OF = {ticker: name for name, tickers in GROUPS.items() for ticker in tickers}
 MIN_SESSIONS = 20  # fewer daily returns than this get no interval or t-statistic
 
 
@@ -95,6 +105,25 @@ def trade_statistics(trades):
                          "payoff": gains.mean() / -losses.mean() if len(gains) and len(losses) else None,
                          "profit_factor": gains.sum() / -losses.sum() if len(losses) else None,
                          "sessions": part.sessions.mean()})
+    return rows
+
+
+def group_profit(replay):
+    """What each ticker group added to the account. Sharpe and alpha are those of its daily profit."""
+    rows, trades = [], replay.trades
+    market = replay.result.benchmark.to_numpy()
+    trade_group = trades.ticker.map(lambda ticker: GROUP_OF.get(ticker, OTHER))
+    for name in (*GROUPS, OTHER):
+        part = trades[trade_group == name]
+        if not len(part):
+            continue
+        daily = replay.profit[part.ticker.unique()].loc[replay.result.returns.index].sum(axis=1).to_numpy()
+        measured = len(daily) >= MIN_SESSIONS and daily.std() > 0
+        rows.append({"group": name, "tickers": part.ticker.nunique(), "trades": len(part), "profit": part.profit.sum(),
+                     "long": part.profit[part.side > 0].sum(), "short": part.profit[part.side < 0].sum(),
+                     "mean_return": part["return"].mean(),
+                     "sharpe": daily.mean() / daily.std(ddof=1) * math.sqrt(YEAR) if measured else None,
+                     "alpha_t": newey_west_alpha(daily, market)[0] if measured else None})
     return rows
 
 
@@ -260,6 +289,18 @@ def by_expected(rows):
                           "expected": fmean(row.expected for row in part), "realized": fmean(row.realized for row in part),
                           "adjusted": adjusted_return(part)})
     return bands
+
+
+def group_forecasts(rows):
+    """Expected and realized returns of each ticker group's ended forecasts."""
+    groups = defaultdict(list)
+    for row in rows:
+        if row.expected is not None:
+            groups[GROUP_OF.get(row.forecast.ticker, OTHER)].append(row)
+    return [{"group": name, "tickers": len({row.forecast.ticker for row in part}), "count": len(part),
+             "expected": fmean(row.expected for row in part), "realized": fmean(row.realized for row in part),
+             "directed_return": directed_return(part), "error_reduction": error_reduction(part)}
+            for name in (*GROUPS, OTHER) if (part := groups.get(name))]
 
 
 def forecast_statistics(rows):

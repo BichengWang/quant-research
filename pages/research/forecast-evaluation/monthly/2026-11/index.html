@@ -25,8 +25,10 @@
           <li><a href="#strategy-and-funds-since-the-start">Strategy and funds since the start</a></li>
           <li><a href="#strategy-statistics-since-the-start">Strategy statistics since the start</a></li>
           <li><a href="#positions-since-the-start">Positions since the start</a></li>
+          <li><a href="#profit-by-ticker-group">Profit by ticker group</a></li>
           <li><a href="#the-strategy-with-one-rule-changed">The strategy with one rule changed</a></li>
           <li><a href="#expected-and-realized-returns">Expected and realized returns</a></li>
+          <li><a href="#forecasts-by-ticker-group">Forecasts by ticker group</a></li>
           <li><a href="#forecast-statistics">Forecast statistics</a></li>
           <li><a href="#the-strategy-on-each-model-s-forecasts">The strategy on each model&#x27;s forecasts</a></li>
           <li><a href="#largest-gains-closed-this-month">Largest gains closed this month</a></li>
@@ -93,6 +95,21 @@
 </tbody>
 </table>
 </div>
+<h2 id="profit-by-ticker-group">Profit by ticker group</h2>
+<p>Index: SPY, QQQ, SOXX, XBI. AI: NVDA, AMD, ANET, ARM, MU, INTC, AVGO, SMCI, SNDK, MRVL, QCOM, BE, GEV, CRDO, NBIS, LITE, COHR, AMAT, ORCL, DELL. Big: CRM, MSFT, META, AAPL, GOOGL, AMZN, TSLA, NFLX. Alpha: STRL, MKSI, KGC, LLY, UBER, TEAM, NOW, INTU. Candidates: TCEHY, PDD, BABA, JD, MCD, NKE, ADBE, TLT, UNH, NVO, U, RBLX, PYPL, LEN, LULU, TMUS, PFE, SPGI, ZM, KKR. Other: the rest.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="Tickers grouped by theme; each is in one group">Group</th><th scope="col" title="Different tickers in the row">Tickers</th><th scope="col" title="From the first share to the last one">Positions</th><th scope="col" title="Sum of daily profit ÷ the day&#x27;s starting equity, after trading costs">Profit</th><th scope="col" title="Profit of long positions">From longs</th><th scope="col" title="Profit of short positions">From shorts</th><th scope="col" title="Profit ÷ the position&#x27;s average weight, averaged over positions">Mean return</th><th scope="col" title="Mean daily return ÷ standard deviation of daily returns × √252">Sharpe</th><th scope="col" title="Alpha against SPY ÷ its standard error">t of alpha</th></tr></thead>
+<tbody>
+<tr><td>Index</td><td>4</td><td>16</td><td>+0.28%</td><td>+0.01%</td><td>+0.27%</td><td>+0.49%</td><td>1.02</td><td>1.05</td></tr>
+<tr><td>AI</td><td>20</td><td>75</td><td>+5.14%</td><td>−0.89%</td><td>+6.03%</td><td>+5.51%</td><td>2.02</td><td>1.89</td></tr>
+<tr><td>Big</td><td>8</td><td>31</td><td>+0.48%</td><td>+0.43%</td><td>+0.05%</td><td>+3.63%</td><td>0.84</td><td>0.52</td></tr>
+<tr><td>Alpha</td><td>8</td><td>22</td><td>+0.41%</td><td>−0.02%</td><td>+0.43%</td><td>+2.81%</td><td>0.46</td><td>0.44</td></tr>
+<tr><td>Candidates</td><td>15</td><td>26</td><td>−0.27%</td><td>+0.03%</td><td>−0.31%</td><td>+0.24%</td><td>−0.39</td><td>−0.31</td></tr>
+<tr><td>Other</td><td>15</td><td>25</td><td>−0.41%</td><td>−1.31%</td><td>+0.90%</td><td>+0.43%</td><td>−0.31</td><td>−0.23</td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="the-strategy-with-one-rule-changed">The strategy with one rule changed</h2>
 <div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
 <table>
@@ -117,6 +134,21 @@
 <tr><td>0.0% to 5.0%</td><td>100</td><td>+0.48%</td><td>−2.72%</td><td>−2.24%</td></tr>
 <tr><td>5.0% to 10.0%</td><td>9</td><td>+7.21%</td><td>−10.41%</td><td>−4.67%</td></tr>
 <tr><td>10.0% or more</td><td>5</td><td>+11.80%</td><td>−3.65%</td><td>−6.72%</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="forecasts-by-ticker-group">Forecasts by ticker group</h2>
+<p>Ended forecasts with a price target.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="Tickers grouped by theme; each is in one group">Group</th><th scope="col" title="Ended forecasts in the row">Forecasts</th><th scope="col" title="Average log return the targets implied">Mean expected</th><th scope="col" title="Average log return to the horizon&#x27;s last close">Mean realized</th><th scope="col" title="Market-adjusted return, counted as a gain when it goes the rating&#x27;s way">In the rating&#x27;s direction</th><th scope="col" title="Allows for shared tickers and months">95% range</th><th scope="col" title="Value ÷ standard error">t</th><th scope="col" title="Forecast error saved against assuming no change">Error saved</th></tr></thead>
+<tbody>
+<tr><td>Index</td><td>96</td><td>−1.05%</td><td>−4.56%</td><td>2.6%</td><td>—</td><td>—</td><td>6.5%</td></tr>
+<tr><td>AI</td><td>24</td><td>−2.62%</td><td>−26.32%</td><td>17.7%</td><td>—</td><td>—</td><td>11.9%</td></tr>
+<tr><td>Big</td><td>29</td><td>−3.29%</td><td>+6.75%</td><td>−9.2%</td><td>—</td><td>—</td><td>−9.7%</td></tr>
+<tr><td>Alpha</td><td>12</td><td>−1.98%</td><td>−19.00%</td><td>10.8%</td><td>—</td><td>—</td><td>21.7%</td></tr>
+<tr><td>Candidates</td><td>11</td><td>−3.13%</td><td>−1.60%</td><td>−0.2%</td><td>—</td><td>—</td><td>−109.2%</td></tr>
+<tr><td>Other</td><td>51</td><td>−6.41%</td><td>−9.79%</td><td>5.5%</td><td>—</td><td>—</td><td>0.9%</td></tr>
 </tbody>
 </table>
 </div>
@@ -188,7 +220,7 @@
 </table>
 </div>
 <h2 id="downloads">Downloads</h2>
-<p class="meta"><a href="summary.json">Data (JSON)</a> · <a href="../index.html">All months</a> · <a href="../../index.html">Strategy and method</a></p>
+<p class="meta"><a href="summary.json">Data (JSON)</a> · <a href="../index.html">All months</a> · <a href="../../index.html">Strategy and method</a> · <a href="https://github.com/BichengWang/quant-research/blob/c248f6caeecebea51c36fcf17d13fea68e7e2535/experiments/forecast_evaluation/strategy.py">Strategy code, SHA-256 7ef315a25b40</a></p>
 <h2 id="columns">Columns</h2>
 <p>Every column in this report, in order of first use.</p>
 <div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
@@ -217,15 +249,21 @@
 <tr><td>Gain ÷ loss</td><td>Average profit of profitable positions ÷ average loss of the others</td></tr>
 <tr><td>Profit factor</td><td>Total gains ÷ total losses</td></tr>
 <tr><td>Sessions held</td><td>Average sessions from entry to exit</td></tr>
-<tr><td>Change</td><td>The rule that differs from the strategy</td></tr>
+<tr><td>Group</td><td>Tickers grouped by theme; each is in one group</td></tr>
+<tr><td>Tickers</td><td>Different tickers in the row</td></tr>
+<tr><td>From longs</td><td>Profit of long positions</td></tr>
+<tr><td>From shorts</td><td>Profit of short positions</td></tr>
 <tr><td>t of alpha</td><td>Alpha against SPY ÷ its standard error</td></tr>
+<tr><td>Change</td><td>The rule that differs from the strategy</td></tr>
 <tr><td>Expected return</td><td>Price target ÷ report price, in logs, grouped</td></tr>
 <tr><td>Forecasts</td><td>Ended forecasts in the group</td></tr>
 <tr><td>Mean expected</td><td>Average log return the targets implied</td></tr>
 <tr><td>Mean realized</td><td>Average log return to the horizon&#x27;s last close</td></tr>
 <tr><td>Against the market</td><td>Average return less beta times SPY&#x27;s, from the first close after the report</td></tr>
+<tr><td>In the rating&#x27;s direction</td><td>Market-adjusted return, counted as a gain when it goes the rating&#x27;s way</td></tr>
 <tr><td>95% range</td><td>Allows for shared tickers and months</td></tr>
 <tr><td>t</td><td>Value ÷ standard error</td></tr>
+<tr><td>Error saved</td><td>Forecast error saved against assuming no change</td></tr>
 <tr><td>Model</td><td>Model that wrote the forecasts</td></tr>
 <tr><td>This month</td><td>Return in the month, after costs</td></tr>
 <tr><td>Ticker</td><td>Stock or fund</td></tr>

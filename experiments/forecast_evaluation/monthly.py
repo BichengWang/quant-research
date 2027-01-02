@@ -13,6 +13,7 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
+from experiments.forecast_evaluation.metrics import GROUPS
 from experiments.forecast_evaluation.pipeline import evaluate_through
 from experiments.forecast_evaluation.prices import last_session_day
 from experiments.forecast_evaluation.report import NAME, build
@@ -68,6 +69,7 @@ def summarize(report, month):
                    for m in (by_month[NAME] if lines else ())],
         "lines": [{k: v for k, v in line.items() if k != "growth"} for line in lines],
         "statistics": book["statistics"] if book else None, "trades": book["trades"] if book else [],
+        "profit_groups": book["groups"] if book else [], "forecast_groups": report["all"]["groups"],
         "forecasts": report["all"]["forecasts"], "expected": report["all"]["expected"], "variants": report["all"]["variants"],
         "models": sorted(models, key=lambda m: -m["total"]), "closed": len(closed),
         "best": [row for row in closed[:LISTED] if row["profit"] > 0],
@@ -98,6 +100,8 @@ def returns_table(rows, first):
 TOTAL = Column("total", "Total return", "signed_percent", "Value at the last close ÷ value at the first open − 1")
 VOLATILITY = Column("volatility", "Volatility", "percent", "Standard deviation of daily returns × √252")
 SHARPE = Column("sharpe", "Sharpe", "ratio", "Mean daily return ÷ standard deviation of daily returns × √252")
+GROUP = Column("group", "Group", definition="Tickers grouped by theme; each is in one group")
+GROUP_NOTE = " ".join(f"{name}: {', '.join(tickers)}." for name, tickers in GROUPS.items()) + " Other: the rest."
 DRAWDOWN = Column("drawdown", "Largest drop", "percent", "Largest fall from a previous high")
 
 
@@ -131,6 +135,14 @@ def strategy_sections(summary):
             Column("payoff", "Gain ÷ loss", "ratio", "Average profit of profitable positions ÷ average loss of the others"),
             Column("profit_factor", "Profit factor", "ratio", "Total gains ÷ total losses"),
             Column("sessions", "Sessions held", "ratio", "Average sessions from entry to exit")), summary["trades"])),
+        Section("Profit by ticker group", (GROUP_NOTE,), Table((
+            GROUP, Column("tickers", "Tickers", "int", "Different tickers in the row"),
+            Column("trades", "Positions", "int", "From the first share to the last one"),
+            Column("profit", "Profit", "signed_percent", "Sum of daily profit ÷ the day's starting equity, after trading costs"),
+            Column("long", "From longs", "signed_percent", "Profit of long positions"),
+            Column("short", "From shorts", "signed_percent", "Profit of short positions"),
+            Column("mean_return", "Mean return", "signed_percent", "Profit ÷ the position's average weight, averaged over positions"),
+            SHARPE, Column("alpha_t", "t of alpha", "ratio", "Alpha against SPY ÷ its standard error")), summary["profit_groups"])),
         Section("The strategy with one rule changed", table=Table((
             Column("name", "Change", definition="The rule that differs from the strategy"), TOTAL, VOLATILITY, SHARPE, DRAWDOWN,
             Column("alpha_t", "t of alpha", "ratio", "Alpha against SPY ÷ its standard error")), summary["variants"]))]
@@ -151,6 +163,17 @@ def report_page(summary):
               if band["low"] is not None and band["high"] is not None else
               f"Below {measured(band['high'], True)}" if band["low"] is None else f"{measured(band['low'], True)} or more",
               "adjusted": band["adjusted"]["value"] if band["adjusted"] else None} for band in summary["expected"]])))
+    sections.append(Section("Forecasts by ticker group", ("Ended forecasts with a price target.",), Table((
+        GROUP, Column("count", "Forecasts", "int", "Ended forecasts in the row"),
+        Column("expected", "Mean expected", "signed_percent", "Average log return the targets implied"),
+        Column("realized", "Mean realized", "signed_percent", "Average log return to the horizon's last close"),
+        Column("directed", "In the rating's direction", definition="Market-adjusted return, counted as a gain when it goes the rating's way"),
+        Column("range", "95% range", definition="Allows for shared tickers and months"),
+        Column("t", "t", definition="Value ÷ standard error"),
+        Column("error", "Error saved", definition="Forecast error saved against assuming no change")), [{
+            **row, "directed": measured(m.get("value"), True), "range": spanned(m.get("low"), m.get("high"), True), "t": measured(m.get("t")),
+            "error": measured((row["error_reduction"] or {}).get("value"), True)}
+            for row in summary["forecast_groups"] for m in (row["directed_return"] or {},)])))
     sections.append(Section("Forecast statistics", table=Table((
         Column("name", "Statistic", definition="The study defines each"), Column("count", "Forecasts", "int", "Ended forecasts used"),
         Column("value", "Value", definition="Estimate"), Column("range", "95% range", definition="Allows for shared tickers and months"),
