@@ -3,6 +3,7 @@
 import random
 import tempfile
 import unittest
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
@@ -39,6 +40,9 @@ class IndependentReplay(unittest.TestCase):
         # Weekend dates, Holds, flips, renewals and calls 21+ sessions apart all occur.
         calls = [call("m", rng.choice("ABCDE") * 3, date(2026, 1, 2) + timedelta(days=rng.randrange(150)),
                       rng.choice(list(study.SCORES))) for _ in range(60)]
+        # Some reports come out days late, so two can come into force at one open.
+        calls = [replace(c, known=c.day + timedelta(days=rng.randrange(1, 4))) if rng.random() < 0.4 else c
+                 for c in {(c.ticker, c.day): c for c in calls}.values()]
         market = study.Study(calls, {t: study.Series(b) for t, b in bars.items()})
         for cap, delay in ((study.CAP, 0), (None, 0), (0.25, 0), (0.25, 1)):
             replay = verify.simulate(calls, bars, cap, delay)

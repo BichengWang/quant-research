@@ -1,0 +1,391 @@
+<!doctype html>
+<!-- Generated from docs/spikes/index-timing.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which indicators mark a good time to buy or to sell? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Which indicators mark a good time to buy or to sell?</h1>
+      </header>
+<p><strong>None of the readings tested reliably timed the market.</strong> Overbought readings, low implied volatility, strong breadth, new all-time highs, an inverted yield curve since 2005 and &quot;sell in May&quot; were followed by positive average returns, not lower ones, and going to cash on each cost return. A close more than 1% below the 200-day average marked larger swings, not lower returns: on the S&amp;P 500 since 1929 the next month was 1.5 times as volatile, and 27% of such sessions were followed by a further 10% fall within three months against 9% above the average. Acting on it cut the deepest drawdown from −55.3% to −20.2% and the return from 11.1% to 9.5% a year. A few stress readings were followed by above-average returns when averaged over every session they held, but counted once per episode from its first session, most of that advantage disappears: the gains came from sessions deep inside long selloffs. Waiting in cash for such a reading lost to investing at once from about two start dates in three.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#how-the-test-worked">How the test worked</a></li>
+          <li><a href="#sell-side">Sell side</a></li>
+          <li><a href="#cutting-risk">Cutting risk</a></li>
+          <li><a href="#buying">Buying</a></li>
+          <li><a href="#the-timing-read">The timing read</a></li>
+          <li><a href="#reproduce">Reproduce</a></li>
+          <li><a href="#coverage-and-limits">Coverage and limits</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+<h2 id="how-the-test-worked">How the test worked</h2>
+<ul>
+<li>Yahoo daily closes through 2026-11-20: <code>^GSPC</code> from 1927-12-30, <code>^NDX</code> from 1985, <code>^SOX</code> from 1994, <code>^SP500TR</code> from 1988, <code>^VIX</code> from 1990, <code>^VXN</code> from 2001, <code>^VIX3M</code> from 2006, <code>^TNX</code> and <code>^IRX</code> from 1970, HYG and IEF from 2007, and today's S&amp;P 500, Nasdaq-100 and SOX members from 2000 for breadth. Index levels exclude dividends.</li>
+<li>A reading at the close of session <em>t</em> uses data through <em>t</em>. Outcomes cover closes <em>t</em>+1 to <em>t</em>+<em>h</em> measured from close <em>t</em>, for <em>h</em> of 5, 21, 63, 126 and 252 sessions, and a session counts only when all <em>h</em> later closes exist.</li>
+<li>Three questions are kept apart: higher returns after a reading (buy), lower returns after it (sell), and larger swings after it (risk: forward volatility, and the share of sessions followed by a close at least 10% lower within 63 sessions).</li>
+<li>Sessions in a state overlap and cluster, so each result is given three ways where it matters: every session in the state, episodes (runs of the state, bridged over gaps of up to 5 sessions), and independent entries (the first session of each episode, kept only when at least <em>h</em> sessions after the previous one). Intervals are 95% circular block bootstraps of the difference in mean log return, in points.</li>
+<li>The thresholds came from a 2005–2026 scan, so earlier history is out of sample for them. Price-only rules were run on the S&amp;P 500 by subperiod: 1928–1949, 1950–1969, 1970–1989, 1990–2004, 2005–2015 and 2016–2026.</li>
+<li>The port of the twelve rules matched all 204 cells of the documented 2005–2026 table and the published calculations on every session. The timing-read tables and the 200-day, trend-exit, drawdown, VIX, RSI, term-structure, yield-curve, waiting, variance-risk-premium, first-pullback, weekly TD, breadth and 10-year-yield figures were then recomputed from the raw files by separate code that shared nothing with the first run; none differed beyond rounding. The credit, realized-volatility, volatility-targeting, calendar and new-high figures, and the cash tests other than the VIX's, come from the first run only.</li>
+</ul>
+<h2 id="sell-side">Sell side</h2>
+<p>No bearish reading passed on the S&amp;P 500 or the Nasdaq-100 at any horizon.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Reading</th>
+<th scope="col">What followed</th>
+<th scope="col">Acting on it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Below the 200-day average</td>
+<td>S&amp;P 500 1929–2026: +0.32% over 21 sessions against +0.79% above it; difference −0.64 [−1.38, +0.12]; reversed in 2016–2026 (+2.18% against +0.94%)</td>
+<td>See Cutting risk</td>
+</tr>
+<tr>
+<td>VIX at 15 or lower</td>
+<td>1990–2026: next 252 sessions +11.1%, higher 88% of the time, against +9.8% and 78%</td>
+<td>Cash while it held: 8.7% a year against 10.6%, same −55% drawdown</td>
+</tr>
+<tr>
+<td>RSI (2-day) at 90 or higher</td>
+<td>Since 1990: +0.05% over 5 sessions against +0.22%, +0.72% over 21 against +0.82%. Before 1990 it was followed by higher returns</td>
+<td>9.8% a year against 11.1%</td>
+</tr>
+<tr>
+<td>VIX/VIX3M at 0.85 or lower</td>
+<td>2006–2026: +1.44% over 63 sessions against +2.89%; lower, still positive</td>
+<td>9.3% a year against 10.9%</td>
+</tr>
+<tr>
+<td>Yield curve at 0 or below</td>
+<td>63 sessions: −5.24 [−8.7, −2.1] in 1970–2004, +3.01 [+0.9, +5.2] in 2005–2026; seven inversions in all</td>
+<td>10.2% a year against 11.1%</td>
+</tr>
+<tr>
+<td>TD Sequential sell 9, daily and weekly</td>
+<td>The same or higher returns</td>
+<td>10.1% a year against 11.1% (daily)</td>
+</tr>
+<tr>
+<td>Breadth strong (880 or above)</td>
+<td>2000–2026: +0.61% over 21 sessions against +0.65%; +2.51% over 63 against +1.81%</td>
+<td>Cash while 80% or more were above their 20-day average: 7.5% a year against 8.6%</td>
+</tr>
+<tr>
+<td>New all-time high</td>
+<td>+1.49% over 63 sessions against +1.96%, calmer month after</td>
+<td>–</td>
+</tr>
+<tr>
+<td>May to October</td>
+<td>Going to bills from May to October cut the S&amp;P 500 total return from 11.1% a year to 8.6% (1988–2026)</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>September is the one calendar effect that held in every subperiod (−1.97 points against other months [−3.22, −0.74], 99 Septembers), with 55% of Septembers since 2005 still rising.</p>
+<p>Not tested here, and with published evidence of lower returns after high readings: aggregate short interest (Rapach, Ringgenberg and Zhou 2016), the excess bond premium (Gilchrist and Zakrajšek 2012) and aligned investor sentiment (Huang, Jiang, Tu and Zhou 2015). The sell-side conclusion covers the readings in this table only.</p>
+<h2 id="cutting-risk">Cutting risk</h2>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Reading</th>
+<th scope="col">Next-21-session volatility</th>
+<th scope="col">Further 10% fall within 63 sessions</th>
+<th scope="col">Return</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Below the 200-day average, S&amp;P 500 1929–2026</td>
+<td>20% against 13% (1.54×), every subperiod</td>
+<td>27% against 9% (gap 18 points [11, 25])</td>
+<td>No reliable difference</td>
+</tr>
+<tr>
+<td>10% or more below the 52-week high, S&amp;P 500 1929–2026, 103 episodes</td>
+<td>23% against 13%</td>
+<td>31% against 9%</td>
+<td>+0.43% over 21 sessions against +0.72%; +8.2% over 252 against +7.9%; sign changes by subperiod</td>
+</tr>
+<tr>
+<td>HYG/IEF 0.5% below its 50-day average, 2007–2026</td>
+<td>22% against 15%</td>
+<td>26% against 12%</td>
+<td>+2.0% over 63 sessions against +2.7%</td>
+</tr>
+<tr>
+<td>VIX/VIX3M at 1.00 or higher, 2006–2026</td>
+<td>2.2×</td>
+<td>–</td>
+<td>63 sessions: −1.50 in 2006–2015, +5.23 in 2016–2026</td>
+</tr>
+<tr>
+<td>Variance risk premium at 0 or below</td>
+<td>1.4×</td>
+<td>–</td>
+<td>No reliable difference</td>
+</tr>
+<tr>
+<td>20-day volatility 1.25× its 1-year level</td>
+<td>1.4× to 1.5×</td>
+<td>–</td>
+<td>Higher returns after it in 1929–2004, lower from 2005</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Acting on the 200-day reading</strong> (in the market while the regime is normal, cash at the 3-month bill yield, traded at the next close, no costs). The regime turns higher-risk 1% below the average and back to normal 1% above it.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Series</th>
+<th scope="col">Rule</th>
+<th scope="col">Held</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S&amp;P 500 total return, 1988–2026: return a year</td>
+<td>9.5% (9.2% with 10 bp a switch)</td>
+<td>11.1%</td>
+</tr>
+<tr>
+<td>Volatility</td>
+<td>11.6%</td>
+<td>17.8%</td>
+</tr>
+<tr>
+<td>Deepest drawdown</td>
+<td>−20.2%</td>
+<td>−55.3%</td>
+</tr>
+<tr>
+<td>Exits; bought back at a higher price</td>
+<td>54; 48</td>
+<td>–</td>
+</tr>
+<tr>
+<td>S&amp;P 500 price index, 1929–2026, cash at 0%: deepest drawdown</td>
+<td>−55.0%</td>
+<td>−86.2%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>From 2005 the rule trailed holding by 2.0 to 3.5 points a year on the S&amp;P 500, Nasdaq-100 and SOX. In October 1987 it sold after the crash. Its gains over the long sample came from three bear markets (1930–32, 2007–09, 1937–38). Volatility targeting (exposure of 15% over 20-day realized volatility, capped at 1) did the same job at a smaller cost: volatility 13.1% against 17.8% and deepest drawdown −43.7% against −55.3% for 0.8 points of return a year.</p>
+<h2 id="buying">Buying</h2>
+<p>Differences are state against all other sessions.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Reading</th>
+<th scope="col">Every session in the state</th>
+<th scope="col">From the first session</th>
+<th scope="col">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Variance risk premium at 200 or more, S&amp;P 500 1990–2026, 184 episodes</td>
+<td>63 sessions: +4.09% against +1.84%; +2.15 [+0.95, +3.39]; positive in 1990–2004, 2005–2015 and 2016–2026</td>
+<td>+2.65% against +2.43% for all sessions (86 entries)</td>
+<td>Nothing at 252 sessions. Nasdaq-100: +0.95 [−1.93, +3.37]</td>
+</tr>
+<tr>
+<td>VIX at 30 or higher, 54 episodes</td>
+<td>63 sessions: +6.80% against +2.05%; +4.23 [−0.06, +8.06]. 252 sessions: +11.22 [+3.79, +17.48]</td>
+<td>252 sessions: +7.7% against +10.2% (15 entries)</td>
+<td>25% of sessions followed by a further 10% fall. VXN at 33 or higher fails on 2001–2026</td>
+</tr>
+<tr>
+<td>RSI (2-day) at 10 or lower, S&amp;P 500 since 1990, 403 episodes</td>
+<td>5 sessions: +0.66% against +0.14%; +0.51 [+0.33, +0.70]</td>
+<td>Excess +0.34% over 5 sessions</td>
+<td>Nothing in 1928–1989 (658 episodes). A one-week effect</td>
+</tr>
+<tr>
+<td>First 5% pullback from a 52-week high, S&amp;P 500 since 1929</td>
+<td>–</td>
+<td>63 sessions from the touch: +4.42% against +1.92%, higher 76% of the time against 64%; +2.51 [+1.01, +3.89]; 120 touches</td>
+<td>Positive in all six subperiods, flat in 1970–1989. Gone by 252 sessions. Deeper first touches (10% to 40%) show nothing</td>
+</tr>
+<tr>
+<td>Weekly TD Sequential buy 9</td>
+<td>Nasdaq-100, 21 sessions: +3.87 [+1.68, +6.72]. S&amp;P 500: +1.42 [−0.15, +3.16]</td>
+<td>–</td>
+<td>23 and 54 episodes</td>
+</tr>
+<tr>
+<td>Breadth at 220 or below, 2000–2026, 87 episodes</td>
+<td>21 sessions: +2.56% against +0.49%; +1.93 [+0.64, +3.17]. 63 sessions: +5.01% against +1.65%</td>
+<td>63 sessions: +1.88 [+0.39, +3.35]</td>
+<td>Rebuilt from today's members, so survivorship-biased</td>
+</tr>
+<tr>
+<td>10-year yield down 50 bp or more over 63 sessions, since 1970, 110 episodes</td>
+<td>63 sessions: +4.71% against +1.85%; +2.73 [+1.00, +4.38]</td>
+<td>–</td>
+<td>Absent in 2005–2015. One of about fifty rate and credit tests</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>No return edge after: 12-month momentum, the 52-week drawdown state, calm realized volatility, VIX backwardation, credit, the yield curve and the daily TD buy 9 (its 2005–2026 result reverses in 1928–2004).</p>
+<p><strong>Waiting for a dip.</strong> On the S&amp;P 500 total return with cash at the bill yield, from every month start since 1988: waiting for a close 10% below the 52-week high was ahead of investing at once from 32% of starts after one year, level from 20% and behind from 49% (mean −3.6%), and ahead from 29% after five years (mean −9.2%). Waiting for a 20% drawdown or for VIX 30 did worse.</p>
+<h2 id="the-timing-read">The timing read</h2>
+<p>The timing read shows two readings and what followed their combinations.</p>
+<ul>
+<li><strong>Risk regime</strong>, with memory: higher-risk from a close 1% or more below the 200-day average until a close 1% or more above it.</li>
+<li><strong>Stress conditions</strong>: variance risk premium at 200 or more; implied volatility at its fear level (VIX 30, VXN 33); RSI (2-day) at 10 or lower; weekly TD buy 9; and the first pullback from a 52-week high (5% for the S&amp;P 500, 10% for the Nasdaq-100) within its first 21 sessions.</li>
+</ul>
+<p>Next 63 sessions, S&amp;P 500, 1990-01-02 to 2026-11-20 (median change; share of sessions or entries that were higher):</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Regime · conditions met</th>
+<th style="text-align:right" scope="col">Sessions</th>
+<th style="text-align:right" scope="col">Episodes</th>
+<th style="text-align:right" scope="col">Every session</th>
+<th style="text-align:right" scope="col">Once per episode</th>
+<th style="text-align:right" scope="col">1 entry in 10 lost more than</th>
+<th style="text-align:right" scope="col">Further 10% fall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal · none</td>
+<td style="text-align:right">4,566</td>
+<td style="text-align:right">118</td>
+<td style="text-align:right">+2.7%, 70%</td>
+<td style="text-align:right">+4.2%, 82% (66 entries)</td>
+<td style="text-align:right">−5.0%</td>
+<td style="text-align:right">8%</td>
+</tr>
+<tr>
+<td>Normal · one</td>
+<td style="text-align:right">1,843</td>
+<td style="text-align:right">264</td>
+<td style="text-align:right">+4.0%, 78%</td>
+<td style="text-align:right">+3.5%, 74% (93)</td>
+<td style="text-align:right">−4.8%</td>
+<td style="text-align:right">7%</td>
+</tr>
+<tr>
+<td>Normal · two or more</td>
+<td style="text-align:right">539</td>
+<td style="text-align:right">160</td>
+<td style="text-align:right">+5.6%, 81%</td>
+<td style="text-align:right">+4.4%, 76% (71)</td>
+<td style="text-align:right">−5.9%</td>
+<td style="text-align:right">13%</td>
+</tr>
+<tr>
+<td>Higher-risk · none</td>
+<td style="text-align:right">881</td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">+1.3%, 55%</td>
+<td style="text-align:right">+1.6%, 70% (33)</td>
+<td style="text-align:right">−11.4%</td>
+<td style="text-align:right">35%</td>
+</tr>
+<tr>
+<td>Higher-risk · one</td>
+<td style="text-align:right">811</td>
+<td style="text-align:right">103</td>
+<td style="text-align:right">+2.7%, 61%</td>
+<td style="text-align:right">+3.6%, 62% (45)</td>
+<td style="text-align:right">−8.4%</td>
+<td style="text-align:right">30%</td>
+</tr>
+<tr>
+<td>Higher-risk · two or more</td>
+<td style="text-align:right">630</td>
+<td style="text-align:right">101</td>
+<td style="text-align:right">+6.9%, 75%</td>
+<td style="text-align:right">+4.5%, 70% (47)</td>
+<td style="text-align:right">−7.4%</td>
+<td style="text-align:right">26%</td>
+</tr>
+<tr>
+<td>All sessions</td>
+<td style="text-align:right">9,270</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">+3.2%, 70%</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">14%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Averaged over sessions, more conditions meant higher returns.</strong> Mean next-63-session change with none, one, two, and three or more met: +1.5%, +2.8%, +5.3% and +7.9%. The order held under 13 variations of the thresholds and in each of 1990–2004, 2005–2015 and 2016–2026.</li>
+<li><strong>From independent entries it mostly does not.</strong> The same means are +2.8%, +2.1%, +3.2% and +4.8% (74, 112, 97 and 51 entries). Five episodes hold 32% of the sessions of the higher-risk regime with two or more met (1990, 2001, 2002, 2003 and 2009).</li>
+<li><strong>No combination was followed by losses from entry</strong>, and the regime separates risk: a further 10% fall followed 26% to 35% of higher-risk sessions against 7% to 13% of normal ones.</li>
+<li><strong>The higher-risk regime with no condition met</strong> had the lowest average over sessions (−0.9% mean) in 1990–2004 and 2005–2015, not in 2016–2026.</li>
+<li><strong>Nasdaq-100, 2001–2026:</strong> the count has no such record. In 2001–2002 the VXN stayed above 33 while the index fell, so two or more conditions in the higher-risk regime were followed by −2.5% on average in 2001–2004 and by a further 10% fall 52% of the time over the whole span. From 2005 the pattern matches the S&amp;P 500.</li>
+<li><strong>Limits.</strong> The five conditions and the Nasdaq-100 pullback size were chosen on this same history, so the table describes the past and is not an out-of-sample test. SOX and single tickers were not tested: they show their regime and conditions without an outcome table.</li>
+</ul>
+<p>The <a href="../rsi-lookback/index.html">RSI lookback follow-up</a> holds the other conditions fixed and measures which cells move if the RSI flag changes. It supports keeping the 2-day rule and does not replace these tables.</p>
+<p>On 2026-11-20 both indices were in the higher-risk regime with four conditions met (variance risk premium, fear level, oversold, first pullback).</p>
+<h2 id="reproduce">Reproduce</h2>
+<p>From the repository root:</p>
+<pre><code class="language-sh">python3 -m experiments.index_timing.evidence --through 2026-11-20
+</code></pre>
+<p>The full result is in <a href="evidence.json">evidence.json</a>. On first run the command downloads the full daily histories from Yahoo's chart endpoint and caches them under <code>data/index-timing/</code>. Add <code>--data &lt;dir&gt;</code> to read <code>_GSPC.csv</code>, <code>_NDX.csv</code>, <code>_VIX.csv</code> and <code>_VXN.csv</code> from local files instead, with <code>date</code> and <code>close</code> columns ascending by date (other columns ignored). The script rebuilds the S&amp;P 500 and Nasdaq-100 tables from the same per-session function as the published readings; the <code>exit</code> block is a separate static study, carried through unchanged. The other tables in this article came from one-off scripts over the same files and are not in the repository.</p>
+<h2 id="coverage-and-limits">Coverage and limits</h2>
+<ul>
+<li><strong>Single stocks:</strong> the stock-panel run did not finish. The panel holds today's members only, which inflates every long-side figure, so nothing from it is published.</li>
+<li><strong>Series not tested:</strong> sentiment surveys, put/call ratios, valuation and credit spreads from FRED were not tested: the series could not be fetched for this run.</li>
+<li><strong>Open candidates:</strong> the 10-year-yield reading and the first-pullback event are candidates for their own rows, after a check on data the selection did not see.</li>
+<li><strong>Selection:</strong> the five timing conditions and the Nasdaq-100 pullback size were chosen on the same history shown here. The tables describe the past and are not an out-of-sample test. SOX and single tickers were not tested.</li>
+<li><strong>Overlapping windows:</strong> neighbouring sessions' outcomes overlap, so every table reports independent entries alongside the session averages; episodes bridge gaps of up to 5 sessions.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><strong>Variance risk premium.</strong> Higher returns over one to three months: Bollerslev, Tauchen and Zhou 2009 (<a href="https://repec.econ.au.dk/repec/creates/rp/08/rp08_48.pdf">working paper</a>), quarterly R² 6.8% on 1990–2007; Bekaert and Hoerova 2014 (<a href="https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp1675.pdf">ECB WP 1675</a>) find a smaller effect with better variance models and none from the squared VIX alone.</li>
+<li><strong>VIX level.</strong> Giot (<a href="https://research.dial.uclouvain.be/bitstreams/995d05e0-4d85-40d7-8ea7-3391a0e4365e/download">working paper of the 2005 article</a>) finds higher and more dispersed 20-day returns above the VIX's 90th percentile and poor results for the VXN in 1995–2000.</li>
+<li><strong>Oversold readings since about 1990.</strong> S&amp;P 500 daily autocorrelation turned from +0.10 before March 1999 to −0.08 after, linked to index products: Baltussen, van Bekkum and Da 2019 (<a href="https://www3.nd.edu/~zda/Indexing.pdf">paper</a>).</li>
+<li><strong>Buying dips and waiting.</strong> Of 196 buy-the-dip rules on the S&amp;P 500, 1965–2025, more than 60% trailed holding and none passed a multiple-test bar: Cao, Chong and Villalon 2025 (<a href="https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/AQR-Alternative-Thinking---Hold-the-Dip.pdf?sc_lang=en">AQR</a>). A lump sum beat a three-month schedule in 68% of one-year windows: Finlay and Zorn 2023 (<a href="https://corporate.vanguard.com/content/dam/corp/research/pdf/cost_averaging_invest_now_or_temporarily_hold_your_cash.pdf">Vanguard</a>).</li>
+<li><strong>Trend exits as risk control.</strong> Marginal and statistically indistinguishable from holding once look-ahead is removed: Zakamulin 2016 (<a href="https://c.mql5.com/forextsd/forum/205/Revisiting%20the%20Profitability%20of%20Market%20Timing%20with%20Moving%20Averages__1.pdf">paper</a>). Gains from risk reduction, and stop-losses add nothing on the S&amp;P 500: Clare, Seaton, Smith and Thomas 2013 (<a href="https://openaccess.city.ac.uk/17842/8/BLACKBOX%20%20%20SSRN-id2126476.pdf">paper</a>). Trend may fail in fast crashes such as 1987: Hurst, Ooi and Pedersen 2017 (<a href="https://fairmodel.econ.yale.edu/ec439/hurst.pdf">paper</a>).</li>
+<li><strong>Volatility targeting.</strong> Lower drawdowns and tails on US equities 1927–2017: Harvey et al. 2018 (<a href="https://people.duke.edu/~charvey/Research/Published_Papers/P135_The_impact_of.pdf">paper</a>); Moreira and Muir 2017 (<a href="https://www.nber.org/system/files/working_papers/w22208/w22208.pdf">NBER w22208</a>); disputed out of sample by Cederburg, O'Doherty, Wang and Yan 2020 (<a href="https://www.lehigh.edu/~xuy219/research/COWY.pdf">paper</a>).</li>
+<li><strong>Yield curve.</strong> A recession signal about four quarters ahead: Estrella and Mishkin 1996 (<a href="https://www.newyorkfed.org/medialibrary/media/research/current_issues/ci2-7.pdf">New York Fed</a>).</li>
+<li><strong>Valuation.</strong> Shiller earnings yield explains 24% of ten-year returns and none of one-month returns: Asness, Ilmanen and Maloney 2017 (<a href="https://www.aqr.com/-/media/AQR/Documents/Insights/White-Papers/Market-Timing-Sin-a-Little.pdf">AQR</a>); Goyal and Welch 2008 (<a href="https://www.johnhcochrane.com/s/Goyal_Welch.pdf">paper</a>).</li>
+<li><strong>Calendar.</strong> Jacobsen and Zhang (<a href="https://www.tias.edu/docs/default-source/Kennisartikelen/ssrn-id2154873.pdf">paper</a>) find &quot;sell in May&quot; persisted out of sample to 2011; the 2016–2026 reversal above is this record's own result.</li>
+<li><strong>Lower returns after high readings, not tested here.</strong> Aggregate short interest: Rapach, Ringgenberg and Zhou 2016 (<a href="https://down.aefweb.net/WorkingPapers/w716.pdf">paper</a>).</li>
+<li><strong>Searching many rules.</strong> The best of 7,846 technical rules fails out of sample: Sullivan, Timmermann and White 1999 (<a href="https://bashtage.github.io/kevinsheppard.com/files/teaching/mfe/advanced-econometrics/Sullivan_Timmermann_White.pdf">paper</a>); Bajgrowicz and Scaillet 2012 (<a href="https://bashtage.github.io/kevinsheppard.com/files/teaching/mfe/advanced-econometrics/Bajgrowicz_Scaillet.pdf">paper</a>). Published predictors return 58% less after publication: McLean and Pontiff 2016.</li>
+<li><strong>Combining.</strong> Averages of weak forecasts beat single predictors out of sample, mainly around recessions: Rapach, Strauss and Zhou 2010; Neely, Rapach, Tu and Zhou 2014 (<a href="https://files.stlouisfed.org/files/htdocs/wp/2010/2010-008.pdf">working paper</a>). No published test of a stress-condition count or of breadth washouts was found.</li>
+</ul>
+<p>Data: Yahoo Finance daily closes for the indices and market series above.</p>
+<p>This study is published for information only; it is not financial or investment advice.</p>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/index-timing.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
