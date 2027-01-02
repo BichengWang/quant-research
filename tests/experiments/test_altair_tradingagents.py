@@ -88,6 +88,30 @@ class Books(unittest.TestCase):
         self.assertAlmostEqual(long["return"], 1.01 ** 4 - 1)
 
 
+class Publication(unittest.TestCase):
+    """A rating cannot trade before its report exists."""
+
+    def load(self, *runs):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "decisions.csv"
+            path.write_text("ticker,date,model,rating,current_price,price_target,url\n" + "".join(
+                f"AAA,{day},m{i},Buy,,,https://x/AAA/{day.replace('-', '')}_m{i}_{run}/complete_report/\n"
+                for i, (day, run) in enumerate(runs)), encoding="utf-8")
+            return study.load_calls(path)
+
+    def test_entry_waits_for_the_first_open_after_the_run_started(self):
+        prices = {t: series([100] * 8) for t in ("SPY", "AAA")}  # Monday, January 5, 2026 onwards
+        calls = self.load(("2026-01-05", "20260105_200000"), ("2026-01-05", "20260106_020000"),
+                          ("2026-01-05", "20260106_070000"), ("2026-01-10", "20260109_200000"))
+        entries = [prices["AAA"].days[entry] for _, entry in study.Study(calls, prices).calls]
+        # That evening and before the next open trade on Tuesday; after Tuesday's open waits for Wednesday.
+        self.assertEqual(entries, [date(2026, 1, 6), date(2026, 1, 6), date(2026, 1, 7), date(2026, 1, 12)])
+
+    def test_backfilled_reports_are_left_out(self):
+        calls = self.load(("2026-01-05", "20260108_120000"), ("2026-01-05", "20260109_120000"))
+        self.assertEqual([c.model for c in calls], ["m0"])
+
+
 class ArticleTables(unittest.TestCase):
     def test_tables_follow_their_csv_and_check_reports_staleness(self):
         with tempfile.TemporaryDirectory() as folder:

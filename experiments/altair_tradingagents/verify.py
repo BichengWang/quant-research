@@ -5,7 +5,7 @@ daily bars and applies the rules in the study's "How the strategy trades" sectio
 
     at each open   mark holdings to the open, then trade every position to side x equity / max(N, 1 / cap)
                    of shares at the open price. The calls in force are, per ticker, the newest call whose
-                   entry (the first trading day after its analysis date) has come and that is under 21
+                   entry (the first trading day after its analysis date and its publication) has come and that is under 21
                    sessions old; Hold closes.
     at each close  mark to the close, then sell at the close every position on its 21st session.
 
@@ -53,8 +53,8 @@ def simulate(calls, bars, cap=None, delay=0, hold=S.HOLD_DAYS, benchmark=S.BENCH
     universe = [t for t in prices if t != benchmark]
     floor = round(1 / cap) if cap else 1
     schedule = defaultdict(list)  # ticker -> [(entry day index, side)] in call order
-    for call in sorted(calls, key=lambda c: c.day):
-        entry = bisect.bisect_right(days[call.ticker], call.day) + delay
+    for call in sorted(calls, key=lambda c: (c.after, c.day)):
+        entry = bisect.bisect_right(days[call.ticker], call.after) + delay
         if entry < len(days[call.ticker]):
             schedule[call.ticker].append((entry, call.side))
     cash, shares, opened, entries_held = 1.0, {}, {}, {}
@@ -137,7 +137,7 @@ def per_call_alpha(calls, bars, horizon=21):
     values = []
     for call in calls:
         own = days[call.ticker]
-        entry = bisect.bisect_right(own, call.day)
+        entry = bisect.bisect_right(own, call.after)
         if not call.side or entry + horizon - 1 >= len(own):
             continue
         first, last = own[entry], own[entry + horizon - 1]

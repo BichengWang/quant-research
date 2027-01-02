@@ -43,7 +43,8 @@ import urllib.request
 from collections import Counter, defaultdict, namedtuple
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from datetime import time as time_of_day
 from html import escape
 from pathlib import Path
 from statistics import NormalDist, fmean, median, pstdev, pvariance, stdev
@@ -67,6 +68,8 @@ SCORES = {"Buy": 2, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -2}
 ALIASES = {"gpt-5.5": "gpt-5-5", "fable-5-2": "claude-fable-5-2"}  # one model published under two names
 BENCHMARK = "SPY"
 HOLD_DAYS = 21
+MAX_LAG = timedelta(days=3)  # a report written later than this after its analysis date could have seen the outcome
+MARKET_OPEN = time_of_day(6, 30)  # 09:30 in New York, in the Pacific time that run folders are stamped in
 HORIZONS = (10, 21)
 MIN_CALLS = 40  # directional calls a model needs to be reported
 MIN_DATE_CALLS = 8  # rated tickers a date needs for a rank correlation
@@ -140,10 +143,16 @@ class Call:
     price: float | None
     target: float | None
     source: str  # the model that published the call; `model` can be its family
+    known: date | None = None  # the last day whose open came before the report existed, when after `day`
 
     @property
     def score(self):
         return SCORES[self.rating]
+
+    @property
+    def after(self):
+        """The call can trade from the first open after this day."""
+        return self.known or self.day
 
     @property
     def side(self):
@@ -159,8 +168,23 @@ def number(text):
     return float(match.group().replace(",", "")) if match else None
 
 
+def published(url):
+    """When the report's run started, from its folder name `<analysis date>_<model>_<date>_<time>`."""
+    match = re.search(r"_(\d{8}_\d{6})/complete_report/?$", url or "")
+    return datetime.strptime(match[1], "%Y%m%d_%H%M%S") if match else None
+
+
+def known_after(day, moment):
+    """The last day whose open passed before `moment`, or None if that is not after the analysis date `day`."""
+    known = moment.date() if moment.time() >= MARKET_OPEN else moment.date() - timedelta(days=1)
+    return known if known > day else None
+
+
 def load_calls(path: Path):
-    """Calls with a known rating, the first per model, ticker and date (the server lists reruns after)."""
+    """Calls with a known rating, the first per model, ticker and date (the server lists reruns after).
+
+    Reports written more than MAX_LAG after their analysis date are left out.
+    """
     calls, seen = [], set()
     with path.open(newline="", encoding="utf-8") as file:
         for row in csv.DictReader(file):
@@ -168,9 +192,12 @@ def load_calls(path: Path):
             key = (model, row["ticker"], row["date"])
             if row["rating"] not in SCORES or key in seen:
                 continue
+            day, moment = date.fromisoformat(row["date"]), published(row["url"])
+            if moment and moment.date() - day > MAX_LAG:
+                continue
             seen.add(key)
-            calls.append(Call(model, row["ticker"], date.fromisoformat(row["date"]), row["rating"],
-                              number(row["current_price"]), number(row["price_target"]), model))
+            calls.append(Call(model, row["ticker"], day, row["rating"], number(row["current_price"]),
+                              number(row["price_target"]), model, moment and known_after(day, moment)))
     return calls
 
 
@@ -239,7 +266,7 @@ class Study:
         self.calls = []
         for call in calls:
             series = prices[call.ticker]
-            entry = bisect.bisect_right(series.days, call.day)
+            entry = bisect.bisect_right(series.days, call.after)
             if entry < len(series.days):
                 self.calls.append((call, entry))
         self.by_model = defaultdict(list)
@@ -309,7 +336,7 @@ class Study:
 
         A day has two sessions. Overnight (previous close to open) carries the positions held at the previous
         close; intraday (open to close) holds the positions of the calls in force. A call takes effect at the
-        open of the first trading day after its analysis date (`delay` days later still), so a flip or a Hold
+        open of the first trading day after both its analysis date and its publication (`delay` days later still), so a flip or a Hold
         closes the old position at that open. A position HOLD_DAYS sessions after the call that opened or last
         renewed it closes at that session's close, even if a new call arrives the next morning. At each open
         every position is traded to 1 / max(N, 1 / cap) of equity; between opens it holds its shares, so its
@@ -318,7 +345,7 @@ class Study:
         """
         floor = round(1 / cap) if cap else 1
         calls = defaultdict(list)  # ticker -> [(entry index, call)], oldest first
-        for call, entry in sorted(self.by_model[model], key=lambda ce: ce[0].day):
+        for call, entry in sorted(self.by_model[model], key=lambda ce: (ce[1], ce[0].day)):
             if entry + delay < len(self.prices[call.ticker].days):
                 calls[call.ticker].append((entry + delay, call))
         starts = {t: [e for e, _ in items] for t, items in calls.items()}
@@ -421,7 +448,8 @@ class Study:
                 calls[call.ticker, call.day][call.model] = (call, entry)
         pairs = []
         for both in calls.values():
-            if len(both) == 2 and (f := self.forward(*both[a], horizon)):
+            # Both are scored from the later entry, when each could trade.
+            if len(both) == 2 and (f := self.forward(*max(both.values(), key=lambda ce: ce[1]), horizon)):
                 pairs.append((both[a][0], both[b][0], f[2]))
         if len(pairs) < MIN_PAIRS:
             return None
