@@ -2,11 +2,13 @@
 
 import json
 import math
+import tempfile
 import unittest
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 
 from experiments.altair_tradingagents.study import Call, Series
-from experiments.forecast_evaluation import evaluate, skill
+from experiments.forecast_evaluation import evaluate, monthly, skill
 from experiments.forecast_evaluation.forecasts import (
     COLUMNS,
     Closes,
@@ -82,8 +84,14 @@ class Settlement(unittest.TestCase):
         self.assertAlmostEqual(row.change, 0.06)
 
     def test_unfinished_horizons_stay_open(self):
-        rows, left_out = settled({"horizon": "9d"}, {"horizon": "3m"}, {"horizon": "8d"}, {"horizon": "6 trading sessions"})
-        self.assertEqual((rows, left_out["open"]), ([], 4))
+        rows, left_out = settled({"horizon": "9d"}, {"horizon": "3m"}, {"horizon": "7 trading sessions"})
+        self.assertEqual((rows, left_out["open"]), ([], 3))
+
+    def test_a_horizon_can_end_on_the_last_close_unless_the_stock_still_lacks_it(self):
+        rows, _ = settled({"horizon": "8d"}, {"horizon": "6 trading sessions"})
+        self.assertEqual([(r.end_day, r.end) for r in rows], [(day("2026-10-13"), 300)] * 2)
+        rows, left_out = settled({"horizon": "8d"}, AAA=closes(RISING[:-1]))
+        self.assertEqual((rows, left_out["open"]), ([], 1))
 
     def test_ratings_are_measured_against_the_market_from_the_first_close_after_the_report(self):
         rows, _ = settled({"suggestion": "Hold / Underweight", "target": "$95.00"}, {"ticker": "SPY", "target": "$105.00"},
@@ -243,6 +251,47 @@ class Portfolio(unittest.TestCase):
         self.assertLess(ratings["total"], -0.0001)
         self.assertEqual(book["days"][0], str(days[25]))
         self.assertEqual(date.fromisoformat(book["days"][1]), days[25] + timedelta(days=(days[26] - days[25]).days))
+
+
+class Monthly(unittest.TestCase):
+    def result(self, month):
+        line = {"growth": [1, 1.1, 1.21, 1.089], "total": 0.089, "volatility": 0.2, "sharpe": 1.0, "drawdown": 0.1}
+        book = {"days": ["2026-08-31", "2026-09-01", "2026-09-30", "2026-10-01"], "trades": 3, "positions": 2, "net": -0.4,
+                "beta": -1.3, "alpha_t": None, "lines": [{"name": n, **line} for n in ("Ratings portfolio", "SPY")]}
+
+        def row(ticker, end, rating, adjusted, right):
+            return {"ticker": ticker, "model": "m", "date": "2026-08-31", "end_date": end, "rating": rating, "change": adjusted,
+                    "adjusted": adjusted, "right": right, "reached": True}
+
+        measure = {"count": 30, "value": 0.1, "chance": 0, "low": -0.1, "high": 0.3, "reading": "unclear"}
+        return {"through": f"{month}-30", "left_out": {"open": 4},
+                "settled": [row("WIN", "2026-09-30", "Sell", -0.3, True), row("LOSE", "2026-09-02", "Buy", -0.2, False),
+                            row("HOLD", "2026-09-03", "Hold", 0.5, None), row("OLD", "2026-08-30", "Buy", 0.9, True)],
+                "all": {"portfolio": book, "scorecard": [{"id": name, **measure} for name in monthly.MEASURES]},
+                "models": {"m": {"portfolio": None}}}
+
+    def test_only_what_happened_in_the_month_counts_as_the_month(self):
+        summary = monthly.summarize(self.result("2026-09"), "2026-09")
+        self.assertEqual((summary["ended"], summary["rated"], summary["right"], summary["ended_total"]), (3, 2, 1, 4))
+        self.assertEqual([c["ticker"] for c in summary["best"]], ["WIN", "LOSE"])
+        returns = {row["month"]: row["SPY"] for row in summary["months"]}
+        self.assertAlmostEqual(returns["2026-09"], 0.21)
+        self.assertAlmostEqual(returns["2026-10"], -0.1)
+
+    def test_a_report_compares_with_the_month_before_and_joins_the_list(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder)
+            monthly.write(self.result("2026-09"), "2026-09", output)
+            monthly.write(self.result("2026-10"), "2026-10", output)
+            first, second = (Path(output, m, "index.html").read_text(encoding="utf-8") for m in ("2026-09", "2026-10"))
+            self.assertIn("+21.0% in September 2026, against +21.0% for SPY", first)
+            self.assertIn("<td>No clear difference</td><td>—</td>", first)
+            self.assertIn("<td>No clear difference</td><td>10.0%</td>", second)
+            listed = Path(output, "index.html").read_text(encoding="utf-8")
+            self.assertLess(listed.index("2026-10/index.html"), listed.index("2026-09/index.html"))
+
+    def test_month_ends(self):
+        self.assertEqual([str(monthly.last_day(m)) for m in ("2026-12", "2027-02")], ["2026-12-31", "2027-02-28"])
 
 
 if __name__ == "__main__":

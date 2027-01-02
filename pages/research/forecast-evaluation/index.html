@@ -19,7 +19,7 @@
         <p class="kicker">Study</p>
         <h1>Do TradingAgents forecasts beat chance?</h1>
       </header>
-<p><strong>Not so far. None of six measures of the 530 forecasts that had ended by December 31, 2026 differs clearly from chance.</strong> A portfolio that traded every rating made 18.5% after costs from June 1 while SPY lost 3.4%, but it was net short in a falling market: its alpha against SPY has a t-statistic of 1.0, and about 2 is needed to rule out luck. Forecasts come from the AI reports on <a href="https://altairworld.com/TradingAgents/">altairworld.com/TradingAgents</a>. The evaluation runs again every day; the <a href="https://altairworld.com/evaluation">Evaluation page</a> shows the latest result and its <a href="https://bichengwang.github.io/quant-research/research/forecast-evaluation/latest.json">data file</a> is public.</p>
+<p><strong>Not so far. None of six measures of the 532 forecasts that had ended by December 31, 2026 differs clearly from chance.</strong> A portfolio that traded every rating made 18.5% after costs from June 1 while SPY lost 3.4%, but it was net short in a falling market: its alpha against SPY has a t-statistic of 1.0, and about 2 is needed to rule out luck. Forecasts come from the AI reports on <a href="https://altairworld.com/TradingAgents/">altairworld.com/TradingAgents</a>. The evaluation runs again every day; the <a href="https://altairworld.com/evaluation">Evaluation page</a> shows the latest result and its <a href="https://bichengwang.github.io/quant-research/research/forecast-evaluation/latest.json">data file</a> is public. On the first of each month a <a href="monthly/index.html">monthly report</a> records how the month went.</p>
       <nav aria-label="On this page">
         <strong>On this page</strong>
         <ul>
@@ -47,45 +47,45 @@
 <tbody>
 <tr>
 <td>Return from following the ratings</td>
-<td style="text-align:right">313</td>
+<td style="text-align:right">315</td>
 <td style="text-align:right">3.4%</td>
 <td style="text-align:right">0%</td>
 <td style="text-align:right">−2.3% to 9.2%</td>
 </tr>
 <tr>
 <td>Buy ratings minus sell ratings</td>
-<td style="text-align:right">313</td>
+<td style="text-align:right">315</td>
 <td style="text-align:right">−4.5%</td>
 <td style="text-align:right">0%</td>
-<td style="text-align:right">−17.4% to 8.4%</td>
+<td style="text-align:right">−17.4% to 8.3%</td>
 </tr>
 <tr>
 <td>Ratings on the right side of the market</td>
-<td style="text-align:right">313</td>
-<td style="text-align:right">55.0%</td>
+<td style="text-align:right">315</td>
+<td style="text-align:right">54.9%</td>
 <td style="text-align:right">56.1%</td>
-<td style="text-align:right">−5.8 to 3.4 points</td>
+<td style="text-align:right">−5.7 to 3.4 points</td>
 </tr>
 <tr>
 <td>Rank correlation of targets and returns (IC)</td>
-<td style="text-align:right">388</td>
+<td style="text-align:right">390</td>
 <td style="text-align:right">0.03</td>
 <td style="text-align:right">0</td>
-<td style="text-align:right">−0.15 to 0.21</td>
+<td style="text-align:right">−0.16 to 0.21</td>
 </tr>
 <tr>
 <td>Price targets reached</td>
-<td style="text-align:right">356</td>
-<td style="text-align:right">66.9%</td>
+<td style="text-align:right">358</td>
+<td style="text-align:right">66.8%</td>
 <td style="text-align:right">64.4%</td>
-<td style="text-align:right">−6.2 to 11.2 points</td>
+<td style="text-align:right">−6.3 to 11.1 points</td>
 </tr>
 <tr>
 <td>Target accuracy over assuming no change</td>
-<td style="text-align:right">513</td>
-<td style="text-align:right">3.6%</td>
+<td style="text-align:right">515</td>
+<td style="text-align:right">3.3%</td>
 <td style="text-align:right">0%</td>
-<td style="text-align:right">−7.7% to 14.9%</td>
+<td style="text-align:right">−8.1% to 14.6%</td>
 </tr>
 </tbody>
 </table>
@@ -179,7 +179,7 @@
 <p>The portfolio trades every rating when it was published, including those whose horizon is still open. Trading only ended forecasts would use knowledge of which ones have ended.</p>
 <h2 id="how-ended-forecasts-are-scored">How ended forecasts are scored</h2>
 <ul>
-<li><strong>When a forecast ends.</strong> At the longest length of time it states: &quot;4-6 weeks&quot; ends after six weeks. It counts once a later session exists. Forecasts that name only an event, such as the next earnings report, are left out.</li>
+<li><strong>When a forecast ends.</strong> At the longest length of time it states: &quot;4-6 weeks&quot; ends after six weeks. Forecasts that name only an event, such as the next earnings report, are left out.</li>
 <li><strong>Returns against the market.</strong> Each day's return less the stock's beta times SPY's, added up from the first close after the report. Beta uses the 126 sessions before the report and is pulled a third of the way to 1. Sector moves remain.</li>
 <li><strong>Right side of the market.</strong> Chance is what the same mix of buys and sells would score without knowing which stocks did better (Pesaran and Timmermann, 1992).</li>
 <li><strong>Rank IC.</strong> Targets and later returns are ranked within each analysis date with at least five tickers, per unit of risk.</li>
@@ -197,12 +197,13 @@
 <h2 id="limits">Limits</h2>
 <ul>
 <li><strong>Nothing before May 31, 2026.</strong> That is the day the first report was run. Running today's models on earlier dates would not test them: they may already know what happened.</li>
-<li><strong>Short forecasts end first.</strong> 2,671 forecasts were still open, mostly those of three months or longer.</li>
+<li><strong>Short forecasts end first.</strong> 2,661 forecasts were still open, mostly those of three months or longer.</li>
 <li><strong>One market.</strong> The period is seven months in which most of these stocks fell.</li>
 <li><strong>Models covered different stocks and dates,</strong> so their results are not a ranking. The <a href="../altair-tradingagents/index.html">model comparison</a> pairs them on shared calls.</li>
 </ul>
 <h2 id="reproduce">Reproduce</h2>
 <pre><code class="language-bash">python3 -m experiments.forecast_evaluation.evaluate --output data/forecast-evaluation/latest.json
+python3 -m experiments.forecast_evaluation.monthly --month 2026-11 --output-dir data/forecast-evaluation/monthly
 python3 -m unittest tests.experiments.test_forecast_evaluation
 </code></pre>
 <p><code>--end YYYY-MM-DD</code> sets the last price date. The report index always holds the newest forecasts, and Yahoo revises prices, so a later run moves results slightly.</p>

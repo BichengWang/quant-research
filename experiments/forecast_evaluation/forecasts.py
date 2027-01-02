@@ -217,7 +217,10 @@ def _beta(stock, market, base):
 
 
 def settle(forecasts, series, today):
-    """Settled forecasts, newest end first, and how many were left out for each reason."""
+    """Settled forecasts, newest end first, and how many were left out for each reason.
+
+    Every close in `series` is final, and horizons that ended before `today` have passed.
+    """
     settled, left_out = [], dict.fromkeys(("open", "no_horizon", "late", "no_prices", "price_mismatch"), 0)
     market = dict(zip(series[MARKET].days, series[MARKET].closes))
     for f in forecasts:
@@ -235,8 +238,8 @@ def settle(forecasts, series, today):
             left_out["open" if end is None and f.day + count >= today else "no_prices"] += 1
             continue
         last = base + count if end is None else bisect.bisect_right(stock.days, end) - 1
-        # Settle once a later session exists, so a horizon never ends on a missing last bar.
-        if last >= len(stock.days) - 1:
+        # A stock without the market's last bar may still get the one its horizon ends on.
+        if last >= len(stock.days) or last == len(stock.days) - 1 and stock.days[-1] < series[MARKET].days[-1]:
             left_out["open"] += 1
             continue
         if f.made - f.day > MAX_LAG:

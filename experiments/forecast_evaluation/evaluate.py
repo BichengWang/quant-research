@@ -239,19 +239,25 @@ def evaluate(forecasts, closes, series, end):
         "settled": [listed(row) for row in settled]})
 
 
+def evaluate_through(end, index=INDEX):
+    """The evaluation as it stood at the close of `end`: reports written later are left out."""
+    forecasts = [replace(f, model=ALIASES.get(f.model, f.model)) for f in parse_index(read_index(index))
+                 if f.made <= end.toordinal()]
+    start = date.fromordinal(min(f.day for f in forecasts)) - WARMUP
+    closes, series = load_market(sorted({f.ticker for f in forecasts} | set(FUNDS)), start, end)
+    return evaluate(forecasts, closes, series, end)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--index", default=INDEX, help="report index to read")
     parser.add_argument("--end", type=date.fromisoformat, default=last_session_day(), help="last price date (default: last close)")
     args = parser.parse_args()
-    forecasts = [replace(f, model=ALIASES.get(f.model, f.model)) for f in parse_index(read_index(args.index))]
-    start = date.fromordinal(min(f.day for f in forecasts)) - WARMUP
-    closes, series = load_market(sorted({f.ticker for f in forecasts} | set(FUNDS)), start, args.end)
-    result = evaluate(forecasts, closes, series, args.end)
+    result = evaluate_through(args.end, args.index)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
-    print(f"{len(result['settled'])} ended of {len(forecasts)} forecasts through {result['through']}; left out {result['left_out']}")
+    print(f"{len(result['settled'])} ended of {result['forecasts']} forecasts through {result['through']}; left out {result['left_out']}")
 
 
 if __name__ == "__main__":
