@@ -296,6 +296,17 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(list(book.trades[book.trades.ticker == "AAA"].side), [-1, 1])
         self.assertLess(book.result.equity.iloc[-1], replay(weights, prices.panel, costs=FREE).result.equity.iloc[-1])
 
+    def test_groups_add_up_to_the_account_and_no_ticker_is_in_two(self):
+        listed = [ticker for tickers in metrics.GROUPS.values() for ticker in tickers]
+        self.assertEqual(len(listed), len(set(listed)))
+        prices = market(NVDA=zigzag(0.02), NFLX=zigzag(0.03), AAA=zigzag(0.01))
+        calls = tuple(call(t, side=side, target=target) for t, side, target in (("NVDA", 1, 130), ("NFLX", -1, 70), ("AAA", -1, 70), ("QQQ", 1, 130)))
+        book = replay(ForecastStrategy(calls).weights(prices.panel), prices.panel)
+        groups = {row["group"]: row for row in metrics.group_profit(book)}
+        self.assertEqual(list(groups), ["Index", "AI", "Big", "Other"])
+        self.assertAlmostEqual(sum(row["profit"] for row in groups.values()), book.profit.to_numpy().sum())
+        self.assertEqual((groups["AI"]["short"], groups["Big"]["long"]), (0, 0))
+
     def test_no_position_gives_no_account(self):
         prices = market(AAA=zigzag(0.02))
         self.assertIsNone(replay(ForecastStrategy((call(side=0),)).weights(prices.panel), prices.panel))

@@ -1,5 +1,10 @@
 {
  "month": "2026-12",
+ "strategy": {
+  "hash": "7ef315a25b4006d00803e904db71617c190be5da25f58b931f46c1d0abf1cba7",
+  "commit": "c248f6caeecebea51c36fcf17d13fea68e7e2535",
+  "url": "https://github.com/BichengWang/quant-research/blob/c248f6caeecebea51c36fcf17d13fea68e7e2535/experiments/forecast_evaluation/strategy.py"
+ },
  "through": "2026-12-31",
  "published": 3424,
  "ended": 529,
@@ -124,7 +129,7 @@
   "beta": -0.083492,
   "alpha": 0.126412,
   "alpha_t": 1.87444,
-  "correlation": -0.269405
+  "correlation": -0.269406
  },
  "trades": [
   {
@@ -159,6 +164,214 @@
    "payoff": 1.46473,
    "profit_factor": 3.77746,
    "sessions": 17.5368
+  }
+ ],
+ "profit_groups": [
+  {
+   "group": "Index",
+   "tickers": 4,
+   "trades": 20,
+   "profit": 0.00404719,
+   "long": 0.0005298,
+   "short": 0.00351739,
+   "mean_return": 0.0132818,
+   "sharpe": 1.31449,
+   "alpha_t": 1.46406
+  },
+  {
+   "group": "AI",
+   "tickers": 20,
+   "trades": 88,
+   "profit": 0.0607993,
+   "long": -0.00361199,
+   "short": 0.0644113,
+   "mean_return": 0.0652225,
+   "sharpe": 2.06298,
+   "alpha_t": 1.97478
+  },
+  {
+   "group": "Big",
+   "tickers": 8,
+   "trades": 33,
+   "profit": 0.00617329,
+   "long": 0.00439682,
+   "short": 0.00177647,
+   "mean_return": 0.0291685,
+   "sharpe": 0.900993,
+   "alpha_t": 0.646941
+  },
+  {
+   "group": "Alpha",
+   "tickers": 8,
+   "trades": 27,
+   "profit": 0.00395525,
+   "long": -0.00154424,
+   "short": 0.00549949,
+   "mean_return": 0.0254481,
+   "sharpe": 0.387755,
+   "alpha_t": 0.46268
+  },
+  {
+   "group": "Candidates",
+   "tickers": 20,
+   "trades": 40,
+   "profit": 0.00473454,
+   "long": -0.00170804,
+   "short": 0.00644258,
+   "mean_return": 0.0150975,
+   "sharpe": 0.490372,
+   "alpha_t": 0.295287
+  },
+  {
+   "group": "Other",
+   "tickers": 15,
+   "trades": 26,
+   "profit": -0.00166321,
+   "long": -0.0147061,
+   "short": 0.0130429,
+   "mean_return": 0.00245591,
+   "sharpe": -0.101679,
+   "alpha_t": -0.0352491
+  }
+ ],
+ "forecast_groups": [
+  {
+   "group": "Index",
+   "tickers": 4,
+   "count": 173,
+   "expected": -0.0164775,
+   "realized": -0.0656073,
+   "directed_return": {
+    "value": -0.0058131,
+    "count": 60,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   },
+   "error_reduction": {
+    "value": 0.049575,
+    "count": 173,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   }
+  },
+  {
+   "group": "AI",
+   "tickers": 18,
+   "count": 123,
+   "expected": -0.0490981,
+   "realized": -0.266428,
+   "directed_return": {
+    "value": 0.0803359,
+    "count": 90,
+    "low": -0.100653,
+    "high": 0.261325,
+    "t": 1.08611,
+    "p": 0.319126
+   },
+   "error_reduction": {
+    "value": 0.174598,
+    "count": 123,
+    "low": 0.000882329,
+    "high": 0.348313,
+    "t": 2.45934,
+    "p": 0.0491635
+   }
+  },
+  {
+   "group": "Big",
+   "tickers": 8,
+   "count": 79,
+   "expected": -0.0130492,
+   "realized": 0.027568,
+   "directed_return": {
+    "value": -0.0151903,
+    "count": 30,
+    "low": -0.0790278,
+    "high": 0.0486472,
+    "t": -0.58225,
+    "p": 0.581601
+   },
+   "error_reduction": {
+    "value": -0.0561716,
+    "count": 79,
+    "low": -0.220324,
+    "high": 0.107981,
+    "t": -0.809154,
+    "p": 0.445054
+   }
+  },
+  {
+   "group": "Alpha",
+   "tickers": 8,
+   "count": 29,
+   "expected": -0.0193708,
+   "realized": -0.148673,
+   "directed_return": {
+    "value": 0.0302543,
+    "count": 23,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   },
+   "error_reduction": {
+    "value": 0.155027,
+    "count": 29,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   }
+  },
+  {
+   "group": "Candidates",
+   "tickers": 6,
+   "count": 49,
+   "expected": -0.0205068,
+   "realized": -0.0244546,
+   "directed_return": {
+    "value": 0.00564523,
+    "count": 42,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   },
+   "error_reduction": {
+    "value": -0.562361,
+    "count": 49,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   }
+  },
+  {
+   "group": "Other",
+   "tickers": 7,
+   "count": 73,
+   "expected": -0.0802183,
+   "realized": -0.131242,
+   "directed_return": {
+    "value": 0.0525338,
+    "count": 68,
+    "low": -0.0869309,
+    "high": 0.191999,
+    "t": 1.04584,
+    "p": 0.35467
+   },
+   "error_reduction": {
+    "value": 0.0996219,
+    "count": 59,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   }
   }
  ],
  "forecasts": {
@@ -303,7 +516,7 @@
    "volatility": 0.053514,
    "sharpe": 2.68433,
    "drawdown": 0.0252749,
-   "beta": -0.0819257,
+   "beta": -0.0819258,
    "alpha_t": 2.07471
   },
   {
@@ -313,7 +526,7 @@
    "volatility": 0.0541393,
    "sharpe": 2.14466,
    "drawdown": 0.0277542,
-   "beta": -0.0837056,
+   "beta": -0.0837057,
    "alpha_t": 1.6825
   },
   {
@@ -366,7 +579,7 @@
    "model": "gemini-3-5-flash",
    "month": 0.00246675773687266,
    "total": 0.0200369,
-   "volatility": 0.0228774,
+   "volatility": 0.0228775,
    "sharpe": 1.73218,
    "drawdown": 0.0111196
   },
@@ -374,7 +587,7 @@
    "model": "claude-opus-4-8",
    "month": 0.0,
    "total": 0.0127421,
-   "volatility": 0.00990737,
+   "volatility": 0.00990738,
    "sharpe": 2.19586,
    "drawdown": 0.00391711
   },
@@ -445,7 +658,7 @@
   {
    "model": "gpt-5-5",
    "month": 0.0028974773431285072,
-   "total": 0.0020352,
+   "total": 0.00203519,
    "volatility": 0.0157065,
    "sharpe": 0.251228,
    "drawdown": 0.0105653
@@ -486,7 +699,7 @@
    "model": "claude-fable-5",
    "month": -0.003173898278519438,
    "total": -0.0078531,
-   "volatility": 0.0220217,
+   "volatility": 0.0220218,
    "sharpe": -0.716641,
    "drawdown": 0.0221731
   },

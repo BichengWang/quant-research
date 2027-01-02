@@ -56,7 +56,8 @@ def account(replay):
     return {"days": [f"{d:%Y-%m-%d}" for d in (replay.bought, *replay.result.returns.index)],
             "lines": [{"name": name, "growth": [1.0, *np.cumprod(1 + returns.to_numpy())], **metrics.line(returns)}
                       for name, returns in lines.items()],
-            "statistics": metrics.account(replay), "trades": metrics.trade_statistics(replay.trades)}
+            "statistics": metrics.account(replay), "trades": metrics.trade_statistics(replay.trades),
+            "groups": metrics.group_profit(replay)}
 
 
 def view(replay, settled):
@@ -64,6 +65,8 @@ def view(replay, settled):
     return {"account": account(replay), "ended": len(settled),
             "forecasts": {name: estimated(result) for name, result in metrics.forecast_statistics(settled).items()},
             "expected": [{**band, "adjusted": estimated(band["adjusted"])} for band in metrics.by_expected(settled)],
+            "groups": [{**row, **{k: estimated(row[k]) for k in ("directed_return", "error_reduction")}}
+                       for row in metrics.group_forecasts(settled)],
             "sessions": [{"sessions": n, "return": estimated(result)} for n, result in metrics.by_session(settled)],
             "ratings": [{"rating": name, "ended": len(part), "return": estimated(metrics.adjusted_return(part))}
                         for name in RATINGS if (part := [row for row in settled if row.forecast.rating == name])]}

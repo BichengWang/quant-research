@@ -27,7 +27,7 @@ The rules were written into a [protocol](../forecast-evaluation-protocol.md) bef
 | Limit | Long plus short at most 100% of equity |
 | Costs | 10 basis points of every traded dollar and 1% a year on shorted stock. Cash earns nothing |
 
-The code is [`strategy.py`](../../experiments/forecast_evaluation/strategy.py). Every result names the version it used: `report.json`, the Evaluation page and the monthly reports from January 2027 give that file's SHA-256 hash and a link to the commit that last changed it. `shasum -a 256 experiments/forecast_evaluation/strategy.py` prints the same hash.
+The code is [`strategy.py`](../../experiments/forecast_evaluation/strategy.py). Every result names the version it used: `report.json`, the Evaluation page and the monthly reports give that file's SHA-256 hash and a link to the commit that last changed it. `shasum -a 256 experiments/forecast_evaluation/strategy.py` prints the same hash.
 
 Of 3,424 reports, 442 could not be traded: 188 had a target on the other side of the price from the rating, 147 had no rating, 60 gave no length of time, 46 had a missing or misread price or target, and one was written too late.
 
@@ -64,6 +64,21 @@ It gained in all seven months, from 0.05% in September to 2.8% in October.
 
 No stock decided it: the largest gain, NBIS, was 1.0% of equity, and the largest loss, POOL, 0.8%.
 
+### Profit by ticker group
+
+Each ticker is in one group, so the groups add up to the whole strategy. The lists are in [`metrics.py`](../../experiments/forecast_evaluation/metrics.py); "Other" is every ticker not listed.
+
+| Group | Tickers | Positions | Profit, share of equity | From longs | From shorts | Sharpe | t of alpha |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Index | 4 | 20 | 0.4% | 0.1% | 0.4% | 1.31 | 1.46 |
+| AI | 20 | 88 | 6.1% | −0.4% | 6.4% | 2.06 | 1.97 |
+| Big | 8 | 33 | 0.6% | 0.4% | 0.2% | 0.90 | 0.65 |
+| Alpha | 8 | 27 | 0.4% | −0.2% | 0.5% | 0.39 | 0.46 |
+| Candidates | 20 | 40 | 0.5% | −0.2% | 0.6% | 0.49 | 0.30 |
+| Other | 15 | 26 | −0.2% | −1.5% | 1.3% | −0.10 | −0.04 |
+
+AI stocks made 6.1 of the 7.8 points of profit, all of it from shorts.
+
 ### One rule changed
 
 | Change | Total return | Volatility | Sharpe | t of alpha |
@@ -98,6 +113,19 @@ Forecasts whose full horizon had passed by December 31, 2026:
 | Forecast error saved against assuming no change | 512 | 3.3% | −8.1% to 14.7% | 0.68 |
 
 The most negative forecasts were followed by the largest falls. Positive forecasts were not followed by gains, which is why longs lost money.
+
+### Forecasts by ticker group
+
+| Group | Forecasts | Mean expected | Mean realized | Market-adjusted, in the rating's direction | t | Forecast error saved |
+|---|---:|---:|---:|---:|---:|---:|
+| Index | 173 | −1.6% | −6.6% | −0.6% | — | 5.0% |
+| AI | 123 | −4.9% | −26.6% | 8.0% | 1.09 | 17.5% |
+| Big | 79 | −1.3% | 2.8% | −1.5% | −0.58 | −5.6% |
+| Alpha | 29 | −1.9% | −14.9% | 3.0% | — | 15.5% |
+| Candidates | 49 | −2.1% | −2.4% | 0.6% | — | −56.2% |
+| Other | 73 | −8.0% | −13.1% | 5.3% | 1.05 | 10.0% |
+
+No group's forecasts are clearly better than luck yet. A dash means too few tickers or months for a t-statistic.
 
 ## Definitions
 
