@@ -1,0 +1,151 @@
+{
+  "portfolios": 215,
+  "full_year_2026": {
+    "portfolios": 101,
+    "beat_spy": 31,
+    "ai": 7,
+    "ai_beat_spy": 5,
+    "spy": 0.07261455492919833,
+    "largest_alpha_t": 1.3988504920435354
+  },
+  "winners_of_2025": {
+    "portfolios": 34,
+    "top": 6,
+    "top_2026": 0.04017293638000833,
+    "rest_2026": 0.034693400865844666
+  },
+  "same_model_since_april": {
+    "GPT": {
+      "dr_lira": 0.24586565204051425,
+      "rallies": 0.9623538059841144
+    },
+    "Claude": {
+      "dr_lira": 0.15775183682110883,
+      "rallies": 0.15714237619310656
+    },
+    "Grok": {
+      "dr_lira": 0.19277532758716198,
+      "rallies": 0.10534820100807063
+    }
+  },
+  "rallies_chatgpt": {
+    "to_june_30": 0.9458961762336227,
+    "after_june_30": 0.008457609378906383,
+    "best_of_many": {
+      "portfolios": 132,
+      "best": 988928,
+      "t": 2.689670128375791,
+      "p": 0.225
+    }
+  },
+  "defense_fund_shld": 1.6160119806129583,
+  "half_years": {
+    "GPT": {
+      "first": 0.15877971237564004,
+      "second": 0.09234692482273221
+    },
+    "Claude": {
+      "first": null,
+      "second": 0.06887409197692573
+    },
+    "Grok": {
+      "first": 0.17804218417109596,
+      "second": 0.09534689122221462
+    },
+    "DeepSeek": {
+      "first": 0.3636833319123962,
+      "second": -0.06080842401641706
+    }
+  },
+  "pairs": [
+    {
+      "start": "2026-03-03",
+      "a": "GPT",
+      "b": "Claude",
+      "correlation": 0.5678898438121085,
+      "difference_t": 0.11614486475631007
+    },
+    {
+      "start": "2026-03-03",
+      "a": "GPT",
+      "b": "Grok",
+      "correlation": 0.7887004768724172,
+      "difference_t": -0.03028509069007152
+    },
+    {
+      "start": "2026-03-03",
+      "a": "GPT",
+      "b": "DeepSeek",
+      "correlation": 0.8292909043955891,
+      "difference_t": 0.7883892379495041
+    },
+    {
+      "start": "2026-03-03",
+      "a": "Claude",
+      "b": "Grok",
+      "correlation": 0.6254081525295154,
+      "difference_t": -0.12400761721959974
+    },
+    {
+      "start": "2026-03-03",
+      "a": "Claude",
+      "b": "DeepSeek",
+      "correlation": 0.6884308913079427,
+      "difference_t": 0.5291943474537086
+    },
+    {
+      "start": "2026-03-03",
+      "a": "Grok",
+      "b": "DeepSeek",
+      "correlation": 0.8037071097466,
+      "difference_t": 0.7736142116656544
+    },
+    {
+      "start": "2025-02-11",
+      "a": "GPT",
+      "b": "Grok",
+      "correlation": 0.8093562297767548,
+      "difference_t": -0.4361145088516114
+    },
+    {
+      "start": "2025-02-11",
+      "a": "GPT",
+      "b": "DeepSeek",
+      "correlation": 0.8292543300900828,
+      "difference_t": -0.44244337064986966
+    },
+    {
+      "start": "2025-02-11",
+      "a": "Grok",
+      "b": "DeepSeek",
+      "correlation": 0.8266882055307646,
+      "difference_t": 0.061322165739898474
+    }
+  ],
+  "all_time_on_2026_12_28": {
+    "GPT": {
+      "listing": 1.1551399213749485,
+      "chart": 1.108389994353824
+    },
+    "Claude": {
+      "listing": 0.2186644774081538,
+      "chart": 0.21634903453345822
+    },
+    "Grok": {
+      "listing": 0.7475791929728075,
+      "chart": 0.6673501082919688
+    },
+    "DeepSeek": {
+      "listing": 0.6560119389587906,
+      "chart": 0.7265748228203655
+    },
+    "Pelosi Tracker+": {
+      "listing": 2.6421140254918734,
+      "chart": 1.9746154061174392
+    },
+    "Citadel Tracker": {
+      "listing": 1.1425831906271227,
+      "chart": 0.6905100282111354
+    }
+  }
+}

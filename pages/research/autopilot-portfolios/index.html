@@ -1,0 +1,326 @@
+<!doctype html>
+<!-- Generated from docs/spikes/autopilot-portfolios.md by scripts/build_spike_pages.py. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which AI portfolio on Autopilot did best? · Quant Research</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-bar wrap">
+    <a class="wordmark" href="../../index.html">Research index</a>
+    <a href="https://github.com/BichengWang/quant-research">Repository</a>
+  </header>
+  <main id="main" class="wrap">
+    <article class="spike">
+      <header>
+        <p class="kicker">Study</p>
+        <h1>Which AI portfolio on Autopilot did best?</h1>
+      </header>
+<p><strong>GPT, narrowly and not provably.</strong> Four portfolios on the Autopilot copy-trading app are picked by GPT, Claude, Grok and DeepSeek and run by the same provider, Dr. Lira's AI Finance Labs. From March 3, 2026, when all four were live, to December 31, GPT returned 21.5% after fees with the smallest drawdown, against 7.5% for SPY. No gap between two of the models is statistically significant, and none has a significant edge over SPY.</p>
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li><a href="#the-four-models-on-the-same-dates">The four models on the same dates</a></li>
+          <li><a href="#a-longer-window-without-claude">A longer window without Claude</a></li>
+          <li><a href="#the-setup-can-matter-more-than-the-model">The setup can matter more than the model</a></li>
+          <li><a href="#other-portfolios">Other portfolios</a></li>
+          <li><a href="#most-portfolios-trailed-the-index">Most portfolios trailed the index</a></li>
+          <li><a href="#method-and-limits">Method and limits</a></li>
+          <li><a href="#reproduce">Reproduce</a></li>
+        </ul>
+      </nav>
+<p><img src="since-march-2026.svg" alt="Returns from March 3 to December 31, 2026: GPT 21.5%, Grok 18.8%, Claude 18.6%, SPY 7.5% and DeepSeek 5.8%." /></p>
+<h2 id="the-four-models-on-the-same-dates">The four models on the same dates</h2>
+<p>March 3 to December 31, 2026. Portfolio returns are after subscription fees on a $50,000 account. <a href="four-models.csv" download="">Download both windows (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Portfolio</th>
+<th style="text-align:right" scope="col">Return</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Volatility</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Beta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT</td>
+<td style="text-align:right">21.5%</td>
+<td style="text-align:right">9.8%</td>
+<td style="text-align:right">22%</td>
+<td style="text-align:right">0.99</td>
+<td style="text-align:right">0.83</td>
+</tr>
+<tr>
+<td>Grok</td>
+<td style="text-align:right">18.8%</td>
+<td style="text-align:right">19.3%</td>
+<td style="text-align:right">34%</td>
+<td style="text-align:right">0.67</td>
+<td style="text-align:right">1.40</td>
+</tr>
+<tr>
+<td>Claude</td>
+<td style="text-align:right">18.6%</td>
+<td style="text-align:right">16.3%</td>
+<td style="text-align:right">23%</td>
+<td style="text-align:right">0.86</td>
+<td style="text-align:right">0.91</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td style="text-align:right">5.8%</td>
+<td style="text-align:right">25.1%</td>
+<td style="text-align:right">32%</td>
+<td style="text-align:right">0.26</td>
+<td style="text-align:right">1.36</td>
+</tr>
+<tr>
+<td>SPY</td>
+<td style="text-align:right">7.5%</td>
+<td style="text-align:right">11.6%</td>
+<td style="text-align:right">17%</td>
+<td style="text-align:right">0.38</td>
+<td style="text-align:right">1.00</td>
+</tr>
+<tr>
+<td>QQQ</td>
+<td style="text-align:right">10.7%</td>
+<td style="text-align:right">19.9%</td>
+<td style="text-align:right">26%</td>
+<td style="text-align:right">0.46</td>
+<td style="text-align:right">1.46</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>GPT was the steadiest.</strong> It also has the longest record, since May 2023. Since then it has returned 106%, against 84% for SPY and 107% for QQQ.</li>
+<li><strong>Grok took more risk for a similar result.</strong> Its volatility was about 1.5 times GPT's.</li>
+<li><strong>Claude overlaps least with the others.</strong> Its daily correlation with GPT was 0.57, against 0.79 for Grok and 0.83 for DeepSeek. Its record is only ten months long.</li>
+<li><strong>DeepSeek faded.</strong> It gained 36% in the first half of 2026 and lost 6% in the second.</li>
+</ul>
+<h2 id="a-longer-window-without-claude">A longer window without Claude</h2>
+<p>Claude had not launched on February 11, 2025. Over the longer window Grok and DeepSeek returned more than GPT, with deeper drawdowns.</p>
+<p><img src="since-february-2025.svg" alt="Returns from February 11, 2025 to December 31, 2026: Grok 64.1%, DeepSeek 63.3%, GPT 55.1% and SPY 22.3%." /></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Portfolio</th>
+<th style="text-align:right" scope="col">Return</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Volatility</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Beta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grok</td>
+<td style="text-align:right">64.1%</td>
+<td style="text-align:right">19.3%</td>
+<td style="text-align:right">28%</td>
+<td style="text-align:right">0.95</td>
+<td style="text-align:right">1.11</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td style="text-align:right">63.3%</td>
+<td style="text-align:right">25.1%</td>
+<td style="text-align:right">26%</td>
+<td style="text-align:right">0.98</td>
+<td style="text-align:right">1.06</td>
+</tr>
+<tr>
+<td>GPT</td>
+<td style="text-align:right">55.1%</td>
+<td style="text-align:right">13.2%</td>
+<td style="text-align:right">19%</td>
+<td style="text-align:right">1.12</td>
+<td style="text-align:right">0.77</td>
+</tr>
+<tr>
+<td>SPY</td>
+<td style="text-align:right">22.3%</td>
+<td style="text-align:right">18.8%</td>
+<td style="text-align:right">18%</td>
+<td style="text-align:right">0.47</td>
+<td style="text-align:right">1.00</td>
+</tr>
+<tr>
+<td>QQQ</td>
+<td style="text-align:right">26.8%</td>
+<td style="text-align:right">22.8%</td>
+<td style="text-align:right">24%</td>
+<td style="text-align:right">0.48</td>
+<td style="text-align:right">1.28</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="the-setup-can-matter-more-than-the-model">The setup can matter more than the model</h2>
+<p>Another provider, Rallies, runs the same model families its own way. Returns from April 1 to December 31, 2026:</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Model</th>
+<th style="text-align:right" scope="col">Dr. Lira</th>
+<th style="text-align:right" scope="col">Rallies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT</td>
+<td style="text-align:right">25%</td>
+<td style="text-align:right">96%</td>
+</tr>
+<tr>
+<td>Claude</td>
+<td style="text-align:right">16%</td>
+<td style="text-align:right">16%</td>
+</tr>
+<tr>
+<td>Grok</td>
+<td style="text-align:right">19%</td>
+<td style="text-align:right">11%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Rallies' ChatGPT had the highest return of all 132 portfolios live over those dates. It made 95% by June 30 and 0.8% in the six months after. Taken alone its alpha on SPY looks significant (t = 2.1), but a bootstrap that accounts for picking the best of 132 gives a lead this strong 22% of the time by luck.</p>
+<h2 id="other-portfolios">Other portfolios</h2>
+<p>Each portfolio from its own start to December 31, 2026, with SPY on the same dates. <a href="since-start.csv" download="">Download every portfolio with more than 60 sessions (CSV)</a></p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Portfolio</th>
+<th scope="col">Picked by AI</th>
+<th scope="col">Start</th>
+<th style="text-align:right" scope="col">Return</th>
+<th style="text-align:right" scope="col">SPY</th>
+<th style="text-align:right" scope="col">2026</th>
+<th style="text-align:right" scope="col">Max drawdown</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI World War III</td>
+<td>Yes</td>
+<td>Oct 2023</td>
+<td style="text-align:right">214%</td>
+<td style="text-align:right">80%</td>
+<td style="text-align:right">8.5%</td>
+<td style="text-align:right">23%</td>
+<td style="text-align:right">1.29</td>
+</tr>
+<tr>
+<td>Inverse Cramer</td>
+<td>No</td>
+<td>Jan 2023</td>
+<td style="text-align:right">213%</td>
+<td style="text-align:right">88%</td>
+<td style="text-align:right">35.0%</td>
+<td style="text-align:right">27%</td>
+<td style="text-align:right">1.08</td>
+</tr>
+<tr>
+<td>Pelosi Tracker+</td>
+<td>No</td>
+<td>Jan 2023</td>
+<td style="text-align:right">193%</td>
+<td style="text-align:right">100%</td>
+<td style="text-align:right">9.4%</td>
+<td style="text-align:right">32%</td>
+<td style="text-align:right">0.92</td>
+</tr>
+<tr>
+<td>Actively Managed</td>
+<td>No</td>
+<td>Jan 2025</td>
+<td style="text-align:right">113%</td>
+<td style="text-align:right">23%</td>
+<td style="text-align:right">29.3%</td>
+<td style="text-align:right">29%</td>
+<td style="text-align:right">1.12</td>
+</tr>
+<tr>
+<td>ChatGPT (Rallies)</td>
+<td>Yes</td>
+<td>Apr 2026</td>
+<td style="text-align:right">96%</td>
+<td style="text-align:right">11%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">13%</td>
+<td style="text-align:right">3.05</td>
+</tr>
+<tr>
+<td>Wolff's Flagship</td>
+<td>No</td>
+<td>Dec 2024</td>
+<td style="text-align:right">94%</td>
+<td style="text-align:right">23%</td>
+<td style="text-align:right">5.5%</td>
+<td style="text-align:right">48%</td>
+<td style="text-align:right">0.89</td>
+</tr>
+<tr>
+<td>Perplexity Finance</td>
+<td>Yes</td>
+<td>Oct 2025</td>
+<td style="text-align:right">35%</td>
+<td style="text-align:right">9%</td>
+<td style="text-align:right">19.9%</td>
+<td style="text-align:right">17%</td>
+<td style="text-align:right">0.97</td>
+</tr>
+<tr>
+<td>AI ❤️ BTC</td>
+<td>Yes</td>
+<td>Oct 2025</td>
+<td style="text-align:right">−60%</td>
+<td style="text-align:right">9%</td>
+<td style="text-align:right">−40.9%</td>
+<td style="text-align:right">64%</td>
+<td style="text-align:right">−0.77</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>AI World War III is a defense-stock theme.</strong> SHLD, a defense fund, returned 162% over the same dates.</li>
+<li><strong>Inverse Cramer led 2026.</strong> It buys stocks Jim Cramer is bearish on, and had the highest return and Sharpe ratio of the portfolios with a full year. Its alpha on SPY was still not significant (t = 1.4).</li>
+</ul>
+<h2 id="most-portfolios-trailed-the-index">Most portfolios trailed the index</h2>
+<p>Of the 101 portfolios with a full 2026, 31 beat SPY's 7.3%. Five of the seven picked by AI did. None had an alpha on SPY with a t-statistic above 1.4. <a href="year-2026.csv" download="">Download 2026 (CSV)</a></p>
+<p>Buying the previous year's winners did not help. Of the 34 portfolios with both years, the top six of 2025 averaged 4.0% in 2026 and the rest 3.5%.</p>
+<p>An independent <a href="https://www.nber.org/papers/w35153">NBER working paper</a> followed about eight months of live stock picks by chatbots. By <a href="https://www.scienceofmoney.org/when-chatbots-play-stock-picker-what-ai-actually-recommends-for-your-portfolio-559/">one summary</a>, they leaned on large technology stocks and momentum, with no reliable extra return after adjusting for that.</p>
+<h2 id="method-and-limits">Method and limits</h2>
+<ul>
+<li><strong>Returns.</strong> The daily series behind the charts on Autopilot's public portfolio pages, saved on January 1, 2027 for all 215 listed portfolios. Autopilot describes them as aggregated results of client accounts, after fees on an assumed $50,000. They have not been independently audited. Dr. Lira's plan costs $169.95 a year, which is 0.34% of $50,000 but 3.4% of $5,000.</li>
+<li><strong>Autopilot's figures sometimes conflict.</strong> For December 28, 2026 its <a href="https://start.joinautopilot.com/strategies">listing</a> gives Pelosi Tracker+ a 264% return since its start and its chart 197%. The pairs are 114% and 69% for Citadel Tracker, 75% and 67% for Grok, and 66% and 73% for DeepSeek. This study uses the chart series throughout.</li>
+<li><strong>Survivorship.</strong> Portfolios that Autopilot no longer lists are missing, so the group probably looks better than it was.</li>
+<li><strong>Statistics.</strong> SPY and QQQ include dividends, and T-bills are the BIL fund. Alpha t-statistics are Newey–West with five lags. The best-of-132 test resamples ten-session blocks 2,000 times after removing each portfolio's alpha. Taxes are excluded.</li>
+<li><strong>After the fact.</strong> No protocol was registered before the results were seen, so this describes what happened and does not forecast.</li>
+</ul>
+<p>This is research for information only, not investment advice.</p>
+<h2 id="reproduce">Reproduce</h2>
+<p>Autopilot rejects scripted requests for its portfolio pages, so the inputs have to be saved from a browser. <a href="https://github.com/BichengWang/quant-research/blob/main/experiments/autopilot_portfolios/study.py"><code>study.py</code></a> lists the files it expects. The repository does not redistribute the raw series. The test results are in <a href="summary.json"><code>summary.json</code></a>.</p>
+<pre><code class="language-sh">uv run --no-project --python 3.13 --with-requirements experiments/autopilot_portfolios/requirements.txt \
+  python -m experiments.autopilot_portfolios.study &lt;input-dir&gt; --output pages/research/autopilot-portfolios
+</code></pre>
+      <footer>
+        <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/autopilot-portfolios.md">Markdown source</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
