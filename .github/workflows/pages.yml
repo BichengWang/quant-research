@@ -54,15 +54,12 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         # When a source is down, keep serving the last published result.
         run: |
-          site=https://bichengwang.github.io/quant-research
           output=research/forecast-evaluation/report.json
           uv run --no-project --python 3.13 --with-requirements experiments/forecast_evaluation/requirements.txt \
             python -m experiments.forecast_evaluation.pipeline --output "pages/$output" || {
             echo "::warning::Forecast evaluation failed; keeping the published result."
-            curl -fsS -o "pages/$output" "$site/$output"
+            curl -fsS -o "pages/$output" "https://bichengwang.github.io/quant-research/$output"
           }
-          # The previous format, unchanged, until the Evaluation page reads the new file.
-          curl -fsS -o pages/research/forecast-evaluation/latest.json "$site/research/forecast-evaluation/latest.json"
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
