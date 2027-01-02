@@ -1,0 +1,361 @@
+{
+ "month": "2026-12",
+ "through": "2026-12-31",
+ "ended": 306,
+ "rated": 197,
+ "right": 102,
+ "targets": 236,
+ "reached": 184,
+ "ended_total": 532,
+ "open": 2661,
+ "months": [
+  {
+   "month": "2026-06",
+   "Ratings portfolio": -0.00552,
+   "SPY": -0.008825,
+   "QQQ": 0.00023,
+   "SOXX": 0.1373
+  },
+  {
+   "month": "2026-07",
+   "Ratings portfolio": 0.000206138,
+   "SPY": 0.000348072,
+   "QQQ": -0.0657389,
+   "SOXX": -0.212043
+  },
+  {
+   "month": "2026-08",
+   "Ratings portfolio": -0.0157517,
+   "SPY": 0.0267972,
+   "QQQ": 0.041817,
+   "SOXX": 0.0121811
+  },
+  {
+   "month": "2026-09",
+   "Ratings portfolio": -0.0198567,
+   "SPY": -0.00329048,
+   "QQQ": 0.0331744,
+   "SOXX": 0.113443
+  },
+  {
+   "month": "2026-10",
+   "Ratings portfolio": 0.127424,
+   "SPY": -0.00906636,
+   "QQQ": -0.0666113,
+   "SOXX": -0.170815
+  },
+  {
+   "month": "2026-11",
+   "Ratings portfolio": 0.0670333,
+   "SPY": -0.0301649,
+   "QQQ": -0.0468361,
+   "SOXX": -0.122542
+  },
+  {
+   "month": "2026-12",
+   "Ratings portfolio": 0.0261701,
+   "SPY": -0.00975792,
+   "QQQ": 0.00839557,
+   "SOXX": -0.0147342
+  }
+ ],
+ "totals": {
+  "Ratings portfolio": {
+   "total": 0.184577,
+   "volatility": 0.305044,
+   "sharpe": 1.09156,
+   "drawdown": 0.138654
+  },
+  "SPY": {
+   "total": -0.034308,
+   "volatility": 0.173276,
+   "sharpe": -0.25399,
+   "drawdown": 0.116187
+  },
+  "QQQ": {
+   "total": -0.0976095,
+   "volatility": 0.279046,
+   "sharpe": -0.482543,
+   "drawdown": 0.19905
+  },
+  "SOXX": {
+   "total": -0.276005,
+   "volatility": 0.638967,
+   "sharpe": -0.532844,
+   "drawdown": 0.434448
+  }
+ },
+ "portfolio": {
+  "trades": 293,
+  "positions": 19.6779,
+  "net": -0.364461,
+  "beta": -1.30046,
+  "alpha_t": 1.01162
+ },
+ "scorecard": [
+  {
+   "id": "rating_return",
+   "count": 315,
+   "value": 0.034289,
+   "chance": 0,
+   "low": -0.0233307,
+   "high": 0.0919086,
+   "reading": "unclear"
+  },
+  {
+   "id": "rating_spread",
+   "count": 315,
+   "value": -0.0452546,
+   "chance": 0,
+   "low": -0.17367,
+   "high": 0.083161,
+   "reading": "unclear"
+  },
+  {
+   "id": "hit_rate",
+   "count": 315,
+   "value": 0.549206,
+   "chance": 0.560998,
+   "low": -0.0573379,
+   "high": 0.0337552,
+   "reading": "unclear"
+  },
+  {
+   "id": "rank_correlation",
+   "count": 390,
+   "value": 0.025402,
+   "chance": 0,
+   "low": -0.15833,
+   "high": 0.209134,
+   "reading": "unclear"
+  },
+  {
+   "id": "target_hits",
+   "count": 358,
+   "value": 0.667992,
+   "chance": 0.643995,
+   "low": -0.0630135,
+   "high": 0.111008,
+   "reading": "unclear"
+  },
+  {
+   "id": "target_accuracy",
+   "count": 515,
+   "value": 0.0328907,
+   "chance": 0,
+   "low": -0.0804775,
+   "high": 0.146259,
+   "reading": "unclear"
+  }
+ ],
+ "models": [
+  {
+   "model": "claude-opus-5-5",
+   "ended": 96,
+   "right": 37,
+   "rated": 70,
+   "month": 0.0346942,
+   "total": 0.30924
+  },
+  {
+   "model": "gpt-6-astra",
+   "ended": 57,
+   "right": 24,
+   "rated": 51,
+   "month": -0.0356325,
+   "total": 0.0947544
+  },
+  {
+   "model": "gpt-5-5",
+   "ended": 45,
+   "right": 4,
+   "rated": 14,
+   "month": null,
+   "total": -0.0128891
+  },
+  {
+   "model": "gpt-6-2-astra",
+   "ended": 24,
+   "right": 6,
+   "rated": 15,
+   "month": 0.0114703,
+   "total": -0.00513319
+  },
+  {
+   "model": "gemini-3-8-flash",
+   "ended": 23,
+   "right": 12,
+   "rated": 16,
+   "month": null,
+   "total": 0.0202742
+  },
+  {
+   "model": "claude-opus-4-8",
+   "ended": 21,
+   "right": 6,
+   "rated": 6,
+   "month": null,
+   "total": 0.0544725
+  },
+  {
+   "model": "glm-5-2",
+   "ended": 19,
+   "right": 6,
+   "rated": 13,
+   "month": null,
+   "total": 0.0372603
+  },
+  {
+   "model": "claude-fable-5-2",
+   "ended": 7,
+   "right": 1,
+   "rated": 3,
+   "month": 0.00504431,
+   "total": 0.00816909
+  },
+  {
+   "model": "gpt-6-3-astra",
+   "ended": 6,
+   "right": 4,
+   "rated": 4,
+   "month": null,
+   "total": null
+  },
+  {
+   "model": "gpt-5-6-sol",
+   "ended": 3,
+   "right": 1,
+   "rated": 2,
+   "month": null,
+   "total": -0.0385731
+  },
+  {
+   "model": "claude-fable-5-1",
+   "ended": 2,
+   "right": 0,
+   "rated": 1,
+   "month": 0.000902643,
+   "total": 0.00905549
+  },
+  {
+   "model": "gemini-3-7-flash",
+   "ended": 2,
+   "right": 1,
+   "rated": 1,
+   "month": null,
+   "total": 0.0228321
+  },
+  {
+   "model": "claude-opus-5",
+   "ended": 1,
+   "right": 0,
+   "rated": 1,
+   "month": null,
+   "total": -0.0184709
+  }
+ ],
+ "best": [
+  {
+   "ticker": "INTC",
+   "model": "claude-opus-4-8",
+   "date": "2026-06-22",
+   "end_date": "2026-12-22",
+   "rating": "Underweight",
+   "change": -0.575565,
+   "adjusted": -0.64929,
+   "gain": 0.64929
+  },
+  {
+   "ticker": "INTC",
+   "model": "glm-5-2",
+   "date": "2026-06-22",
+   "end_date": "2026-12-22",
+   "rating": "Underweight",
+   "change": -0.575565,
+   "adjusted": -0.64929,
+   "gain": 0.64929
+  },
+  {
+   "ticker": "INTC",
+   "model": "claude-opus-4-8",
+   "date": "2026-06-21",
+   "end_date": "2026-12-21",
+   "rating": "Underweight",
+   "change": -0.558176,
+   "adjusted": -0.647753,
+   "gain": 0.647753
+  },
+  {
+   "ticker": "INTC",
+   "model": "gpt-5-5",
+   "date": "2026-06-21",
+   "end_date": "2026-12-21",
+   "rating": "Underweight",
+   "change": -0.558176,
+   "adjusted": -0.647753,
+   "gain": 0.647753
+  },
+  {
+   "ticker": "INTC",
+   "model": "claude-opus-4-8",
+   "date": "2026-06-18",
+   "end_date": "2026-12-18",
+   "rating": "Underweight",
+   "change": -0.562728,
+   "adjusted": -0.642154,
+   "gain": 0.642154
+  }
+ ],
+ "worst": [
+  {
+   "ticker": "COHR",
+   "model": "gpt-6-astra",
+   "date": "2026-11-03",
+   "end_date": "2026-12-01",
+   "rating": "Underweight",
+   "change": 0.281315,
+   "adjusted": 0.48628,
+   "gain": -0.48628
+  },
+  {
+   "ticker": "STRL",
+   "model": "gpt-6-astra",
+   "date": "2026-11-03",
+   "end_date": "2026-12-15",
+   "rating": "Underweight",
+   "change": -0.212654,
+   "adjusted": 0.355877,
+   "gain": -0.355877
+  },
+  {
+   "ticker": "MRVL",
+   "model": "claude-opus-5-5",
+   "date": "2026-11-03",
+   "end_date": "2026-12-15",
+   "rating": "Underweight",
+   "change": -0.132639,
+   "adjusted": 0.353459,
+   "gain": -0.353459
+  },
+  {
+   "ticker": "COHR",
+   "model": "claude-opus-5-5",
+   "date": "2026-10-24",
+   "end_date": "2026-12-05",
+   "rating": "Underweight",
+   "change": 0.16728,
+   "adjusted": 0.336248,
+   "gain": -0.336248
+  },
+  {
+   "ticker": "BE",
+   "model": "claude-opus-5-5",
+   "date": "2026-10-24",
+   "end_date": "2026-12-19",
+   "rating": "Underweight",
+   "change": 0.101242,
+   "adjusted": 0.327918,
+   "gain": -0.327918
+  }
+ ]
+}
