@@ -7,69 +7,69 @@
  },
  "through": "2026-12-31",
  "published": 3424,
- "ended": 529,
+ "ended": 632,
  "months": [
   {
    "month": "2026-06",
-   "Forecast strategy": 0.0018199999999999328,
+   "Forecast strategy": -0.018387000000000042,
    "SPY": -0.008824999999999972,
    "QQQ": 0.00022999999999995246,
    "SOXX": 0.13729999999999998
   },
   {
    "month": "2026-07",
-   "Forecast strategy": 0.011089816533908392,
+   "Forecast strategy": 0.02438537386933537,
    "SPY": 0.0003480717330439642,
    "QQQ": -0.06573888005758677,
    "SOXX": -0.21204255693308705
   },
   {
    "month": "2026-08",
-   "Forecast strategy": 0.003297365069649283,
+   "Forecast strategy": 0.004803341454925336,
    "SPY": 0.02679724060029054,
    "QQQ": 0.04181701830758633,
    "SOXX": 0.01218107804102897
   },
   {
    "month": "2026-09",
-   "Forecast strategy": 0.00054119476123482,
+   "Forecast strategy": -0.004760585126388106,
    "SPY": -0.0032904753017906074,
    "QQQ": 0.03317436236137117,
    "SOXX": 0.1134434326284921
   },
   {
    "month": "2026-10",
-   "Forecast strategy": 0.02786137172754266,
+   "Forecast strategy": 0.03173324582077819,
    "SPY": -0.00906636182667464,
    "QQQ": -0.06661132375602707,
    "SOXX": -0.17081468573012792
   },
   {
    "month": "2026-11",
-   "Forecast strategy": 0.010677893125388804,
+   "Forecast strategy": 0.008270038940509705,
    "SPY": -0.030164886528631474,
    "QQQ": -0.046836072680484286,
    "SOXX": -0.12254192519141582
   },
   {
    "month": "2026-12",
-   "Forecast strategy": 0.021489903532107002,
+   "Forecast strategy": 0.01975030112995424,
    "SPY": -0.009757918310760338,
-   "QQQ": 0.008395567212030164,
+   "QQQ": 0.008396684684040423,
    "SOXX": -0.01473418052262987
   }
  ],
  "lines": [
   {
    "name": "Forecast strategy",
-   "total": 0.0790127,
-   "yearly": 0.137253,
-   "volatility": 0.0538816,
-   "sharpe": 2.41431,
-   "sortino": 4.30755,
-   "drawdown": 0.0266743,
-   "calmar": 5.14551,
-   "worst_days": -0.00655462
+   "total": 0.0667185,
+   "yearly": 0.115424,
+   "volatility": 0.0545499,
+   "sharpe": 2.02993,
+   "sortino": 3.7025,
+   "drawdown": 0.0267833,
+   "calmar": 4.30956,
+   "worst_days": -0.00561527
   },
   {
    "name": "SPY",
@@ -84,13 +84,13 @@
   },
   {
    "name": "QQQ",
-   "total": -0.0976095,
+   "total": -0.0976094,
    "yearly": -0.159457,
    "volatility": 0.279987,
    "sharpe": -0.480921,
-   "sortino": -0.665422,
+   "sortino": -0.665421,
    "drawdown": 0.19905,
-   "calmar": -0.801093,
+   "calmar": -0.801092,
    "worst_days": -0.0425902
   },
   {
@@ -99,159 +99,217 @@
    "yearly": -0.420873,
    "volatility": 0.641122,
    "sharpe": -0.531053,
-   "sortino": -0.725129,
+   "sortino": -0.725128,
    "drawdown": 0.434448,
    "calmar": -0.968752,
    "worst_days": -0.0918952
   }
  ],
  "statistics": {
-  "total": 0.0790127,
-  "yearly": 0.137253,
-  "volatility": 0.0538816,
-  "sharpe": 2.41431,
-  "sortino": 4.30755,
-  "drawdown": 0.0266743,
-  "calmar": 5.14551,
-  "worst_days": -0.00655462,
+  "total": 0.0667185,
+  "yearly": 0.115424,
+  "volatility": 0.0545499,
+  "sharpe": 2.02993,
+  "sortino": 3.7025,
+  "drawdown": 0.0267833,
+  "calmar": 4.30956,
+  "worst_days": -0.00561527,
   "sessions": 149,
-  "gross": 0.374284,
-  "net": -0.0226234,
-  "positions": 32.6242,
-  "turnover": 11.9139,
-  "cost": 0.00704435,
-  "sharpe_low": 0.213746,
-  "sharpe_high": 4.49851,
-  "probability": 0.973774,
-  "needed": 107.459,
-  "skew": 0.832035,
-  "kurtosis": 4.34529,
-  "beta": -0.083492,
-  "alpha": 0.126412,
-  "alpha_t": 1.87444,
-  "correlation": -0.269406
+  "gross": 0.431431,
+  "net": 0.0432244,
+  "positions": 37.6242,
+  "turnover": 11.9711,
+  "cost": 0.00707813,
+  "sharpe_low": -0.514303,
+  "sharpe_high": 4.31911,
+  "probability": 0.950341,
+  "needed": 148.406,
+  "skew": 0.993676,
+  "kurtosis": 2.39015,
+  "beta": 0.00228561,
+  "alpha": 0.110833,
+  "alpha_t": 1.44831,
+  "correlation": 0.00728467
  },
  "trades": [
   {
    "name": "All",
-   "trades": 234,
-   "profit": 0.0780463,
-   "mean_return": 0.0355668,
-   "median_return": 0.0309828,
-   "mean_profit": 0.000333531,
-   "payoff": 1.07687,
-   "profit_factor": 1.8877,
-   "sessions": 20.7735
+   "trades": 238,
+   "profit": 0.0665805,
+   "mean_return": 0.0336762,
+   "median_return": 0.0286198,
+   "mean_profit": 0.00027975,
+   "payoff": 1.10337,
+   "profit_factor": 1.72031,
+   "sessions": 23.5546
   },
   {
    "name": "Long",
-   "trades": 98,
-   "profit": -0.0166437,
-   "mean_return": -0.00390996,
-   "median_return": 0.00454089,
-   "mean_profit": -0.000169834,
-   "payoff": 0.636617,
-   "profit_factor": 0.690797,
-   "sessions": 25.2653
+   "trades": 103,
+   "profit": -0.0187809,
+   "mean_return": -0.00497413,
+   "median_return": -0.00257776,
+   "mean_profit": -0.000182339,
+   "payoff": 0.689738,
+   "profit_factor": 0.676473,
+   "sessions": 29.8544
   },
   {
    "name": "Short",
-   "trades": 136,
-   "profit": 0.09469,
-   "mean_return": 0.0640133,
-   "median_return": 0.0449992,
-   "mean_profit": 0.00069625,
-   "payoff": 1.46473,
-   "profit_factor": 3.77746,
-   "sessions": 17.5368
+   "trades": 135,
+   "profit": 0.0853614,
+   "mean_return": 0.0631649,
+   "median_return": 0.0431598,
+   "mean_profit": 0.000632307,
+   "payoff": 1.51903,
+   "profit_factor": 3.48266,
+   "sessions": 18.7481
+  }
+ ],
+ "exposure": [
+  {
+   "month": "2026-06",
+   "return": -0.0183869,
+   "volatility": 0.0322392,
+   "gross": 0.239892,
+   "net": 0.0927997,
+   "positions": 18.2857
+  },
+  {
+   "month": "2026-07",
+   "return": 0.0243844,
+   "volatility": 0.0376475,
+   "gross": 0.210856,
+   "net": 0.115445,
+   "positions": 20.9545
+  },
+  {
+   "month": "2026-08",
+   "return": 0.00480405,
+   "volatility": 0.0242432,
+   "gross": 0.187848,
+   "net": 0.118602,
+   "positions": 20.0
+  },
+  {
+   "month": "2026-09",
+   "return": -0.00475931,
+   "volatility": 0.0300305,
+   "gross": 0.214356,
+   "net": 0.115391,
+   "positions": 21.5238
+  },
+  {
+   "month": "2026-10",
+   "return": 0.0317344,
+   "volatility": 0.0750671,
+   "gross": 0.704777,
+   "net": -0.124756,
+   "positions": 59.5
+  },
+  {
+   "month": "2026-11",
+   "return": 0.00827135,
+   "volatility": 0.0904885,
+   "gross": 0.720051,
+   "net": 0.0328147,
+   "positions": 58.6
+  },
+  {
+   "month": "2026-12",
+   "return": 0.0197453,
+   "volatility": 0.0557739,
+   "gross": 0.738827,
+   "net": -0.0397127,
+   "positions": 64.0
   }
  ],
  "profit_groups": [
   {
    "group": "Index",
    "tickers": 4,
-   "trades": 20,
-   "profit": 0.00404719,
-   "long": 0.0005298,
-   "short": 0.00351739,
-   "mean_return": 0.0132818,
-   "sharpe": 1.31449,
-   "alpha_t": 1.46406
+   "trades": 21,
+   "profit": 0.00502769,
+   "long": 0.00152229,
+   "short": 0.0035054,
+   "mean_return": 0.0191243,
+   "sharpe": 1.52866,
+   "alpha_t": 1.76014
   },
   {
    "group": "AI",
    "tickers": 20,
-   "trades": 88,
-   "profit": 0.0607993,
-   "long": -0.00361199,
-   "short": 0.0644113,
-   "mean_return": 0.0652225,
-   "sharpe": 2.06298,
-   "alpha_t": 1.97478
+   "trades": 90,
+   "profit": 0.0511636,
+   "long": -0.00231643,
+   "short": 0.05348,
+   "mean_return": 0.0589154,
+   "sharpe": 1.91053,
+   "alpha_t": 1.61231
   },
   {
    "group": "Big",
    "tickers": 8,
-   "trades": 33,
-   "profit": 0.00617329,
-   "long": 0.00439682,
-   "short": 0.00177647,
-   "mean_return": 0.0291685,
-   "sharpe": 0.900993,
-   "alpha_t": 0.646941
+   "trades": 29,
+   "profit": -0.00332141,
+   "long": -0.00410791,
+   "short": 0.000786503,
+   "mean_return": 0.00534193,
+   "sharpe": -0.349883,
+   "alpha_t": -0.206815
   },
   {
    "group": "Alpha",
    "tickers": 8,
-   "trades": 27,
-   "profit": 0.00395525,
-   "long": -0.00154424,
-   "short": 0.00549949,
-   "mean_return": 0.0254481,
-   "sharpe": 0.387755,
-   "alpha_t": 0.46268
+   "trades": 26,
+   "profit": 0.00413255,
+   "long": -0.000897319,
+   "short": 0.00502987,
+   "mean_return": 0.0295618,
+   "sharpe": 0.3968,
+   "alpha_t": 0.491778
   },
   {
    "group": "Candidates",
    "tickers": 20,
    "trades": 40,
-   "profit": 0.00473454,
-   "long": -0.00170804,
-   "short": 0.00644258,
-   "mean_return": 0.0150975,
-   "sharpe": 0.490372,
-   "alpha_t": 0.295287
+   "profit": 0.00544397,
+   "long": -0.00100617,
+   "short": 0.00645014,
+   "mean_return": 0.0219808,
+   "sharpe": 0.584591,
+   "alpha_t": 0.395101
   },
   {
    "group": "Other",
-   "tickers": 15,
-   "trades": 26,
-   "profit": -0.00166321,
-   "long": -0.0147061,
-   "short": 0.0130429,
-   "mean_return": 0.00245591,
-   "sharpe": -0.101679,
-   "alpha_t": -0.0352491
+   "tickers": 20,
+   "trades": 32,
+   "profit": 0.00413419,
+   "long": -0.0119753,
+   "short": 0.0161095,
+   "mean_return": 0.0158806,
+   "sharpe": 0.246683,
+   "alpha_t": 0.269447
   }
  ],
  "forecast_groups": [
   {
    "group": "Index",
    "tickers": 4,
-   "count": 173,
-   "expected": -0.0164775,
-   "realized": -0.0656073,
+   "count": 185,
+   "expected": -0.0158409,
+   "realized": -0.0745732,
    "directed_return": {
-    "value": -0.0058131,
-    "count": 60,
+    "value": -0.00263082,
+    "count": 61,
     "low": null,
     "high": null,
     "t": null,
     "p": null
    },
    "error_reduction": {
-    "value": 0.049575,
-    "count": 173,
+    "value": 0.0460313,
+    "count": 185,
     "low": null,
     "high": null,
     "t": null,
@@ -260,251 +318,251 @@
   },
   {
    "group": "AI",
-   "tickers": 18,
-   "count": 123,
-   "expected": -0.0490981,
-   "realized": -0.266428,
+   "tickers": 19,
+   "count": 159,
+   "expected": -0.0556945,
+   "realized": -0.298415,
    "directed_return": {
-    "value": 0.0803359,
-    "count": 90,
-    "low": -0.100653,
-    "high": 0.261325,
-    "t": 1.08611,
-    "p": 0.319126
+    "value": 0.0993131,
+    "count": 103,
+    "low": -0.086836,
+    "high": 0.285462,
+    "t": 1.30546,
+    "p": 0.239557
    },
    "error_reduction": {
-    "value": 0.174598,
-    "count": 123,
-    "low": 0.000882329,
-    "high": 0.348313,
-    "t": 2.45934,
-    "p": 0.0491635
+    "value": 0.157864,
+    "count": 159,
+    "low": -0.0412835,
+    "high": 0.357011,
+    "t": 1.87443,
+    "p": 0.103005
    }
   },
   {
    "group": "Big",
    "tickers": 8,
-   "count": 79,
-   "expected": -0.0130492,
-   "realized": 0.027568,
+   "count": 95,
+   "expected": -0.00290184,
+   "realized": 0.0143036,
    "directed_return": {
-    "value": -0.0151903,
-    "count": 30,
-    "low": -0.0790278,
-    "high": 0.0486472,
-    "t": -0.58225,
-    "p": 0.581601
+    "value": -0.0160354,
+    "count": 33,
+    "low": -0.0743803,
+    "high": 0.0423096,
+    "t": -0.672502,
+    "p": 0.5263
    },
    "error_reduction": {
-    "value": -0.0561716,
-    "count": 79,
-    "low": -0.220324,
-    "high": 0.107981,
-    "t": -0.809154,
-    "p": 0.445054
+    "value": -0.124554,
+    "count": 95,
+    "low": -0.309043,
+    "high": 0.0599346,
+    "t": -1.59643,
+    "p": 0.154423
    }
   },
   {
    "group": "Alpha",
    "tickers": 8,
-   "count": 29,
-   "expected": -0.0193708,
-   "realized": -0.148673,
+   "count": 33,
+   "expected": 0.00136905,
+   "realized": -0.163276,
    "directed_return": {
-    "value": 0.0302543,
-    "count": 23,
+    "value": 0.0214241,
+    "count": 24,
     "low": null,
     "high": null,
     "t": null,
     "p": null
    },
    "error_reduction": {
-    "value": 0.155027,
-    "count": 29,
-    "low": null,
-    "high": null,
-    "t": null,
-    "p": null
+    "value": 0.0917129,
+    "count": 33,
+    "low": -0.190692,
+    "high": 0.374118,
+    "t": 0.90167,
+    "p": 0.418216
    }
   },
   {
    "group": "Candidates",
-   "tickers": 6,
-   "count": 49,
-   "expected": -0.0205068,
-   "realized": -0.0244546,
+   "tickers": 7,
+   "count": 57,
+   "expected": -0.00360466,
+   "realized": -0.0543306,
    "directed_return": {
-    "value": 0.00564523,
-    "count": 42,
+    "value": 0.00919368,
+    "count": 43,
     "low": null,
     "high": null,
     "t": null,
     "p": null
    },
    "error_reduction": {
-    "value": -0.562361,
-    "count": 49,
-    "low": null,
-    "high": null,
-    "t": null,
-    "p": null
+    "value": -0.631924,
+    "count": 57,
+    "low": -1.5324,
+    "high": 0.268548,
+    "t": -1.94842,
+    "p": 0.12318
    }
   },
   {
    "group": "Other",
-   "tickers": 7,
-   "count": 73,
-   "expected": -0.0802183,
-   "realized": -0.131242,
+   "tickers": 12,
+   "count": 89,
+   "expected": -0.0798373,
+   "realized": -0.108484,
    "directed_return": {
-    "value": 0.0525338,
-    "count": 68,
-    "low": -0.0869309,
-    "high": 0.191999,
-    "t": 1.04584,
-    "p": 0.35467
+    "value": 0.0493742,
+    "count": 71,
+    "low": -0.0879711,
+    "high": 0.186719,
+    "t": 0.998103,
+    "p": 0.374716
    },
    "error_reduction": {
-    "value": 0.0996219,
-    "count": 59,
-    "low": null,
-    "high": null,
-    "t": null,
-    "p": null
+    "value": 0.0113001,
+    "count": 74,
+    "low": -0.345015,
+    "high": 0.367615,
+    "t": 0.0815231,
+    "p": 0.938189
    }
   }
  ],
  "forecasts": {
   "directed_return": {
-   "value": 0.034289,
-   "count": 315,
-   "low": -0.0233307,
-   "high": 0.0919086,
-   "t": 1.40717,
-   "p": 0.202194
+   "value": 0.0433362,
+   "count": 345,
+   "low": -0.0254201,
+   "high": 0.112092,
+   "t": 1.49039,
+   "p": 0.17974
   },
   "spread": {
-   "value": -0.0452546,
-   "count": 315,
-   "low": -0.17367,
-   "high": 0.083161,
-   "t": -0.833312,
-   "p": 0.43218
+   "value": -0.0432062,
+   "count": 345,
+   "low": -0.175443,
+   "high": 0.0890309,
+   "t": -0.772601,
+   "p": 0.46504
   },
   "rank_correlation": {
-   "value": 0.025402,
-   "count": 390,
-   "low": -0.15833,
-   "high": 0.209134,
-   "t": 0.3383,
-   "p": 0.746661
+   "value": -0.00220567,
+   "count": 479,
+   "low": -0.166189,
+   "high": 0.161777,
+   "t": -0.0318056,
+   "p": 0.975515
   },
   "slope": {
-   "value": 0.736342,
-   "count": 526,
-   "low": 0.0110959,
-   "high": 1.46159,
-   "t": 2.4008,
-   "p": 0.0474103
+   "value": 0.580768,
+   "count": 618,
+   "low": -0.00894435,
+   "high": 1.17048,
+   "t": 2.32876,
+   "p": 0.0527101
   },
   "error_reduction": {
-   "value": 0.0327785,
-   "count": 512,
-   "low": -0.0813035,
-   "high": 0.146861,
-   "t": 0.679414,
-   "p": 0.518703
+   "value": -0.00206577,
+   "count": 603,
+   "low": -0.127421,
+   "high": 0.123289,
+   "t": -0.0389676,
+   "p": 0.970004
   }
  },
  "expected": [
   {
    "low": null,
    "high": -0.1,
-   "count": 69,
-   "expected": -0.169371,
-   "realized": -0.21669,
+   "count": 94,
+   "expected": -0.174107,
+   "realized": -0.240495,
    "adjusted": {
-    "value": -0.0892839,
-    "count": 69,
-    "low": -0.217841,
-    "high": 0.0392732,
-    "t": -1.64225,
-    "p": 0.144541
+    "value": -0.0891072,
+    "count": 94,
+    "low": -0.212478,
+    "high": 0.0342634,
+    "t": -1.7079,
+    "p": 0.13141
    }
   },
   {
    "low": -0.1,
    "high": -0.05,
-   "count": 100,
-   "expected": -0.0699935,
-   "realized": -0.147247,
+   "count": 115,
+   "expected": -0.0714242,
+   "realized": -0.169336,
    "adjusted": {
-    "value": -0.0400674,
-    "count": 98,
-    "low": -0.119987,
-    "high": 0.0398519,
-    "t": -1.22676,
-    "p": 0.265866
+    "value": -0.055042,
+    "count": 113,
+    "low": -0.125237,
+    "high": 0.0151524,
+    "t": -1.85419,
+    "p": 0.106113
    }
   },
   {
    "low": -0.05,
    "high": 0.0,
-   "count": 140,
-   "expected": -0.0257123,
-   "realized": -0.0876709,
+   "count": 149,
+   "expected": -0.0252259,
+   "realized": -0.0875254,
    "adjusted": {
-    "value": -0.0153653,
-    "count": 127,
-    "low": -0.0547067,
-    "high": 0.0239761,
-    "t": -0.955674,
-    "p": 0.37614
+    "value": -0.0134566,
+    "count": 135,
+    "low": -0.0541963,
+    "high": 0.027283,
+    "t": -0.808235,
+    "p": 0.449805
    }
   },
   {
    "low": 0.0,
    "high": 0.05,
-   "count": 178,
-   "expected": 0.00677637,
-   "realized": -0.0634061,
+   "count": 198,
+   "expected": 0.00877403,
+   "realized": -0.0696938,
    "adjusted": {
-    "value": -0.0302615,
-    "count": 137,
-    "low": -0.109291,
-    "high": 0.0487676,
-    "t": -0.905453,
-    "p": 0.395321
+    "value": -0.0275649,
+    "count": 156,
+    "low": -0.0995769,
+    "high": 0.0444472,
+    "t": -0.905135,
+    "p": 0.395478
    }
   },
   {
    "low": 0.05,
    "high": 0.1,
-   "count": 24,
-   "expected": 0.0753878,
-   "realized": -0.109719,
+   "count": 32,
+   "expected": 0.0741501,
+   "realized": -0.130478,
    "adjusted": {
-    "value": -0.00528821,
-    "count": 23,
-    "low": -0.154074,
-    "high": 0.143498,
-    "t": -0.0913646,
-    "p": 0.93075
+    "value": -0.0294798,
+    "count": 31,
+    "low": -0.143409,
+    "high": 0.0844496,
+    "t": -0.633151,
+    "p": 0.54999
    }
   },
   {
    "low": 0.1,
    "high": null,
-   "count": 15,
-   "expected": 0.128473,
-   "realized": -0.0775682,
+   "count": 30,
+   "expected": 0.163365,
+   "realized": -0.164301,
    "adjusted": {
-    "value": -0.0371266,
-    "count": 14,
-    "low": null,
-    "high": null,
-    "t": null,
-    "p": null
+    "value": -0.07866,
+    "count": 29,
+    "low": -0.197552,
+    "high": 0.0402322,
+    "t": -1.83692,
+    "p": 0.140098
    }
   }
  ],
@@ -512,42 +570,42 @@
   {
    "name": "No costs",
    "sessions": 149,
-   "total": 0.0877083,
-   "volatility": 0.053514,
-   "sharpe": 2.68433,
-   "drawdown": 0.0252749,
-   "beta": -0.0819258,
-   "alpha_t": 2.07471
+   "total": 0.0753754,
+   "volatility": 0.0543649,
+   "sharpe": 2.28821,
+   "drawdown": 0.0258353,
+   "beta": 0.0030988,
+   "alpha_t": 1.61679
   },
   {
    "name": "Double costs",
    "sessions": 149,
-   "total": 0.070128,
-   "volatility": 0.0541393,
-   "sharpe": 2.14466,
-   "drawdown": 0.0277542,
-   "beta": -0.0837057,
-   "alpha_t": 1.6825
+   "total": 0.0589036,
+   "volatility": 0.0546998,
+   "sharpe": 1.79707,
+   "drawdown": 0.0268803,
+   "beta": 0.0019144,
+   "alpha_t": 1.30023
   },
   {
    "name": "One session late",
    "sessions": 148,
-   "total": 0.0867907,
-   "volatility": 0.0498664,
-   "sharpe": 2.86738,
-   "drawdown": 0.0232098,
-   "beta": -0.038026,
-   "alpha_t": 2.0084
+   "total": 0.0686631,
+   "volatility": 0.0512053,
+   "sharpe": 2.23412,
+   "drawdown": 0.0230334,
+   "beta": 0.0335364,
+   "alpha_t": 1.52268
   },
   {
    "name": "Every position at full size",
    "sessions": 149,
-   "total": 0.156609,
-   "volatility": 0.121775,
-   "sharpe": 2.08174,
-   "drawdown": 0.0554838,
-   "beta": -0.333712,
-   "alpha_t": 1.8711
+   "total": 0.16293,
+   "volatility": 0.122987,
+   "sharpe": 2.13745,
+   "drawdown": 0.0480416,
+   "beta": -0.14201,
+   "alpha_t": 1.65856
   }
  ],
  "models": [
@@ -579,17 +637,9 @@
    "model": "gemini-3-5-flash",
    "month": 0.00246675773687266,
    "total": 0.0200369,
-   "volatility": 0.0228775,
+   "volatility": 0.0228774,
    "sharpe": 1.73218,
    "drawdown": 0.0111196
-  },
-  {
-   "model": "claude-opus-4-8",
-   "month": 0.0,
-   "total": 0.0127421,
-   "volatility": 0.00990738,
-   "sharpe": 2.19586,
-   "drawdown": 0.00391711
   },
   {
    "model": "gemini-3-6-flash",
@@ -598,6 +648,14 @@
    "volatility": 0.0201306,
    "sharpe": 1.43871,
    "drawdown": 0.00845806
+  },
+  {
+   "model": "claude-opus-4-8",
+   "month": 0.0,
+   "total": 0.0120559,
+   "volatility": 0.0364149,
+   "sharpe": 0.578453,
+   "drawdown": 0.0359709
   },
   {
    "model": "gpt-6-2-astra",
@@ -632,12 +690,12 @@
    "drawdown": 0.000965443
   },
   {
-   "model": "claude-opus-4-7",
-   "month": 0.0,
-   "total": 0.00368211,
-   "volatility": 0.00517896,
-   "sharpe": 1.20283,
-   "drawdown": 0.00172355
+   "model": "gpt-5-5",
+   "month": 0.0028979135022781932,
+   "total": 0.00361849,
+   "volatility": 0.0150247,
+   "sharpe": 0.416796,
+   "drawdown": 0.0105653
   },
   {
    "model": "gemini-3-7-flash",
@@ -654,14 +712,6 @@
    "volatility": 0.0141382,
    "sharpe": 1.15166,
    "drawdown": 0.00324882
-  },
-  {
-   "model": "gpt-5-5",
-   "month": 0.0028974773431285072,
-   "total": 0.00203519,
-   "volatility": 0.0157065,
-   "sharpe": 0.251228,
-   "drawdown": 0.0105653
   },
   {
    "model": "gpt-6-1-sol",
@@ -704,20 +754,28 @@
    "drawdown": 0.0221731
   },
   {
+   "model": "claude-opus-4-7",
+   "month": -0.004883847310203859,
+   "total": -0.013003,
+   "volatility": 0.0465952,
+   "sharpe": -0.451932,
+   "drawdown": 0.0364728
+  },
+  {
    "model": "gemini-3-8-flash-high",
-   "month": 0.0003662024701835964,
-   "total": -0.0193085,
-   "volatility": 0.153759,
-   "sharpe": -0.439735,
-   "drawdown": 0.0836391
+   "month": 0.00015083940088223002,
+   "total": -0.018676,
+   "volatility": 0.153922,
+   "sharpe": -0.422091,
+   "drawdown": 0.0829466
   },
   {
    "model": "gemini-3-8-flash",
-   "month": -0.0041586012219277935,
-   "total": -0.0256154,
-   "volatility": 0.0660525,
-   "sharpe": -1.22036,
-   "drawdown": 0.0431885
+   "month": -0.00415865190622744,
+   "total": -0.0251476,
+   "volatility": 0.0660084,
+   "sharpe": -1.19803,
+   "drawdown": 0.0431869
   },
   {
    "model": "gemini-4-argon",
@@ -728,7 +786,7 @@
    "drawdown": 0.0902028
   }
  ],
- "closed": 37,
+ "closed": 35,
  "best": [
   {
    "ticker": "LEN",
@@ -737,9 +795,9 @@
    "open": false,
    "exit": "2026-12-17",
    "sessions": 9,
-   "weight": 0.0193618,
-   "profit": 0.00363088,
-   "return": 0.187528
+   "weight": 0.0193809,
+   "profit": 0.00363068,
+   "return": 0.187333
   },
   {
    "ticker": "PFE",
@@ -748,9 +806,9 @@
    "open": false,
    "exit": "2026-12-17",
    "sessions": 13,
-   "weight": 0.018516,
-   "profit": 0.00158679,
-   "return": 0.0856984
+   "weight": 0.0185322,
+   "profit": 0.00158816,
+   "return": 0.0856975
   },
   {
    "ticker": "SNDK",
@@ -759,9 +817,9 @@
    "open": false,
    "exit": "2026-12-09",
    "sessions": 2,
-   "weight": 0.0243713,
-   "profit": 0.00145889,
-   "return": 0.059861
+   "weight": 0.0243801,
+   "profit": 0.00145913,
+   "return": 0.059849
   },
   {
    "ticker": "LEN",
@@ -770,9 +828,9 @@
    "open": false,
    "exit": "2026-12-03",
    "sessions": 3,
-   "weight": 0.0153658,
-   "profit": 0.00126047,
-   "return": 0.0820307
+   "weight": 0.0153784,
+   "profit": 0.00126114,
+   "return": 0.0820072
   },
   {
    "ticker": "CARR",
@@ -781,9 +839,9 @@
    "open": false,
    "exit": "2026-12-16",
    "sessions": 51,
-   "weight": 0.0168942,
-   "profit": 0.00113675,
-   "return": 0.0672862
+   "weight": 0.0169062,
+   "profit": 0.00113566,
+   "return": 0.0671741
   }
  ],
  "worst": [
@@ -794,9 +852,9 @@
    "open": false,
    "exit": "2026-12-04",
    "sessions": 35,
-   "weight": 0.00784018,
-   "profit": -0.00348798,
-   "return": -0.444885
+   "weight": 0.00784473,
+   "profit": -0.00348105,
+   "return": -0.443744
   },
   {
    "ticker": "PDD",
@@ -805,9 +863,9 @@
    "open": false,
    "exit": "2026-12-15",
    "sessions": 50,
-   "weight": 0.010667,
-   "profit": -0.00239051,
-   "return": -0.224103
+   "weight": 0.0106811,
+   "profit": -0.00240129,
+   "return": -0.224817
   },
   {
    "ticker": "MRVL",
@@ -816,9 +874,9 @@
    "open": false,
    "exit": "2026-12-08",
    "sessions": 19,
-   "weight": 0.0146609,
-   "profit": -0.00068702,
-   "return": -0.0468608
+   "weight": 0.0146882,
+   "profit": -0.000696739,
+   "return": -0.0474351
   },
   {
    "ticker": "TEAM",
@@ -827,8 +885,8 @@
    "open": false,
    "exit": "2026-12-14",
    "sessions": 5,
-   "weight": 0.00393537,
-   "profit": -0.000498535,
+   "weight": 0.00393823,
+   "profit": -0.000498895,
    "return": -0.12668
   },
   {
@@ -838,9 +896,9 @@
    "open": false,
    "exit": "2026-12-07",
    "sessions": 1,
-   "weight": 0.00556676,
-   "profit": -0.000413151,
-   "return": -0.0742174
+   "weight": 0.00556932,
+   "profit": -0.00041285,
+   "return": -0.0741293
   }
  ]
 }

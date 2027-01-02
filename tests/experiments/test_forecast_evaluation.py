@@ -18,6 +18,8 @@ from experiments.forecast_evaluation.forecasts import (
     Forecast,
     Tradable,
     clean,
+    complete,
+    parse_decision,
     parse_horizon,
     parse_index,
 )
@@ -134,14 +136,32 @@ class Settlement(unittest.TestCase):
         split = closes(RISING, [(day("2026-10-07"), 8)])
         rows, _ = settled({"price": "$800.00", "target": "$1,040"}, AAA=split)
         self.assertEqual((rows[0].source.price, rows[0].source.target), (100, 130))
-        rows, left_out = settled({"price": "$800.00"}, {"price": "No verified close"})
-        self.assertEqual((rows, left_out["price missing or misread"]), ([], 2))
+        rows, left_out = settled({"price": "$800.00"}, {"ticker": "SPY", "price": "$7,624.00"})
+        self.assertEqual((rows, left_out["price misread"]), ([], 2))
+        rows, _ = settled({"price": "No verified close"})
+        self.assertEqual(rows[0].source.price, 100)  # the analysis date's close, not the next one's
         rows, _ = settled({"target": "$2.86"})
         self.assertEqual((rows[0].expected, rows[0].source.problem), (None, "target missing or misread"))
 
     def test_late_reports_event_horizons_and_unpriced_tickers_are_counted(self):
         rows, left_out = settled({"made": "20261009"}, {"horizon": "n/a"}, {"ticker": "BBB"})
         self.assertEqual((rows, left_out), ([], {"no stated length of time": 1, "written late": 1, "no market price": 1}))
+
+    def test_what_the_index_leaves_out_comes_from_the_report(self):
+        page = ('<p><strong>Rating</strong>: Buy</p><h3 id="portfolio-manager">Portfolio Manager</h3>\n<p><strong>Rating</strong>: UNDERWEIGHT</p>\n'
+                '<p><strong>Executive Summary</strong>: Trim &amp; wait.</p>\n<p><strong>Price Target</strong>: $1,090.5 (base case)</p>\n'
+                '<p><strong>Time Horizon</strong>: 3-6 months</p>')
+        self.assertEqual(parse_decision(page), ["Underweight", 1090.5, "3-6 months"])
+        self.assertEqual(parse_decision(page.replace("$1,090.5 (base case)", "15% upside").replace("UNDERWEIGHT", "Mixed")), [None, None, "3-6 months"])
+        self.assertEqual(parse_decision("<p>An older layout</p>"), [None, None, None])
+        rows = parse_index(index({}, {"suggestion": "n/a", "target": "$100.00", "horizon": "n/a"}, {"target": "$100.00", "horizon": "n/a"},
+                                 {"suggestion": "n/a", "target": "$100.00", "horizon": "n/a", "ticker": "BBB"}))
+        read = {rows[1].url: ["Sell", 90.0, "3-6 months"], rows[2].url: [None, 120.0, None], rows[3].url: [None, None, None]}
+        kept, filled, targeted, empty = complete(rows, read.__getitem__)  # a complete row is never looked up
+        self.assertIs(kept, rows[0])
+        self.assertEqual((filled.rating, filled.target, filled.horizon), ("Sell", 90, ("months", 6)))
+        self.assertEqual((targeted.rating, targeted.target, targeted.horizon), ("Overweight", 120, None))
+        self.assertEqual((empty.rating, empty.target, empty.horizon), (None, None, None))
 
     def test_a_changed_index_layout_fails(self):
         with self.assertRaises(ValueError):
@@ -347,6 +367,7 @@ class Report(unittest.TestCase):
         self.assertEqual({len(line["growth"]) for line in account["lines"]}, {len(account["days"])})
         self.assertEqual(account["days"][0], date.fromordinal(DAYS[25]).isoformat())
         self.assertGreater(account["lines"][0]["total"], 0)
+        self.assertAlmostEqual(math.prod(1 + month["return"] for month in account["months"]) - 1, account["lines"][0]["total"], 4)
         self.assertEqual({t["ticker"]: (t["side"], t["exit"] is None) for t in result["trades"]}, {"AAA": (-1, False), "BBB": (1, True)})
         totals = {v["name"]: v["total"] for v in result["all"]["variants"]}
         self.assertGreater(totals["No costs"], account["lines"][0]["total"])

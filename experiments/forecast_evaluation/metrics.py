@@ -12,6 +12,7 @@ from functools import cache
 from statistics import fmean
 
 import numpy as np
+import pandas as pd
 
 from backtest.metrics import YEAR
 from backtest.validation import (
@@ -92,6 +93,17 @@ def account(replay):
                 "alpha": (r.mean() - beta * market.mean()) * YEAR, "alpha_t": alpha_t,
                 "correlation": float(np.corrcoef(r, market)[0, 1])}
     return out
+
+
+def by_month(replay):
+    """Return, risk and money at work in each calendar month."""
+    result = replay.result
+    weights = result.weights.loc[result.returns.index]
+    days = pd.DataFrame({"returns": result.returns, "gross": weights.abs().sum(axis=1), "net": weights.sum(axis=1),
+                         "positions": (weights != 0).sum(axis=1)})
+    return [{"month": str(month), "return": (1 + part.returns).prod() - 1, "volatility": part.returns.std() * math.sqrt(YEAR) if len(part) > 1 else None,
+             "gross": part.gross.mean(), "net": part.net.mean(), "positions": part.positions.mean()}
+            for month, part in days.groupby(result.returns.index.to_period("M"))]
 
 
 def trade_statistics(trades):

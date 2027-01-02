@@ -39,3 +39,11 @@ Results are amounts, never counts of right and wrong calls.
 - **Its sources:** profit from longs and shorts, by stock, and per trade.
 - **Its robustness:** without costs, with double costs, one session late, and with every position at full size instead of sized by expected return.
 - **The forecasts:** expected against realized returns, their rank correlation, forecast error against assuming no change, and market-adjusted return by rating and by holding time.
+
+## Change on January 2, 2027: complete the forecasts
+
+Made after the first results had been seen. The strategy, `strategy.py`, is unchanged.
+
+- **What was wrong.** The public index leaves out the rating, target or horizon of 224 reports whose final decision states them, mostly from June. Step 1 read only the index, so the strategy skipped them.
+- **Change.** Step 1 now reads those fields from the report. A report that gives no price uses the last close on or before its analysis date instead of being skipped.
+- **Effect.** The total return through December 31, 2026 fell from 7.9% to 6.7%, the Sharpe ratio from 2.41 to 2.03, and the t-statistic of alpha from 1.87 to 1.45.

@@ -160,7 +160,7 @@ def settle(forecasts, closes):
     for t in forecasts:
         f = t.forecast
         reason = t.problem if t.problem in ("written late", "no market price", "no rating", "no stated length of time",
-                                            "price missing or misread") else None
+                                            "price misread") else None
         stock = closes.get(f.ticker)
         last = None if reason else last_session(stock.days, f.day, f.horizon)
         # A stock without the market's last bar may still get the one its horizon ends on.

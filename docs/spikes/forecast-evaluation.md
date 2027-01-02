@@ -1,6 +1,6 @@
 # What does trading the TradingAgents forecasts return?
 
-**A strategy that trades every published forecast made 7.9% after costs from June 1 to December 31, 2026, with 5.4% yearly volatility and a 2.7% largest drop. SPY lost 3.4%.** Its Sharpe ratio is 2.4, with a 95% range of 0.2 to 4.5. It was almost market-neutral, and its alpha against SPY has a t-statistic of 1.9; about 2 is needed to rule out luck. Shorts made all of the profit and longs lost money. Forecasts come from the AI reports on [altairworld.com/TradingAgents](https://altairworld.com/TradingAgents/). Everything runs again each day after the close: the [Evaluation page](https://altairworld.com/evaluation) shows the latest result, its [data file](https://bichengwang.github.io/quant-research/research/forecast-evaluation/report.json) is public, and a [monthly report](../../pages/research/forecast-evaluation/monthly/index.html) is added on the first.
+**A strategy that trades every published forecast made 6.7% after costs from June 1 to December 31, 2026, with 5.5% yearly volatility and a 2.7% largest drop. SPY lost 3.4%.** That is not yet clearly more than luck: its Sharpe ratio is 2.0 with a 95% range of −0.5 to 4.3, and its alpha against SPY has a t-statistic of 1.4, where about 2 is needed. Shorts made all of the profit and longs lost money. Forecasts come from the AI reports on [altairworld.com/TradingAgents](https://altairworld.com/TradingAgents/). Everything runs again each day after the close: the [Evaluation page](https://altairworld.com/evaluation) shows the latest result, its [data file](https://bichengwang.github.io/quant-research/research/forecast-evaluation/report.json) is public, and a [monthly report](../../pages/research/forecast-evaluation/monthly/index.html) is added on the first.
 
 ## Four steps
 
@@ -29,7 +29,9 @@ The rules were written into a [protocol](../forecast-evaluation-protocol.md) bef
 
 The code is [`strategy.py`](../../experiments/forecast_evaluation/strategy.py). Every result names the version it used: `report.json`, the Evaluation page and the monthly reports give that file's SHA-256 hash and a link to the commit that last changed it. `shasum -a 256 experiments/forecast_evaluation/strategy.py` prints the same hash.
 
-Of 3,424 reports, 442 could not be traded: 188 had a target on the other side of the price from the rating, 147 had no rating, 60 gave no length of time, 46 had a missing or misread price or target, and one was written too late.
+Of 3,424 reports, 276 could not be traded: 190 had a target on the other side of the price from the rating, 56 gave no length of time, 28 had a misread price or no usable target, one had no rating, and one was written too late.
+
+The public index leaves out the rating, target or horizon of 224 reports. Those are read from the final decision in the report itself and kept in [`report_decisions.json`](../../experiments/forecast_evaluation/report_decisions.json). A report without a price uses the last close it could have seen.
 
 ## Results
 
@@ -37,32 +39,46 @@ From the open of June 1 to the close of December 31, 2026, 149 sessions:
 
 | Investment | Total return | Volatility | Sharpe | Sortino | Largest drop |
 |---|---:|---:|---:|---:|---:|
-| Forecast strategy, after costs | 7.9% | 5.4% | 2.41 | 4.31 | 2.7% |
+| Forecast strategy, after costs | 6.7% | 5.5% | 2.03 | 3.70 | 2.7% |
 | SPY | −3.4% | 17.4% | −0.25 | −0.35 | 11.6% |
 | QQQ | −9.8% | 28.0% | −0.48 | −0.67 | 19.9% |
 | SOXX | −27.6% | 64.1% | −0.53 | −0.73 | 43.4% |
 
 | Strategy statistic | Value |
 |---|---:|
-| Alpha against SPY, a year | 12.6% |
-| t-statistic of alpha | 1.87 |
-| Beta to SPY | −0.08 |
-| Average of the worst 5% of days | −0.7% |
-| Long plus short, average | 37% of equity |
-| Long less short, average | −2% of equity |
-| Traded value a year ÷ equity | 11.9 |
+| Alpha against SPY, a year | 11.1% |
+| t-statistic of alpha | 1.45 |
+| Beta to SPY | 0.00 |
+| Average of the worst 5% of days | −0.6% |
+| Long plus short, average | 43% of equity |
+| Long less short, average | 4% of equity |
+| Traded value a year ÷ equity | 12.0 |
 | Trading costs paid | 0.7% of equity |
 
-It gained in all seven months, from 0.05% in September to 2.8% in October.
+It gained in five of seven months.
+
+### Money at work by month
+
+| Month | Return | Volatility | Invested, long plus short | Stocks held |
+|---|---:|---:|---:|---:|
+| June | −1.8% | 3.2% | 24% | 18 |
+| July | 2.4% | 3.8% | 21% | 21 |
+| August | 0.5% | 2.4% | 19% | 20 |
+| September | −0.5% | 3.0% | 21% | 22 |
+| October | 3.2% | 7.5% | 70% | 60 |
+| November | 0.8% | 9.0% | 72% | 59 |
+| December | 2.0% | 5.6% | 74% | 64 |
+
+The line is flatter until late September because less was invested, not because the forecasts were steadier. Most reports in July and August covered 14 tickers; from September 28 they covered about 60. More stocks at up to 5% each puts more money at work, so gains and losses grow with it. Most of the evidence therefore comes from the last three months.
 
 ### Where the profit came from
 
 | Side | Positions | Profit, share of equity | Mean return per position | Average gain ÷ average loss | Sessions held |
 |---|---:|---:|---:|---:|---:|
-| Long | 98 | −1.7% | −0.4% | 0.64 | 25 |
-| Short | 136 | 9.5% | 6.4% | 1.46 | 18 |
+| Long | 103 | −1.9% | −0.5% | 0.69 | 30 |
+| Short | 135 | 8.5% | 6.3% | 1.52 | 19 |
 
-No stock decided it: the largest gain, NBIS, was 1.0% of equity, and the largest loss, POOL, 0.8%.
+No stock decided it: the largest gain, ARM, was 1.0% of equity, and the largest loss, POOL, 0.8%.
 
 ### Profit by ticker group
 
@@ -70,26 +86,26 @@ Each ticker is in one group, so the groups add up to the whole strategy. The lis
 
 | Group | Tickers | Positions | Profit, share of equity | From longs | From shorts | Sharpe | t of alpha |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Index | 4 | 20 | 0.4% | 0.1% | 0.4% | 1.31 | 1.46 |
-| AI | 20 | 88 | 6.1% | −0.4% | 6.4% | 2.06 | 1.97 |
-| Big | 8 | 33 | 0.6% | 0.4% | 0.2% | 0.90 | 0.65 |
-| Alpha | 8 | 27 | 0.4% | −0.2% | 0.5% | 0.39 | 0.46 |
-| Candidates | 20 | 40 | 0.5% | −0.2% | 0.6% | 0.49 | 0.30 |
-| Other | 15 | 26 | −0.2% | −1.5% | 1.3% | −0.10 | −0.04 |
+| Index | 4 | 21 | 0.5% | 0.2% | 0.4% | 1.53 | 1.76 |
+| AI | 20 | 90 | 5.1% | −0.2% | 5.3% | 1.91 | 1.61 |
+| Big | 8 | 29 | −0.3% | −0.4% | 0.1% | −0.35 | −0.21 |
+| Alpha | 8 | 26 | 0.4% | −0.1% | 0.5% | 0.40 | 0.49 |
+| Candidates | 20 | 40 | 0.5% | −0.1% | 0.6% | 0.58 | 0.40 |
+| Other | 20 | 32 | 0.4% | −1.2% | 1.6% | 0.25 | 0.27 |
 
-AI stocks made 6.1 of the 7.8 points of profit, all of it from shorts.
+AI stocks made 5.1 of the 6.7 points of profit, all of it from shorts.
 
 ### One rule changed
 
 | Change | Total return | Volatility | Sharpe | t of alpha |
 |---|---:|---:|---:|---:|
-| The strategy | 7.9% | 5.4% | 2.41 | 1.87 |
-| No costs | 8.8% | 5.4% | 2.68 | 2.07 |
-| Double costs | 7.0% | 5.4% | 2.14 | 1.68 |
-| One session late | 8.7% | 5.0% | 2.87 | 2.01 |
-| Every position at full size | 15.7% | 12.2% | 2.08 | 1.87 |
+| The strategy | 6.7% | 5.5% | 2.03 | 1.45 |
+| No costs | 7.5% | 5.4% | 2.29 | 1.62 |
+| Double costs | 5.9% | 5.5% | 1.80 | 1.30 |
+| One session late | 6.9% | 5.1% | 2.23 | 1.52 |
+| Every position at full size | 16.3% | 12.3% | 2.14 | 1.66 |
 
-Sizing by expected return improved the Sharpe ratio from 2.08 to 2.41, a small gain next to its uncertainty.
+Sizing by expected return has not helped so far: full-size positions had a slightly higher Sharpe ratio, a small gap next to its uncertainty.
 
 ## The forecasts themselves
 
@@ -97,33 +113,33 @@ Forecasts whose full horizon had passed by December 31, 2026:
 
 | Expected return | Forecasts | Mean expected | Mean realized | Against the market |
 |---|---:|---:|---:|---:|
-| Below −10% | 69 | −16.9% | −21.7% | −8.9% |
-| −10% to −5% | 100 | −7.0% | −14.7% | −4.0% |
-| −5% to 0% | 140 | −2.6% | −8.8% | −1.5% |
-| 0% to 5% | 178 | 0.7% | −6.3% | −3.0% |
-| 5% to 10% | 24 | 7.5% | −11.0% | −0.5% |
-| 10% or more | 15 | 12.9% | −7.8% | −3.7% |
+| Below −10% | 94 | −17.4% | −24.0% | −8.9% |
+| −10% to −5% | 115 | −7.1% | −16.9% | −5.5% |
+| −5% to 0% | 149 | −2.5% | −8.8% | −1.3% |
+| 0% to 5% | 198 | 0.9% | −7.0% | −2.8% |
+| 5% to 10% | 32 | 7.4% | −13.0% | −2.9% |
+| 10% or more | 30 | 16.3% | −16.4% | −7.9% |
 
 | Statistic | Forecasts | Value | 95% range | t |
 |---|---:|---:|---:|---:|
-| Market-adjusted return in the rating's direction | 315 | 3.4% | −2.3% to 9.2% | 1.41 |
-| Buys' market-adjusted return less sells' | 315 | −4.5% | −17.4% to 8.3% | −0.83 |
-| Rank correlation of expected and realized return (IC) | 390 | 0.03 | −0.16 to 0.21 | 0.34 |
-| Realized return per 1% of expected return | 526 | 0.74% | 0.01% to 1.46% | 2.40 |
-| Forecast error saved against assuming no change | 512 | 3.3% | −8.1% to 14.7% | 0.68 |
+| Market-adjusted return in the rating's direction | 345 | 4.3% | −2.5% to 11.2% | 1.49 |
+| Buys' market-adjusted return less sells' | 345 | −4.3% | −17.5% to 8.9% | −0.77 |
+| Rank correlation of expected and realized return (IC) | 479 | −0.00 | −0.17 to 0.16 | −0.03 |
+| Realized return per 1% of expected return | 618 | 0.58% | −0.01% to 1.17% | 2.33 |
+| Forecast error saved against assuming no change | 603 | −0.2% | −12.7% to 12.3% | −0.04 |
 
-The most negative forecasts were followed by the largest falls. Positive forecasts were not followed by gains, which is why longs lost money.
+The most negative forecasts were followed by the largest falls, but the most positive ones were followed by falls too, which is why longs lost money.
 
 ### Forecasts by ticker group
 
 | Group | Forecasts | Mean expected | Mean realized | Market-adjusted, in the rating's direction | t | Forecast error saved |
 |---|---:|---:|---:|---:|---:|---:|
-| Index | 173 | −1.6% | −6.6% | −0.6% | — | 5.0% |
-| AI | 123 | −4.9% | −26.6% | 8.0% | 1.09 | 17.5% |
-| Big | 79 | −1.3% | 2.8% | −1.5% | −0.58 | −5.6% |
-| Alpha | 29 | −1.9% | −14.9% | 3.0% | — | 15.5% |
-| Candidates | 49 | −2.1% | −2.4% | 0.6% | — | −56.2% |
-| Other | 73 | −8.0% | −13.1% | 5.3% | 1.05 | 10.0% |
+| Index | 185 | −1.6% | −7.5% | −0.3% | — | 4.6% |
+| AI | 159 | −5.6% | −29.8% | 9.9% | 1.31 | 15.8% |
+| Big | 95 | −0.3% | 1.4% | −1.6% | −0.67 | −12.5% |
+| Alpha | 33 | 0.1% | −16.3% | 2.1% | — | 9.2% |
+| Candidates | 57 | −0.4% | −5.4% | 0.9% | — | −63.2% |
+| Other | 89 | −8.0% | −10.8% | 4.9% | 1.00 | 1.1% |
 
 No group's forecasts are clearly better than luck yet. A dash means too few tickers or months for a t-statistic.
 
@@ -142,12 +158,16 @@ No group's forecasts are clearly better than luck yet. A dash means too few tick
 - Cutting the price history at 150 dates and recomputing left every earlier target weight unchanged, so no decision used later prices or reports.
 - Profit by stock and by trade adds up to the account's daily returns. Trading runs in the repository's tested shared-cash engine, [`backtest/engine.py`](../../backtest/engine.py).
 
+## Correction
+
+Until January 2, 2027 this study used only the public index and dropped the reports it lists incompletely, mostly from June. It gave a return of 7.9%, a Sharpe ratio of 2.41 and an alpha t-statistic of 1.87. The strategy itself did not change.
+
 ## Limits
 
 - **Seven months of one market.** Most of these stocks fell, which suits a book whose profit came from shorts.
 - **Not a blind test.** Simpler books on the same ratings had been run on these months before the rules were fixed.
 - **Nothing before May 31, 2026.** That is the day the first report was run. Running today's models on earlier dates would not test them: they may already know what happened.
-- **Short forecasts end first.** 2,643 forecasts were still open, mostly those of three months or longer. The strategy trades them; the forecast tables leave them out.
+- **Short forecasts end first.** 2,719 forecasts were still open, mostly those of three months or longer. The strategy trades them; the forecast tables leave them out.
 - **Models covered different stocks and dates,** so their results are not a ranking. The [model comparison](altair-tradingagents.md) pairs them on shared calls.
 
 ## Reproduce
