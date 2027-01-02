@@ -1,17 +1,36 @@
 """Step 4, report: the statistics as one JSON file, which the Evaluation page and the monthly report show."""
 
+import hashlib
 import math
+import subprocess
 from dataclasses import asdict
 from datetime import date
+from pathlib import Path
 
 import numpy as np
 
 from experiments.forecast_evaluation import metrics
 
+ROOT = Path(__file__).resolve().parents[2]
+STRATEGY = "experiments/forecast_evaluation/strategy.py"
+REPOSITORY = "https://github.com/BichengWang/quant-research"
 SCHEMA = 2  # the Evaluation page refuses a file with another number
 NAME = "Forecast strategy"
 MIN_BOOK_SESSIONS = 20
 RATINGS = ("Buy", "Overweight", "Hold", "Underweight", "Sell")
+
+
+def strategy_version():
+    """The strategy file's SHA-256 hash and a link to that exact file; no link for an edit that is not committed."""
+    source = (ROOT / STRATEGY).read_bytes()
+
+    def git(*command):
+        return subprocess.run(["git", "-C", str(ROOT), *command], capture_output=True, check=True).stdout
+
+    commit = git("log", "-1", "--format=%H", "--", STRATEGY).decode().strip()
+    committed = commit and git("show", f"{commit}:{STRATEGY}") == source
+    return {"hash": hashlib.sha256(source).hexdigest(), "commit": commit if committed else None,
+            "url": f"{REPOSITORY}/blob/{commit}/{STRATEGY}" if committed else None}
 
 
 def rounded(value):
@@ -80,7 +99,7 @@ def build(run):
             problems[t.problem] = problems.get(t.problem, 0) + 1
     profit = run.replay.profit.sum() if run.replay else {}
     return rounded({
-        "schema": SCHEMA, "through": f"{run.market.panel.days[-1]:%Y-%m-%d}",
+        "schema": SCHEMA, "strategy": strategy_version(), "through": f"{run.market.panel.days[-1]:%Y-%m-%d}",
         "published": len(run.forecasts), "problems": problems, "open": run.left_out.get("still open", 0),
         "all": {**view(run.replay, run.settled),
                 "models": [{**brief(name, replay), "forecasts": sum(t.forecast.model == name for t in run.forecasts)}

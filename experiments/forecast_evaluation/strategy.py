@@ -2,6 +2,8 @@
 
 The rules are fixed in docs/forecast-evaluation-protocol.md. A row of weights is decided at a session's close, from
 what was public and priced by then, and trades at the next open. A row without changes is NaN: keep the holdings.
+
+Results name this file's SHA-256 hash, so any edit here counts as another version of the strategy.
 """
 
 from collections import defaultdict
@@ -10,7 +12,11 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from backtest.engine import Execution
 from experiments.forecast_evaluation.forecasts import last_session
+
+COSTS = Execution(fee=0.0, slippage=0.0, slippage_bps=10.0, short_fee_apr=0.01, fractional=True)
+BAND = 0.005  # a position within this share of equity of its target is left alone
 
 
 @dataclass(frozen=True)

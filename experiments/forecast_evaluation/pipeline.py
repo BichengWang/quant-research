@@ -16,7 +16,6 @@ from pathlib import Path
 import pandas as pd
 
 from experiments.forecast_evaluation.evaluation import (
-    COSTS,
     Replay,
     Settled,
     replay,
@@ -31,7 +30,7 @@ from experiments.forecast_evaluation.prices import (
     load,
 )
 from experiments.forecast_evaluation.report import build
-from experiments.forecast_evaluation.strategy import ForecastStrategy
+from experiments.forecast_evaluation.strategy import COSTS, ForecastStrategy
 
 
 @dataclass(frozen=True)

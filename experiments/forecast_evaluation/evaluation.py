@@ -12,12 +12,11 @@ from datetime import date
 import numpy as np
 import pandas as pd
 
-from backtest.engine import Execution, Result, benchmark_returns, run
+from backtest.engine import Result, benchmark_returns, run
 from experiments.forecast_evaluation.forecasts import Tradable, end_day, last_session
+from experiments.forecast_evaluation.strategy import BAND, COSTS
 
 MARKET = "SPY"
-COSTS = Execution(fee=0.0, slippage=0.0, slippage_bps=10.0, short_fee_apr=0.01, fractional=True)
-BAND = 0.005  # a position within this share of equity of its target is left alone
 BETA_SESSIONS, MIN_BETA_SESSIONS = 126, 60
 RISK_SESSIONS, MIN_RISK_SESSIONS = 63, 20
 

@@ -27,6 +27,8 @@ The rules were written into a [protocol](../forecast-evaluation-protocol.md) bef
 | Limit | Long plus short at most 100% of equity |
 | Costs | 10 basis points of every traded dollar and 1% a year on shorted stock. Cash earns nothing |
 
+The code is [`strategy.py`](../../experiments/forecast_evaluation/strategy.py). Every result names the version it used: `report.json`, the Evaluation page and the monthly reports from January 2027 give that file's SHA-256 hash and a link to the commit that last changed it. `shasum -a 256 experiments/forecast_evaluation/strategy.py` prints the same hash.
+
 Of 3,424 reports, 442 could not be traded: 188 had a target on the other side of the price from the rating, 147 had no rating, 60 gave no length of time, 46 had a missing or misread price or target, and one was written too late.
 
 ## Results

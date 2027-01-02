@@ -20,7 +20,7 @@ from backtest.validation import (
     probabilistic_sharpe,
     sharpe_interval,
 )
-from experiments.forecast_evaluation.evaluation import COSTS
+from experiments.forecast_evaluation.strategy import COSTS
 
 MIN_CLUSTERS = 5
 MIN_SAMPLE = 20  # fewer forecasts than this get no range
