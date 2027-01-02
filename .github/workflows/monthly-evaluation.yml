@@ -1,0 +1,57 @@
+# On the 1st, records how the forecasts published on altairworld.com did last month: writes the month's report
+# under pages/research/forecast-evaluation/monthly/, commits it to main and publishes the site. A month that
+# already has a report is left as it is. A failed run can be repeated by hand, for any finished month.
+name: Monthly forecast evaluation
+
+on:
+  schedule:
+    - cron: '17 13 1 * *'
+  workflow_dispatch:
+    inputs:
+      month:
+        description: Finished month to report, YYYY-MM (default, last month)
+        default: ''
+
+concurrency:
+  group: monthly-evaluation
+
+permissions:
+  contents: write # commit the report
+  actions: write # start Research Pages: pushes made with this token start no workflows
+
+jobs:
+  report:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Write the month's report
+        env:
+          MONTH: ${{ inputs.month }}
+        run: |
+          # Yahoo or the report archive can be down for a few minutes.
+          for attempt in 1 2 3; do
+            python -m experiments.forecast_evaluation.monthly ${MONTH:+"--month=$MONTH"} && exit 0
+            sleep $((attempt * 120))
+          done
+          exit 1
+      - name: Check links
+        run: python -m unittest discover -s tests/pages -t .
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add pages/research/forecast-evaluation/monthly
+          if git diff --cached --quiet; then
+            echo "The month already has a report."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add the monthly forecast evaluation"
+          git push || { git pull --rebase && git push; }
+          gh workflow run pages.yml --ref main

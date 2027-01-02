@@ -1,6 +1,6 @@
 # Do TradingAgents forecasts beat chance?
 
-**Not so far. None of six measures of the 530 forecasts that had ended by December 31, 2026 differs clearly from chance.** A portfolio that traded every rating made 18.5% after costs from June 1 while SPY lost 3.4%, but it was net short in a falling market: its alpha against SPY has a t-statistic of 1.0, and about 2 is needed to rule out luck. Forecasts come from the AI reports on [altairworld.com/TradingAgents](https://altairworld.com/TradingAgents/). The evaluation runs again every day; the [Evaluation page](https://altairworld.com/evaluation) shows the latest result and its [data file](https://bichengwang.github.io/quant-research/research/forecast-evaluation/latest.json) is public.
+**Not so far. None of six measures of the 532 forecasts that had ended by December 31, 2026 differs clearly from chance.** A portfolio that traded every rating made 18.5% after costs from June 1 while SPY lost 3.4%, but it was net short in a falling market: its alpha against SPY has a t-statistic of 1.0, and about 2 is needed to rule out luck. Forecasts come from the AI reports on [altairworld.com/TradingAgents](https://altairworld.com/TradingAgents/). The evaluation runs again every day; the [Evaluation page](https://altairworld.com/evaluation) shows the latest result and its [data file](https://bichengwang.github.io/quant-research/research/forecast-evaluation/latest.json) is public. On the first of each month a [monthly report](../../pages/research/forecast-evaluation/monthly/index.html) records how the month went.
 
 ## Results
 
@@ -8,12 +8,12 @@ Ended forecasts through December 31, 2026. The range is for the difference from 
 
 | Measure | Forecasts | Result | By chance | 95% range of the difference |
 |---|---:|---:|---:|---:|
-| Return from following the ratings | 313 | 3.4% | 0% | −2.3% to 9.2% |
-| Buy ratings minus sell ratings | 313 | −4.5% | 0% | −17.4% to 8.4% |
-| Ratings on the right side of the market | 313 | 55.0% | 56.1% | −5.8 to 3.4 points |
-| Rank correlation of targets and returns (IC) | 388 | 0.03 | 0 | −0.15 to 0.21 |
-| Price targets reached | 356 | 66.9% | 64.4% | −6.2 to 11.2 points |
-| Target accuracy over assuming no change | 513 | 3.6% | 0% | −7.7% to 14.9% |
+| Return from following the ratings | 315 | 3.4% | 0% | −2.3% to 9.2% |
+| Buy ratings minus sell ratings | 315 | −4.5% | 0% | −17.4% to 8.3% |
+| Ratings on the right side of the market | 315 | 54.9% | 56.1% | −5.7 to 3.4 points |
+| Rank correlation of targets and returns (IC) | 390 | 0.03 | 0 | −0.16 to 0.21 |
+| Price targets reached | 358 | 66.8% | 64.4% | −6.3 to 11.1 points |
+| Target accuracy over assuming no change | 515 | 3.3% | 0% | −8.1% to 14.6% |
 
 The portfolio and three funds from the open of June 1 to the close of December 31, 2026:
 
@@ -44,7 +44,7 @@ The portfolio trades every rating when it was published, including those whose h
 
 ## How ended forecasts are scored
 
-- **When a forecast ends.** At the longest length of time it states: "4-6 weeks" ends after six weeks. It counts once a later session exists. Forecasts that name only an event, such as the next earnings report, are left out.
+- **When a forecast ends.** At the longest length of time it states: "4-6 weeks" ends after six weeks. Forecasts that name only an event, such as the next earnings report, are left out.
 - **Returns against the market.** Each day's return less the stock's beta times SPY's, added up from the first close after the report. Beta uses the 126 sessions before the report and is pulled a third of the way to 1. Sector moves remain.
 - **Right side of the market.** Chance is what the same mix of buys and sells would score without knowing which stocks did better (Pesaran and Timmermann, 1992).
 - **Rank IC.** Targets and later returns are ranked within each analysis date with at least five tickers, per unit of risk.
@@ -62,7 +62,7 @@ The portfolio trades every rating when it was published, including those whose h
 ## Limits
 
 - **Nothing before May 31, 2026.** That is the day the first report was run. Running today's models on earlier dates would not test them: they may already know what happened.
-- **Short forecasts end first.** 2,671 forecasts were still open, mostly those of three months or longer.
+- **Short forecasts end first.** 2,661 forecasts were still open, mostly those of three months or longer.
 - **One market.** The period is seven months in which most of these stocks fell.
 - **Models covered different stocks and dates,** so their results are not a ranking. The [model comparison](altair-tradingagents.md) pairs them on shared calls.
 
@@ -70,6 +70,7 @@ The portfolio trades every rating when it was published, including those whose h
 
 ```bash
 python3 -m experiments.forecast_evaluation.evaluate --output data/forecast-evaluation/latest.json
+python3 -m experiments.forecast_evaluation.monthly --month 2026-11 --output-dir data/forecast-evaluation/monthly
 python3 -m unittest tests.experiments.test_forecast_evaluation
 ```
 
