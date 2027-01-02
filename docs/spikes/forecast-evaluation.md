@@ -31,7 +31,7 @@ The code is [`strategy.py`](../../experiments/forecast_evaluation/strategy.py). 
 
 Of 3,424 reports, 276 could not be traded: 190 had a target on the other side of the price from the rating, 56 gave no length of time, 28 had a misread price or no usable target, one had no rating, and one was written too late.
 
-The public index leaves out the rating, target or horizon of 224 reports. Those are read from the final decision in the report itself and kept in [`report_decisions.json`](../../experiments/forecast_evaluation/report_decisions.json). A report without a price uses the last close it could have seen.
+The public index leaves out the rating, target or horizon of 222 reports. Where the report's own final decision states them, they are read from there and kept in [`report_decisions.json`](../../experiments/forecast_evaluation/report_decisions.json). A report without a price uses the last close it could have seen.
 
 ## Results
 

@@ -44,6 +44,6 @@ Results are amounts, never counts of right and wrong calls.
 
 Made after the first results had been seen. The strategy, `strategy.py`, is unchanged.
 
-- **What was wrong.** The public index leaves out the rating, target or horizon of 224 reports whose final decision states them, mostly from June. Step 1 read only the index, so the strategy skipped them.
+- **What was wrong.** The public index leaves out the rating, target or horizon of 222 reports, mostly from June, and most of those reports state them in their final decision. Step 1 read only the index, so the strategy skipped them.
 - **Change.** Step 1 now reads those fields from the report. A report that gives no price uses the last close on or before its analysis date instead of being skipped.
 - **Effect.** The total return through December 31, 2026 fell from 7.9% to 6.7%, the Sharpe ratio from 2.41 to 2.03, and the t-statistic of alpha from 1.87 to 1.45.
