@@ -63,7 +63,7 @@ def summarize(report, month):
                            **{k: own["lines"][0][k] for k in ("total", "volatility", "sharpe", "drawdown")}})
     closed = sorted((row for row in report["trades"] if row["exit"] and row["exit"][:7] == month), key=lambda row: -row["profit"])
     return {
-        "month": month, "through": report["through"], "published": report["published"], "ended": report["all"]["ended"],
+        "month": month, "strategy": report["strategy"], "through": report["through"], "published": report["published"], "ended": report["all"]["ended"],
         "months": [{"month": m, **{name: returns.get(m) for name, returns in by_month.items()}}
                    for m in (by_month[NAME] if lines else ())],
         "lines": [{k: v for k, v in line.items() if k != "growth"} for line in lines],
@@ -179,8 +179,10 @@ def report_page(summary):
     since = (f"Since its first trade it returned {percent(s['total'])} with {measured(s['volatility'], True)} yearly volatility and a Sharpe ratio of "
              f"{measured(s['sharpe'])}" + (f" (95% range {spanned(s['sharpe_low'], s['sharpe_high'])}). Its alpha against SPY has a t-statistic of "
              f"{measured(s['alpha_t'])}; about 2 is needed to rule out luck." if "alpha_t" in s else ".") if s else "It is too new to measure.")
+    version = summary["strategy"]
     return Report(f"Forecast strategy, {label(month)}", (lead, since), tuple(sections),
-                  (("Data (JSON)", "summary.json"), ("All months", "../index.html"), ("Strategy and method", "../../index.html")),
+                  (("Data (JSON)", "summary.json"), ("All months", "../index.html"), ("Strategy and method", "../../index.html"),
+                   *([(f"Strategy code, SHA-256 {version['hash'][:12]}", version["url"])] if version["url"] else [])),
                   "Monthly report", f"Prices through {summary['through']}. {DISCLAIMER}")
 
 

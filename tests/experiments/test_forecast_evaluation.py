@@ -1,5 +1,6 @@
 """Offline tests for the forecast evaluation, one class per step: forecast, trade, evaluate, report."""
 
+import hashlib
 import json
 import math
 import tempfile
@@ -21,6 +22,7 @@ from experiments.forecast_evaluation.forecasts import (
     parse_index,
 )
 from experiments.forecast_evaluation.prices import build, last_session_day
+from experiments.forecast_evaluation.report import ROOT, STRATEGY, strategy_version
 from experiments.forecast_evaluation.report import build as report
 from experiments.forecast_evaluation.strategy import ForecastStrategy
 from quant_research.market import Bar
@@ -338,6 +340,14 @@ class Report(unittest.TestCase):
         totals = {v["name"]: v["total"] for v in result["all"]["variants"]}
         self.assertGreater(totals["No costs"], account["lines"][0]["total"])
         self.assertLess(totals["Double costs"], account["lines"][0]["total"])
+
+
+    def test_the_hash_and_link_are_those_of_the_strategy_file_used(self):
+        version = strategy_version()
+        self.assertEqual(version["hash"], hashlib.sha256((ROOT / STRATEGY).read_bytes()).hexdigest())
+        if version["commit"]:
+            self.assertEqual(version["url"], f"https://github.com/BichengWang/quant-research/blob/{version['commit']}/{STRATEGY}")
+        self.assertEqual(published()["strategy"], version)
 
 
 class Monthly(unittest.TestCase):
