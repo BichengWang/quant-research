@@ -113,7 +113,7 @@
 </div>
 <p>The code is <a href="https://github.com/BichengWang/quant-research/blob/main/experiments/forecast_evaluation/strategy.py"><code>strategy.py</code></a>. Every result names the version it used: <code>report.json</code>, the Evaluation page and the monthly reports give that file's SHA-256 hash and a link to the commit that last changed it. <code>shasum -a 256 experiments/forecast_evaluation/strategy.py</code> prints the same hash.</p>
 <p>Of 3,424 reports, 276 could not be traded: 190 had a target on the other side of the price from the rating, 56 gave no length of time, 28 had a misread price or no usable target, one had no rating, and one was written too late.</p>
-<p>The public index leaves out the rating, target or horizon of 224 reports. Those are read from the final decision in the report itself and kept in <a href="https://github.com/BichengWang/quant-research/blob/main/experiments/forecast_evaluation/report_decisions.json"><code>report_decisions.json</code></a>. A report without a price uses the last close it could have seen.</p>
+<p>The public index leaves out the rating, target or horizon of 222 reports. Where the report's own final decision states them, they are read from there and kept in <a href="https://github.com/BichengWang/quant-research/blob/main/experiments/forecast_evaluation/report_decisions.json"><code>report_decisions.json</code></a>. A report without a price uses the last close it could have seen.</p>
 <h2 id="results">Results</h2>
 <p>From the open of June 1 to the close of December 31, 2026, 149 sessions:</p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
