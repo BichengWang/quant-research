@@ -1,79 +1,134 @@
-# Do TradingAgents forecasts beat chance?
+# What does trading the TradingAgents forecasts return?
 
-**Not so far. None of six measures of the 532 forecasts that had ended by December 31, 2026 differs clearly from chance.** A portfolio that traded every rating made 18.5% after costs from June 1 while SPY lost 3.4%, but it was net short in a falling market: its alpha against SPY has a t-statistic of 1.0, and about 2 is needed to rule out luck. Forecasts come from the AI reports on [altairworld.com/TradingAgents](https://altairworld.com/TradingAgents/). The evaluation runs again every day; the [Evaluation page](https://altairworld.com/evaluation) shows the latest result and its [data file](https://bichengwang.github.io/quant-research/research/forecast-evaluation/latest.json) is public. On the first of each month a [monthly report](../../pages/research/forecast-evaluation/monthly/index.html) records how the month went.
+**A strategy that trades every published forecast made 7.9% after costs from June 1 to December 31, 2026, with 5.4% yearly volatility and a 2.7% largest drop. SPY lost 3.4%.** Its Sharpe ratio is 2.4, with a 95% range of 0.2 to 4.5. It was almost market-neutral, and its alpha against SPY has a t-statistic of 1.9; about 2 is needed to rule out luck. Shorts made all of the profit and longs lost money. Forecasts come from the AI reports on [altairworld.com/TradingAgents](https://altairworld.com/TradingAgents/). Everything runs again each day after the close: the [Evaluation page](https://altairworld.com/evaluation) shows the latest result, its [data file](https://bichengwang.github.io/quant-research/research/forecast-evaluation/report.json) is public, and a [monthly report](../../pages/research/forecast-evaluation/monthly/index.html) is added on the first.
+
+## Four steps
+
+Each step is one module of [`experiments/forecast_evaluation/`](../../experiments/forecast_evaluation/). It uses only prices and what the step before it hands on.
+
+| Step | Module | Hands on |
+|---|---|---|
+| 1. Forecast | `forecasts.py` | Each report as direction, expected return, horizon and the day it became public |
+| 2. Trade | `strategy.py` | A target weight per stock and session |
+| 3. Evaluate | `evaluation.py` | Daily returns and positions after costs, every trade, and the realized return of each ended forecast |
+| 4. Report | `metrics.py`, `report.py`, `monthly.py` | Statistics, the website's data file and the monthly page |
+
+## Strategy
+
+The rules were written into a [protocol](../forecast-evaluation-protocol.md) before the strategy was run, and nothing was tuned.
+
+| Rule | Definition |
+|---|---|
+| Direction | Long for Buy and Overweight, short for Sell and Underweight, flat for Hold |
+| Size | 5% of equity × min(1, expected return ÷ expected risk). Expected return is ln(target ÷ price). Expected risk is the stock's daily volatility over 63 sessions × √(sessions in the horizon) |
+| Entry | The first open after the report was written |
+| Exit | The next open after the horizon ends, a close reaches the target, or the same model publishes a newer report on the stock |
+| Several models | The average of all models with a live forecast on the stock, Hold counting as zero |
+| Limit | Long plus short at most 100% of equity |
+| Costs | 10 basis points of every traded dollar and 1% a year on shorted stock. Cash earns nothing |
+
+Of 3,424 reports, 442 could not be traded: 188 had a target on the other side of the price from the rating, 147 had no rating, 60 gave no length of time, 46 had a missing or misread price or target, and one was written too late.
 
 ## Results
 
-Ended forecasts through December 31, 2026. The range is for the difference from chance.
+From the open of June 1 to the close of December 31, 2026, 149 sessions:
 
-| Measure | Forecasts | Result | By chance | 95% range of the difference |
+| Investment | Total return | Volatility | Sharpe | Sortino | Largest drop |
+|---|---:|---:|---:|---:|---:|
+| Forecast strategy, after costs | 7.9% | 5.4% | 2.41 | 4.31 | 2.7% |
+| SPY | −3.4% | 17.4% | −0.25 | −0.35 | 11.6% |
+| QQQ | −9.8% | 28.0% | −0.48 | −0.67 | 19.9% |
+| SOXX | −27.6% | 64.1% | −0.53 | −0.73 | 43.4% |
+
+| Strategy statistic | Value |
+|---|---:|
+| Alpha against SPY, a year | 12.6% |
+| t-statistic of alpha | 1.87 |
+| Beta to SPY | −0.08 |
+| Average of the worst 5% of days | −0.7% |
+| Long plus short, average | 37% of equity |
+| Long less short, average | −2% of equity |
+| Traded value a year ÷ equity | 11.9 |
+| Trading costs paid | 0.7% of equity |
+
+It gained in all seven months, from 0.05% in September to 2.8% in October.
+
+### Where the profit came from
+
+| Side | Positions | Profit, share of equity | Mean return per position | Average gain ÷ average loss | Sessions held |
+|---|---:|---:|---:|---:|---:|
+| Long | 98 | −1.7% | −0.4% | 0.64 | 25 |
+| Short | 136 | 9.5% | 6.4% | 1.46 | 18 |
+
+No stock decided it: the largest gain, NBIS, was 1.0% of equity, and the largest loss, POOL, 0.8%.
+
+### One rule changed
+
+| Change | Total return | Volatility | Sharpe | t of alpha |
 |---|---:|---:|---:|---:|
-| Return from following the ratings | 315 | 3.4% | 0% | −2.3% to 9.2% |
-| Buy ratings minus sell ratings | 315 | −4.5% | 0% | −17.4% to 8.3% |
-| Ratings on the right side of the market | 315 | 54.9% | 56.1% | −5.7 to 3.4 points |
-| Rank correlation of targets and returns (IC) | 390 | 0.03 | 0 | −0.16 to 0.21 |
-| Price targets reached | 358 | 66.8% | 64.4% | −6.3 to 11.1 points |
-| Target accuracy over assuming no change | 515 | 3.3% | 0% | −8.1% to 14.6% |
+| The strategy | 7.9% | 5.4% | 2.41 | 1.87 |
+| No costs | 8.8% | 5.4% | 2.68 | 2.07 |
+| Double costs | 7.0% | 5.4% | 2.14 | 1.68 |
+| One session late | 8.7% | 5.0% | 2.87 | 2.01 |
+| Every position at full size | 15.7% | 12.2% | 2.08 | 1.87 |
 
-The portfolio and three funds from the open of June 1 to the close of December 31, 2026:
+Sizing by expected return improved the Sharpe ratio from 2.08 to 2.41, a small gain next to its uncertainty.
 
-| Investment | Total return | Volatility | Sharpe ratio | Largest drop |
+## The forecasts themselves
+
+Forecasts whose full horizon had passed by December 31, 2026:
+
+| Expected return | Forecasts | Mean expected | Mean realized | Against the market |
 |---|---:|---:|---:|---:|
-| Ratings portfolio, after costs | 18.5% | 30.5% | 1.09 | 13.9% |
-| SPY | −3.4% | 17.3% | −0.25 | 11.6% |
-| QQQ | −9.8% | 27.9% | −0.48 | 19.9% |
-| SOXX | −27.6% | 63.9% | −0.53 | 43.4% |
+| Below −10% | 69 | −16.9% | −21.7% | −8.9% |
+| −10% to −5% | 100 | −7.0% | −14.7% | −4.0% |
+| −5% to 0% | 140 | −2.6% | −8.8% | −1.5% |
+| 0% to 5% | 178 | 0.7% | −6.3% | −3.0% |
+| 5% to 10% | 24 | 7.5% | −11.0% | −0.5% |
+| 10% or more | 15 | 12.9% | −7.8% | −3.7% |
 
-- **Most ratings were sells.** On average the portfolio was 36% net short, and its beta to SPY was −1.3 because the stocks it shorted move more than the market.
-- **Buys did not do better than sells.** That gap is what separates picking stocks from being short while prices fall.
+| Statistic | Forecasts | Value | 95% range | t |
+|---|---:|---:|---:|---:|
+| Market-adjusted return in the rating's direction | 315 | 3.4% | −2.3% to 9.2% | 1.41 |
+| Buys' market-adjusted return less sells' | 315 | −4.5% | −17.4% to 8.3% | −0.83 |
+| Rank correlation of expected and realized return (IC) | 390 | 0.03 | −0.16 to 0.21 | 0.34 |
+| Realized return per 1% of expected return | 526 | 0.74% | 0.01% to 1.46% | 2.40 |
+| Forecast error saved against assuming no change | 512 | 3.3% | −8.1% to 14.7% | 0.68 |
 
-## How the portfolio trades
+The most negative forecasts were followed by the largest falls. Positive forecasts were not followed by gains, which is why longs lost money.
 
-It is the book of [the model comparison](altair-tradingagents.md), fed with one rating per stock and date.
+## Definitions
 
-| Step | Rule |
-|---|---|
-| Signal | The side more than half of the models took on a stock and date: long for Buy or Overweight, short for Sell or Underweight. Otherwise no position. The page also shows each model's own book. |
-| Entry | The first market open after the analysis date and after the last of those reports started. |
-| Size | At each open, every position is reset to an equal share of equity, at most 5%. The rest stays in cash. |
-| Exit | At the open after a newer rating closes or flips it, or at the close of its 21st session. |
-| Costs | 10 basis points of every traded dollar. Borrowing stock is free, and cash earns nothing. |
-| Funds | Bought at the portfolio's first open and held. All prices include dividends. |
-
-The portfolio trades every rating when it was published, including those whose horizon is still open. Trading only ended forecasts would use knowledge of which ones have ended.
-
-## How ended forecasts are scored
-
-- **When a forecast ends.** At the longest length of time it states: "4-6 weeks" ends after six weeks. Forecasts that name only an event, such as the next earnings report, are left out.
-- **Returns against the market.** Each day's return less the stock's beta times SPY's, added up from the first close after the report. Beta uses the 126 sessions before the report and is pulled a third of the way to 1. Sector moves remain.
-- **Right side of the market.** Chance is what the same mix of buys and sells would score without knowing which stocks did better (Pesaran and Timmermann, 1992).
-- **Rank IC.** Targets and later returns are ranked within each analysis date with at least five tickers, per unit of risk.
-- **Targets reached.** A daily close after the report meets the target before the forecast ends. Chance is how often a price with no trend and the stock's past volatility would get there. Targets above and below the start weigh the same, so a falling market cannot flatter low ones.
-- **Target accuracy.** One minus the squared target error over the squared price change, per unit of risk. Below zero, assuming no change was closer.
-- **Ranges.** Errors are clustered by ticker and month and read against a t distribution. Fewer than 20 forecasts, five tickers or five months gives no range. Readings are corrected for the number of results tested together (Holm).
-- **Bad data.** A starting price more than 5% from every close in the five sessions up to the report, a target over three times above or below the price, and a report written more than three days after its date are not used.
+- **Against the market.** Each day's return less the stock's beta times SPY's, added up from the first close after the report. Beta uses the 126 sessions before the report and is pulled a third of the way to 1. Sector moves remain.
+- **Rank IC.** Expected and market-adjusted returns are ranked within each analysis date with at least five tickers, per unit of risk.
+- **Forecast error saved.** One minus the squared target error over the squared price change, per unit of risk. Below zero, assuming no change was closer.
+- **When a forecast ends.** At the longest length of time it states: "4-6 weeks" ends after six weeks.
+- **Ranges.** Forecast errors are clustered by ticker and month; fewer than 20 forecasts, five tickers or five months gives no range. The Sharpe range is a block bootstrap of daily returns, and the t-statistic of alpha uses Newey-West errors.
+- **Profit per position.** Daily profit ÷ the day's starting equity, added up. A position's return divides that by its average weight.
+- **Bad data.** A report price more than 5% from every close in the five sessions up to it, or a target over three times above or below the price, counts as misread.
 
 ## Checks
 
-- On random ratings and targets with the real returns, the return, spread, hit-rate and IC tests found skill in 1% to 4% of 400 runs, within the 5% allowed.
-- The chance formula for targets predicted 57% at 12,014 earlier dates on the same stocks; 56% were reached.
-- [`verify.py`](../../experiments/altair_tradingagents/verify.py)'s separate share-and-cash replay matched the portfolio and every model's book on every day.
+- Cutting the price history at 150 dates and recomputing left every earlier target weight unchanged, so no decision used later prices or reports.
+- Profit by stock and by trade adds up to the account's daily returns. Trading runs in the repository's tested shared-cash engine, [`backtest/engine.py`](../../backtest/engine.py).
 
 ## Limits
 
+- **Seven months of one market.** Most of these stocks fell, which suits a book whose profit came from shorts.
+- **Not a blind test.** Simpler books on the same ratings had been run on these months before the rules were fixed.
 - **Nothing before May 31, 2026.** That is the day the first report was run. Running today's models on earlier dates would not test them: they may already know what happened.
-- **Short forecasts end first.** 2,661 forecasts were still open, mostly those of three months or longer.
-- **One market.** The period is seven months in which most of these stocks fell.
+- **Short forecasts end first.** 2,643 forecasts were still open, mostly those of three months or longer. The strategy trades them; the forecast tables leave them out.
 - **Models covered different stocks and dates,** so their results are not a ranking. The [model comparison](altair-tradingagents.md) pairs them on shared calls.
 
 ## Reproduce
 
 ```bash
-python3 -m experiments.forecast_evaluation.evaluate --output data/forecast-evaluation/latest.json
-python3 -m experiments.forecast_evaluation.monthly --month 2026-11 --output-dir data/forecast-evaluation/monthly
-python3 -m unittest tests.experiments.test_forecast_evaluation
+run="uv run --no-project --python 3.13 --with-requirements experiments/forecast_evaluation/requirements.txt python -m"
+$run experiments.forecast_evaluation.pipeline --output data/forecast-evaluation/report.json --steps data/forecast-evaluation/steps
+$run experiments.forecast_evaluation.monthly --month 2026-11 --output-dir data/forecast-evaluation/monthly
+$run unittest tests.experiments.test_forecast_evaluation
 ```
 
-`--end YYYY-MM-DD` sets the last price date. The report index always holds the newest forecasts, and Yahoo revises prices, so a later run moves results slightly.
+`--steps` saves each step's output as CSV, and `--end YYYY-MM-DD` sets the last price date. The report index always holds the newest forecasts, and Yahoo revises prices, so a later run moves results slightly.
 
 The forecasts are AI-generated research published for testing and information only; this study is not financial or investment advice.
