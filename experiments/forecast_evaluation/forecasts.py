@@ -1,22 +1,26 @@
 """Step 1, forecast: read the published forecasts and state each one as something that can be traded.
 
 The TradingAgents index lists every forecast in daily tables: ticker, model, rating, price, target, confidence
-and horizon. `clean` checks them against prices known when they were written. Days are ordinals of `date`.
+and horizon. Some rows lack what their report states, so `complete` reads those reports. `clean` checks them against prices known when they were written. Days are ordinals of `date`.
 """
 
 import bisect
 import calendar
+import html
+import json
 import math
 import re
 import urllib.request
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from html.parser import HTMLParser
+from pathlib import Path
 
 from experiments.altair_tradingagents.study import ALIASES, MAX_LAG, known_after
 
 INDEX = "https://tradingagents-reports-cep.pages.dev/TradingAgents/"
 
+DECISIONS = Path(__file__).with_name("report_decisions.json")  # of reports the index lists incompletely
 COLUMNS = ["Ticker", "Model", "Suggestion", "Current", "Target", "Target uplift", "1Y uplift", "Confidence", "Horizon"]
 RATINGS = ("Buy", "Overweight", "Hold", "Underweight", "Sell")
 CONFIDENCES = ("High", "Medium", "Low")
@@ -29,6 +33,9 @@ PRICE_TOLERANCE = 0.05
 PRICE_SESSIONS = 5
 MAX_TARGET_RATIO = 3  # a target this many times the price, or less, is another figure misread as one
 SIDES = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+
+# A report ends with the portfolio manager's decision, one field per paragraph.
+DECISION = re.compile(r"<p><strong>(Rating|Price Target|Time Horizon)</strong>:\s*(.*?)</p>", re.DOTALL)
 
 DURATION = re.compile(r"(\d+)(?:\s*[-–—]\s*(\d+))?\+?[\s-]*(?:full\s+)?(trading|calendar)?\s*"
                       r"(sessions?|days?|d|weeks?|w|months?|m|quarters?|years?)\b", re.IGNORECASE)
@@ -130,13 +137,13 @@ def parse_horizon(text):
     return longest
 
 
-def parse_index(html):
+def parse_index(page):
     """One forecast per ticker, model and analysis date. Fails if the tables' columns change."""
     def ordinal(digits):
         return date.fromisoformat(f"{digits[:4]}-{digits[4:6]}-{digits[6:]}").toordinal()
 
     parser, forecasts = _Tables(), {}
-    parser.feed(html)
+    parser.feed(page)
     for header, rows in parser.tables:
         if header != COLUMNS:
             continue
@@ -177,11 +184,45 @@ def last_session(days, day, horizon):
 
 # ---------------------------------------------------------------- cleaning
 
-def read(url=INDEX):
-    """Every published forecast, with one name per model."""
-    request = urllib.request.Request(url, headers={"User-Agent": "quant-research-forecast-evaluation/2.0"})
+def _get(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "quant-research-forecast-evaluation/2.1"})
     with urllib.request.urlopen(request, timeout=60) as response:
-        return [replace(f, model=ALIASES.get(f.model, f.model)) for f in parse_index(response.read().decode("utf-8"))]
+        return response.read().decode("utf-8")
+
+
+def parse_decision(page):
+    """Rating, target and horizon text of a report's final decision; None for what it does not state."""
+    _, found, text = page.rpartition('id="portfolio-manager"')
+    stated = {name: " ".join(html.unescape(value).split()) for name, value in DECISION.findall(text)} if found else {}
+    target = re.match(r"\$?([\d,]*\d(?:\.\d+)?)(?![\d.]*%)", stated.get("Price Target", ""))
+    rating = stated.get("Rating", "").title()
+    return [rating if rating in RATINGS else None, float(target[1].replace(",", "")) if target else None, stated.get("Time Horizon")]
+
+
+def complete(forecasts, decision):
+    """Fill what the index leaves out from `decision(url)`. The index repeats the price as the target of such rows."""
+    result = []
+    for f in forecasts:
+        if f.rating and f.target and f.horizon:
+            result.append(f)
+            continue
+        rating, target, horizon = decision(f.url)
+        text = horizon if not f.horizon and horizon else f.horizon_text
+        result.append(replace(f, rating=f.rating or rating, target=target if target or not f.rating else f.target,
+                              horizon_text=text, horizon=f.horizon or parse_horizon(text)))
+    return result
+
+
+def read(url=INDEX):
+    """Every published forecast, with one name per model. Reports in `DECISIONS` are not downloaded again."""
+    saved = json.loads(DECISIONS.read_text(encoding="utf-8"))
+
+    def decision(path):
+        if path not in saved:
+            saved[path] = parse_decision(_get(url + path))
+        return saved[path]
+
+    return [replace(f, model=ALIASES.get(f.model, f.model)) for f in complete(parse_index(_get(url)), decision)]
 
 
 def clean(forecasts, closes):
@@ -200,7 +241,9 @@ def clean(forecasts, closes):
         factor = math.prod(ratio for when, ratio in stock.splits if when > f.day) if stock else 1
         price = f.price / factor if f.price else None
         recent = stock.closes[max(0, base - PRICE_SESSIONS + 1): base + 1] if base >= 0 else []
-        if price and not any(abs(price / close - 1) <= PRICE_TOLERANCE for close in recent):
+        if f.price is None and recent:
+            price = recent[-1]  # no price stated: the last close it could have seen
+        elif price and not any(abs(price / close - 1) <= PRICE_TOLERANCE for close in recent):
             price = None
         target = f.target / factor if price and f.target else None
         if target and abs(math.log(target / price)) >= math.log(MAX_TARGET_RATIO):
@@ -208,8 +251,19 @@ def clean(forecasts, closes):
         side = SIDES.get(f.rating, 0)
         problem = ("written late" if f.made - f.day > MAX_LAG.days else "no market price" if not recent
                    else "no rating" if f.rating is None else "no stated length of time" if f.horizon is None
-                   else "price missing or misread" if price is None else None if not side
+                   else "price misread" if price is None else None if not side
                    else "target missing or misread" if target is None
                    else "target against the rating" if side * (target - price) <= 0 else None)
         result.append(Tradable(f, after, side, price, target, problem))
     return sorted(result, key=lambda t: (t.after, t.forecast.day, t.forecast.ticker, t.forecast.model))
+
+
+def save_decisions(url=INDEX):
+    """Save the decisions of all reports the index lists incompletely."""
+    saved = {}
+    complete(parse_index(_get(url)), lambda path: saved.setdefault(path, parse_decision(_get(url + path))))
+    DECISIONS.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(saved.items())) + "\n}\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    save_decisions()

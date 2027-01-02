@@ -69,7 +69,7 @@ def summarize(report, month):
                    for m in (by_month[NAME] if lines else ())],
         "lines": [{k: v for k, v in line.items() if k != "growth"} for line in lines],
         "statistics": book["statistics"] if book else None, "trades": book["trades"] if book else [],
-        "profit_groups": book["groups"] if book else [], "forecast_groups": report["all"]["groups"],
+        "exposure": book["months"] if book else [], "profit_groups": book["groups"] if book else [], "forecast_groups": report["all"]["groups"],
         "forecasts": report["all"]["forecasts"], "expected": report["all"]["expected"], "variants": report["all"]["variants"],
         "models": sorted(models, key=lambda m: -m["total"]), "closed": len(closed),
         "best": [row for row in closed[:LISTED] if row["profit"] > 0],
@@ -135,6 +135,12 @@ def strategy_sections(summary):
             Column("payoff", "Gain ÷ loss", "ratio", "Average profit of profitable positions ÷ average loss of the others"),
             Column("profit_factor", "Profit factor", "ratio", "Total gains ÷ total losses"),
             Column("sessions", "Sessions held", "ratio", "Average sessions from entry to exit")), summary["trades"])),
+        Section("Money at work by month", ("The strategy invests only where a forecast is live, so its swings grow with the number of stocks covered.",), Table((
+            Column("month", "Month", definition="Calendar month"), Column("return", "Return", "signed_percent", "Return in the month, after costs"), VOLATILITY,
+            Column("gross", "Invested", "percent", "Long plus short positions ÷ equity, average of daily closes"),
+            Column("net", "Long less short", "signed_percent", "Long less short positions ÷ equity, average of daily closes"),
+            Column("positions", "Stocks held", "ratio", "Average number of stocks held at the close")),
+            [{**row, "month": label(row["month"])} for row in summary["exposure"]])),
         Section("Profit by ticker group", (GROUP_NOTE,), Table((
             GROUP, Column("tickers", "Tickers", "int", "Different tickers in the row"),
             Column("trades", "Positions", "int", "From the first share to the last one"),

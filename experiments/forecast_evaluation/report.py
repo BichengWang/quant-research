@@ -57,7 +57,7 @@ def account(replay):
             "lines": [{"name": name, "growth": [1.0, *np.cumprod(1 + returns.to_numpy())], **metrics.line(returns)}
                       for name, returns in lines.items()],
             "statistics": metrics.account(replay), "trades": metrics.trade_statistics(replay.trades),
-            "groups": metrics.group_profit(replay)}
+            "groups": metrics.group_profit(replay), "months": metrics.by_month(replay)}
 
 
 def view(replay, settled):

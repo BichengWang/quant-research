@@ -19,7 +19,7 @@
         <p class="kicker">Study</p>
         <h1>What does trading the TradingAgents forecasts return?</h1>
       </header>
-<p><strong>A strategy that trades every published forecast made 7.9% after costs from June 1 to December 31, 2026, with 5.4% yearly volatility and a 2.7% largest drop. SPY lost 3.4%.</strong> Its Sharpe ratio is 2.4, with a 95% range of 0.2 to 4.5. It was almost market-neutral, and its alpha against SPY has a t-statistic of 1.9; about 2 is needed to rule out luck. Shorts made all of the profit and longs lost money. Forecasts come from the AI reports on <a href="https://altairworld.com/TradingAgents/">altairworld.com/TradingAgents</a>. Everything runs again each day after the close: the <a href="https://altairworld.com/evaluation">Evaluation page</a> shows the latest result, its <a href="https://bichengwang.github.io/quant-research/research/forecast-evaluation/report.json">data file</a> is public, and a <a href="monthly/index.html">monthly report</a> is added on the first.</p>
+<p><strong>A strategy that trades every published forecast made 6.7% after costs from June 1 to December 31, 2026, with 5.5% yearly volatility and a 2.7% largest drop. SPY lost 3.4%.</strong> That is not yet clearly more than luck: its Sharpe ratio is 2.0 with a 95% range of −0.5 to 4.3, and its alpha against SPY has a t-statistic of 1.4, where about 2 is needed. Shorts made all of the profit and longs lost money. Forecasts come from the AI reports on <a href="https://altairworld.com/TradingAgents/">altairworld.com/TradingAgents</a>. Everything runs again each day after the close: the <a href="https://altairworld.com/evaluation">Evaluation page</a> shows the latest result, its <a href="https://bichengwang.github.io/quant-research/research/forecast-evaluation/report.json">data file</a> is public, and a <a href="monthly/index.html">monthly report</a> is added on the first.</p>
       <nav aria-label="On this page">
         <strong>On this page</strong>
         <ul>
@@ -29,6 +29,7 @@
           <li><a href="#the-forecasts-themselves">The forecasts themselves</a></li>
           <li><a href="#definitions">Definitions</a></li>
           <li><a href="#checks">Checks</a></li>
+          <li><a href="#correction">Correction</a></li>
           <li><a href="#limits">Limits</a></li>
           <li><a href="#reproduce">Reproduce</a></li>
         </ul>
@@ -111,7 +112,8 @@
 </table>
 </div>
 <p>The code is <a href="https://github.com/BichengWang/quant-research/blob/main/experiments/forecast_evaluation/strategy.py"><code>strategy.py</code></a>. Every result names the version it used: <code>report.json</code>, the Evaluation page and the monthly reports give that file's SHA-256 hash and a link to the commit that last changed it. <code>shasum -a 256 experiments/forecast_evaluation/strategy.py</code> prints the same hash.</p>
-<p>Of 3,424 reports, 442 could not be traded: 188 had a target on the other side of the price from the rating, 147 had no rating, 60 gave no length of time, 46 had a missing or misread price or target, and one was written too late.</p>
+<p>Of 3,424 reports, 276 could not be traded: 190 had a target on the other side of the price from the rating, 56 gave no length of time, 28 had a misread price or no usable target, one had no rating, and one was written too late.</p>
+<p>The public index leaves out the rating, target or horizon of 224 reports. Those are read from the final decision in the report itself and kept in <a href="https://github.com/BichengWang/quant-research/blob/main/experiments/forecast_evaluation/report_decisions.json"><code>report_decisions.json</code></a>. A report without a price uses the last close it could have seen.</p>
 <h2 id="results">Results</h2>
 <p>From the open of June 1 to the close of December 31, 2026, 149 sessions:</p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
@@ -129,10 +131,10 @@
 <tbody>
 <tr>
 <td>Forecast strategy, after costs</td>
-<td style="text-align:right">7.9%</td>
-<td style="text-align:right">5.4%</td>
-<td style="text-align:right">2.41</td>
-<td style="text-align:right">4.31</td>
+<td style="text-align:right">6.7%</td>
+<td style="text-align:right">5.5%</td>
+<td style="text-align:right">2.03</td>
+<td style="text-align:right">3.70</td>
 <td style="text-align:right">2.7%</td>
 </tr>
 <tr>
@@ -173,31 +175,31 @@
 <tbody>
 <tr>
 <td>Alpha against SPY, a year</td>
-<td style="text-align:right">12.6%</td>
+<td style="text-align:right">11.1%</td>
 </tr>
 <tr>
 <td>t-statistic of alpha</td>
-<td style="text-align:right">1.87</td>
+<td style="text-align:right">1.45</td>
 </tr>
 <tr>
 <td>Beta to SPY</td>
-<td style="text-align:right">−0.08</td>
+<td style="text-align:right">0.00</td>
 </tr>
 <tr>
 <td>Average of the worst 5% of days</td>
-<td style="text-align:right">−0.7%</td>
+<td style="text-align:right">−0.6%</td>
 </tr>
 <tr>
 <td>Long plus short, average</td>
-<td style="text-align:right">37% of equity</td>
+<td style="text-align:right">43% of equity</td>
 </tr>
 <tr>
 <td>Long less short, average</td>
-<td style="text-align:right">−2% of equity</td>
+<td style="text-align:right">4% of equity</td>
 </tr>
 <tr>
 <td>Traded value a year ÷ equity</td>
-<td style="text-align:right">11.9</td>
+<td style="text-align:right">12.0</td>
 </tr>
 <tr>
 <td>Trading costs paid</td>
@@ -206,7 +208,73 @@
 </tbody>
 </table>
 </div>
-<p>It gained in all seven months, from 0.05% in September to 2.8% in October.</p>
+<p>It gained in five of seven months.</p>
+<h3>Money at work by month</h3>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Month</th>
+<th style="text-align:right" scope="col">Return</th>
+<th style="text-align:right" scope="col">Volatility</th>
+<th style="text-align:right" scope="col">Invested, long plus short</th>
+<th style="text-align:right" scope="col">Stocks held</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>June</td>
+<td style="text-align:right">−1.8%</td>
+<td style="text-align:right">3.2%</td>
+<td style="text-align:right">24%</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td>July</td>
+<td style="text-align:right">2.4%</td>
+<td style="text-align:right">3.8%</td>
+<td style="text-align:right">21%</td>
+<td style="text-align:right">21</td>
+</tr>
+<tr>
+<td>August</td>
+<td style="text-align:right">0.5%</td>
+<td style="text-align:right">2.4%</td>
+<td style="text-align:right">19%</td>
+<td style="text-align:right">20</td>
+</tr>
+<tr>
+<td>September</td>
+<td style="text-align:right">−0.5%</td>
+<td style="text-align:right">3.0%</td>
+<td style="text-align:right">21%</td>
+<td style="text-align:right">22</td>
+</tr>
+<tr>
+<td>October</td>
+<td style="text-align:right">3.2%</td>
+<td style="text-align:right">7.5%</td>
+<td style="text-align:right">70%</td>
+<td style="text-align:right">60</td>
+</tr>
+<tr>
+<td>November</td>
+<td style="text-align:right">0.8%</td>
+<td style="text-align:right">9.0%</td>
+<td style="text-align:right">72%</td>
+<td style="text-align:right">59</td>
+</tr>
+<tr>
+<td>December</td>
+<td style="text-align:right">2.0%</td>
+<td style="text-align:right">5.6%</td>
+<td style="text-align:right">74%</td>
+<td style="text-align:right">64</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The line is flatter until late September because less was invested, not because the forecasts were steadier. Most reports in July and August covered 14 tickers; from September 28 they covered about 60. More stocks at up to 5% each puts more money at work, so gains and losses grow with it. Most of the evidence therefore comes from the last three months.</p>
 <h3>Where the profit came from</h3>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
 <table>
@@ -223,24 +291,24 @@
 <tbody>
 <tr>
 <td>Long</td>
-<td style="text-align:right">98</td>
-<td style="text-align:right">−1.7%</td>
-<td style="text-align:right">−0.4%</td>
-<td style="text-align:right">0.64</td>
-<td style="text-align:right">25</td>
+<td style="text-align:right">103</td>
+<td style="text-align:right">−1.9%</td>
+<td style="text-align:right">−0.5%</td>
+<td style="text-align:right">0.69</td>
+<td style="text-align:right">30</td>
 </tr>
 <tr>
 <td>Short</td>
-<td style="text-align:right">136</td>
-<td style="text-align:right">9.5%</td>
-<td style="text-align:right">6.4%</td>
-<td style="text-align:right">1.46</td>
-<td style="text-align:right">18</td>
+<td style="text-align:right">135</td>
+<td style="text-align:right">8.5%</td>
+<td style="text-align:right">6.3%</td>
+<td style="text-align:right">1.52</td>
+<td style="text-align:right">19</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>No stock decided it: the largest gain, NBIS, was 1.0% of equity, and the largest loss, POOL, 0.8%.</p>
+<p>No stock decided it: the largest gain, ARM, was 1.0% of equity, and the largest loss, POOL, 0.8%.</p>
 <h3>Profit by ticker group</h3>
 <p>Each ticker is in one group, so the groups add up to the whole strategy. The lists are in <a href="https://github.com/BichengWang/quant-research/blob/main/experiments/forecast_evaluation/metrics.py"><code>metrics.py</code></a>; &quot;Other&quot; is every ticker not listed.</p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
@@ -261,67 +329,67 @@
 <tr>
 <td>Index</td>
 <td style="text-align:right">4</td>
-<td style="text-align:right">20</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">0.5%</td>
+<td style="text-align:right">0.2%</td>
 <td style="text-align:right">0.4%</td>
-<td style="text-align:right">0.1%</td>
-<td style="text-align:right">0.4%</td>
-<td style="text-align:right">1.31</td>
-<td style="text-align:right">1.46</td>
+<td style="text-align:right">1.53</td>
+<td style="text-align:right">1.76</td>
 </tr>
 <tr>
 <td>AI</td>
 <td style="text-align:right">20</td>
-<td style="text-align:right">88</td>
-<td style="text-align:right">6.1%</td>
-<td style="text-align:right">−0.4%</td>
-<td style="text-align:right">6.4%</td>
-<td style="text-align:right">2.06</td>
-<td style="text-align:right">1.97</td>
+<td style="text-align:right">90</td>
+<td style="text-align:right">5.1%</td>
+<td style="text-align:right">−0.2%</td>
+<td style="text-align:right">5.3%</td>
+<td style="text-align:right">1.91</td>
+<td style="text-align:right">1.61</td>
 </tr>
 <tr>
 <td>Big</td>
 <td style="text-align:right">8</td>
-<td style="text-align:right">33</td>
-<td style="text-align:right">0.6%</td>
-<td style="text-align:right">0.4%</td>
-<td style="text-align:right">0.2%</td>
-<td style="text-align:right">0.90</td>
-<td style="text-align:right">0.65</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">−0.3%</td>
+<td style="text-align:right">−0.4%</td>
+<td style="text-align:right">0.1%</td>
+<td style="text-align:right">−0.35</td>
+<td style="text-align:right">−0.21</td>
 </tr>
 <tr>
 <td>Alpha</td>
 <td style="text-align:right">8</td>
-<td style="text-align:right">27</td>
+<td style="text-align:right">26</td>
 <td style="text-align:right">0.4%</td>
-<td style="text-align:right">−0.2%</td>
+<td style="text-align:right">−0.1%</td>
 <td style="text-align:right">0.5%</td>
-<td style="text-align:right">0.39</td>
-<td style="text-align:right">0.46</td>
+<td style="text-align:right">0.40</td>
+<td style="text-align:right">0.49</td>
 </tr>
 <tr>
 <td>Candidates</td>
 <td style="text-align:right">20</td>
 <td style="text-align:right">40</td>
 <td style="text-align:right">0.5%</td>
-<td style="text-align:right">−0.2%</td>
+<td style="text-align:right">−0.1%</td>
 <td style="text-align:right">0.6%</td>
-<td style="text-align:right">0.49</td>
-<td style="text-align:right">0.30</td>
+<td style="text-align:right">0.58</td>
+<td style="text-align:right">0.40</td>
 </tr>
 <tr>
 <td>Other</td>
-<td style="text-align:right">15</td>
-<td style="text-align:right">26</td>
-<td style="text-align:right">−0.2%</td>
-<td style="text-align:right">−1.5%</td>
-<td style="text-align:right">1.3%</td>
-<td style="text-align:right">−0.10</td>
-<td style="text-align:right">−0.04</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0.4%</td>
+<td style="text-align:right">−1.2%</td>
+<td style="text-align:right">1.6%</td>
+<td style="text-align:right">0.25</td>
+<td style="text-align:right">0.27</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>AI stocks made 6.1 of the 7.8 points of profit, all of it from shorts.</p>
+<p>AI stocks made 5.1 of the 6.7 points of profit, all of it from shorts.</p>
 <h3>One rule changed</h3>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
 <table>
@@ -337,43 +405,43 @@
 <tbody>
 <tr>
 <td>The strategy</td>
-<td style="text-align:right">7.9%</td>
-<td style="text-align:right">5.4%</td>
-<td style="text-align:right">2.41</td>
-<td style="text-align:right">1.87</td>
+<td style="text-align:right">6.7%</td>
+<td style="text-align:right">5.5%</td>
+<td style="text-align:right">2.03</td>
+<td style="text-align:right">1.45</td>
 </tr>
 <tr>
 <td>No costs</td>
-<td style="text-align:right">8.8%</td>
+<td style="text-align:right">7.5%</td>
 <td style="text-align:right">5.4%</td>
-<td style="text-align:right">2.68</td>
-<td style="text-align:right">2.07</td>
+<td style="text-align:right">2.29</td>
+<td style="text-align:right">1.62</td>
 </tr>
 <tr>
 <td>Double costs</td>
-<td style="text-align:right">7.0%</td>
-<td style="text-align:right">5.4%</td>
-<td style="text-align:right">2.14</td>
-<td style="text-align:right">1.68</td>
+<td style="text-align:right">5.9%</td>
+<td style="text-align:right">5.5%</td>
+<td style="text-align:right">1.80</td>
+<td style="text-align:right">1.30</td>
 </tr>
 <tr>
 <td>One session late</td>
-<td style="text-align:right">8.7%</td>
-<td style="text-align:right">5.0%</td>
-<td style="text-align:right">2.87</td>
-<td style="text-align:right">2.01</td>
+<td style="text-align:right">6.9%</td>
+<td style="text-align:right">5.1%</td>
+<td style="text-align:right">2.23</td>
+<td style="text-align:right">1.52</td>
 </tr>
 <tr>
 <td>Every position at full size</td>
-<td style="text-align:right">15.7%</td>
-<td style="text-align:right">12.2%</td>
-<td style="text-align:right">2.08</td>
-<td style="text-align:right">1.87</td>
+<td style="text-align:right">16.3%</td>
+<td style="text-align:right">12.3%</td>
+<td style="text-align:right">2.14</td>
+<td style="text-align:right">1.66</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Sizing by expected return improved the Sharpe ratio from 2.08 to 2.41, a small gain next to its uncertainty.</p>
+<p>Sizing by expected return has not helped so far: full-size positions had a slightly higher Sharpe ratio, a small gap next to its uncertainty.</p>
 <h2 id="the-forecasts-themselves">The forecasts themselves</h2>
 <p>Forecasts whose full horizon had passed by December 31, 2026:</p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
@@ -390,45 +458,45 @@
 <tbody>
 <tr>
 <td>Below −10%</td>
-<td style="text-align:right">69</td>
-<td style="text-align:right">−16.9%</td>
-<td style="text-align:right">−21.7%</td>
+<td style="text-align:right">94</td>
+<td style="text-align:right">−17.4%</td>
+<td style="text-align:right">−24.0%</td>
 <td style="text-align:right">−8.9%</td>
 </tr>
 <tr>
 <td>−10% to −5%</td>
-<td style="text-align:right">100</td>
-<td style="text-align:right">−7.0%</td>
-<td style="text-align:right">−14.7%</td>
-<td style="text-align:right">−4.0%</td>
+<td style="text-align:right">115</td>
+<td style="text-align:right">−7.1%</td>
+<td style="text-align:right">−16.9%</td>
+<td style="text-align:right">−5.5%</td>
 </tr>
 <tr>
 <td>−5% to 0%</td>
-<td style="text-align:right">140</td>
-<td style="text-align:right">−2.6%</td>
+<td style="text-align:right">149</td>
+<td style="text-align:right">−2.5%</td>
 <td style="text-align:right">−8.8%</td>
-<td style="text-align:right">−1.5%</td>
+<td style="text-align:right">−1.3%</td>
 </tr>
 <tr>
 <td>0% to 5%</td>
-<td style="text-align:right">178</td>
-<td style="text-align:right">0.7%</td>
-<td style="text-align:right">−6.3%</td>
-<td style="text-align:right">−3.0%</td>
+<td style="text-align:right">198</td>
+<td style="text-align:right">0.9%</td>
+<td style="text-align:right">−7.0%</td>
+<td style="text-align:right">−2.8%</td>
 </tr>
 <tr>
 <td>5% to 10%</td>
-<td style="text-align:right">24</td>
-<td style="text-align:right">7.5%</td>
-<td style="text-align:right">−11.0%</td>
-<td style="text-align:right">−0.5%</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">7.4%</td>
+<td style="text-align:right">−13.0%</td>
+<td style="text-align:right">−2.9%</td>
 </tr>
 <tr>
 <td>10% or more</td>
-<td style="text-align:right">15</td>
-<td style="text-align:right">12.9%</td>
-<td style="text-align:right">−7.8%</td>
-<td style="text-align:right">−3.7%</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">16.3%</td>
+<td style="text-align:right">−16.4%</td>
+<td style="text-align:right">−7.9%</td>
 </tr>
 </tbody>
 </table>
@@ -447,43 +515,43 @@
 <tbody>
 <tr>
 <td>Market-adjusted return in the rating's direction</td>
-<td style="text-align:right">315</td>
-<td style="text-align:right">3.4%</td>
-<td style="text-align:right">−2.3% to 9.2%</td>
-<td style="text-align:right">1.41</td>
+<td style="text-align:right">345</td>
+<td style="text-align:right">4.3%</td>
+<td style="text-align:right">−2.5% to 11.2%</td>
+<td style="text-align:right">1.49</td>
 </tr>
 <tr>
 <td>Buys' market-adjusted return less sells'</td>
-<td style="text-align:right">315</td>
-<td style="text-align:right">−4.5%</td>
-<td style="text-align:right">−17.4% to 8.3%</td>
-<td style="text-align:right">−0.83</td>
+<td style="text-align:right">345</td>
+<td style="text-align:right">−4.3%</td>
+<td style="text-align:right">−17.5% to 8.9%</td>
+<td style="text-align:right">−0.77</td>
 </tr>
 <tr>
 <td>Rank correlation of expected and realized return (IC)</td>
-<td style="text-align:right">390</td>
-<td style="text-align:right">0.03</td>
-<td style="text-align:right">−0.16 to 0.21</td>
-<td style="text-align:right">0.34</td>
+<td style="text-align:right">479</td>
+<td style="text-align:right">−0.00</td>
+<td style="text-align:right">−0.17 to 0.16</td>
+<td style="text-align:right">−0.03</td>
 </tr>
 <tr>
 <td>Realized return per 1% of expected return</td>
-<td style="text-align:right">526</td>
-<td style="text-align:right">0.74%</td>
-<td style="text-align:right">0.01% to 1.46%</td>
-<td style="text-align:right">2.40</td>
+<td style="text-align:right">618</td>
+<td style="text-align:right">0.58%</td>
+<td style="text-align:right">−0.01% to 1.17%</td>
+<td style="text-align:right">2.33</td>
 </tr>
 <tr>
 <td>Forecast error saved against assuming no change</td>
-<td style="text-align:right">512</td>
-<td style="text-align:right">3.3%</td>
-<td style="text-align:right">−8.1% to 14.7%</td>
-<td style="text-align:right">0.68</td>
+<td style="text-align:right">603</td>
+<td style="text-align:right">−0.2%</td>
+<td style="text-align:right">−12.7% to 12.3%</td>
+<td style="text-align:right">−0.04</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The most negative forecasts were followed by the largest falls. Positive forecasts were not followed by gains, which is why longs lost money.</p>
+<p>The most negative forecasts were followed by the largest falls, but the most positive ones were followed by falls too, which is why longs lost money.</p>
 <h3>Forecasts by ticker group</h3>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
 <table>
@@ -501,57 +569,57 @@
 <tbody>
 <tr>
 <td>Index</td>
-<td style="text-align:right">173</td>
+<td style="text-align:right">185</td>
 <td style="text-align:right">−1.6%</td>
-<td style="text-align:right">−6.6%</td>
-<td style="text-align:right">−0.6%</td>
+<td style="text-align:right">−7.5%</td>
+<td style="text-align:right">−0.3%</td>
 <td style="text-align:right">—</td>
-<td style="text-align:right">5.0%</td>
+<td style="text-align:right">4.6%</td>
 </tr>
 <tr>
 <td>AI</td>
-<td style="text-align:right">123</td>
-<td style="text-align:right">−4.9%</td>
-<td style="text-align:right">−26.6%</td>
-<td style="text-align:right">8.0%</td>
-<td style="text-align:right">1.09</td>
-<td style="text-align:right">17.5%</td>
+<td style="text-align:right">159</td>
+<td style="text-align:right">−5.6%</td>
+<td style="text-align:right">−29.8%</td>
+<td style="text-align:right">9.9%</td>
+<td style="text-align:right">1.31</td>
+<td style="text-align:right">15.8%</td>
 </tr>
 <tr>
 <td>Big</td>
-<td style="text-align:right">79</td>
-<td style="text-align:right">−1.3%</td>
-<td style="text-align:right">2.8%</td>
-<td style="text-align:right">−1.5%</td>
-<td style="text-align:right">−0.58</td>
-<td style="text-align:right">−5.6%</td>
+<td style="text-align:right">95</td>
+<td style="text-align:right">−0.3%</td>
+<td style="text-align:right">1.4%</td>
+<td style="text-align:right">−1.6%</td>
+<td style="text-align:right">−0.67</td>
+<td style="text-align:right">−12.5%</td>
 </tr>
 <tr>
 <td>Alpha</td>
-<td style="text-align:right">29</td>
-<td style="text-align:right">−1.9%</td>
-<td style="text-align:right">−14.9%</td>
-<td style="text-align:right">3.0%</td>
+<td style="text-align:right">33</td>
+<td style="text-align:right">0.1%</td>
+<td style="text-align:right">−16.3%</td>
+<td style="text-align:right">2.1%</td>
 <td style="text-align:right">—</td>
-<td style="text-align:right">15.5%</td>
+<td style="text-align:right">9.2%</td>
 </tr>
 <tr>
 <td>Candidates</td>
-<td style="text-align:right">49</td>
-<td style="text-align:right">−2.1%</td>
-<td style="text-align:right">−2.4%</td>
-<td style="text-align:right">0.6%</td>
+<td style="text-align:right">57</td>
+<td style="text-align:right">−0.4%</td>
+<td style="text-align:right">−5.4%</td>
+<td style="text-align:right">0.9%</td>
 <td style="text-align:right">—</td>
-<td style="text-align:right">−56.2%</td>
+<td style="text-align:right">−63.2%</td>
 </tr>
 <tr>
 <td>Other</td>
-<td style="text-align:right">73</td>
+<td style="text-align:right">89</td>
 <td style="text-align:right">−8.0%</td>
-<td style="text-align:right">−13.1%</td>
-<td style="text-align:right">5.3%</td>
-<td style="text-align:right">1.05</td>
-<td style="text-align:right">10.0%</td>
+<td style="text-align:right">−10.8%</td>
+<td style="text-align:right">4.9%</td>
+<td style="text-align:right">1.00</td>
+<td style="text-align:right">1.1%</td>
 </tr>
 </tbody>
 </table>
@@ -572,12 +640,14 @@
 <li>Cutting the price history at 150 dates and recomputing left every earlier target weight unchanged, so no decision used later prices or reports.</li>
 <li>Profit by stock and by trade adds up to the account's daily returns. Trading runs in the repository's tested shared-cash engine, <a href="https://github.com/BichengWang/quant-research/blob/main/backtest/engine.py"><code>backtest/engine.py</code></a>.</li>
 </ul>
+<h2 id="correction">Correction</h2>
+<p>Until January 2, 2027 this study used only the public index and dropped the reports it lists incompletely, mostly from June. It gave a return of 7.9%, a Sharpe ratio of 2.41 and an alpha t-statistic of 1.87. The strategy itself did not change.</p>
 <h2 id="limits">Limits</h2>
 <ul>
 <li><strong>Seven months of one market.</strong> Most of these stocks fell, which suits a book whose profit came from shorts.</li>
 <li><strong>Not a blind test.</strong> Simpler books on the same ratings had been run on these months before the rules were fixed.</li>
 <li><strong>Nothing before May 31, 2026.</strong> That is the day the first report was run. Running today's models on earlier dates would not test them: they may already know what happened.</li>
-<li><strong>Short forecasts end first.</strong> 2,643 forecasts were still open, mostly those of three months or longer. The strategy trades them; the forecast tables leave them out.</li>
+<li><strong>Short forecasts end first.</strong> 2,719 forecasts were still open, mostly those of three months or longer. The strategy trades them; the forecast tables leave them out.</li>
 <li><strong>Models covered different stocks and dates,</strong> so their results are not a ranking. The <a href="../altair-tradingagents/index.html">model comparison</a> pairs them on shared calls.</li>
 </ul>
 <h2 id="reproduce">Reproduce</h2>
