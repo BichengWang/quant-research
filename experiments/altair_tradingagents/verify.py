@@ -53,10 +53,11 @@ def simulate(calls, bars, cap=None, delay=0, hold=S.HOLD_DAYS, benchmark=S.BENCH
     universe = [t for t in prices if t != benchmark]
     floor = round(1 / cap) if cap else 1
     schedule = defaultdict(list)  # ticker -> [(entry day index, side)] in call order
-    for call in sorted(calls, key=lambda c: (c.after, c.day)):
-        entry = bisect.bisect_right(days[call.ticker], call.after) + delay
-        if entry < len(days[call.ticker]):
-            schedule[call.ticker].append((entry, call.side))
+    # Two reports can come into force at one open; the later analysis date wins.
+    for entry, _, ticker, side in sorted((bisect.bisect_right(days[c.ticker], c.after) + delay, c.day, c.ticker, c.side)
+                                         for c in calls):
+        if entry < len(days[ticker]):
+            schedule[ticker].append((entry, side))
     cash, shares, opened, entries_held = 1.0, {}, {}, {}
     last_close, rows, trades, traded = {}, [], [], 0.0
 

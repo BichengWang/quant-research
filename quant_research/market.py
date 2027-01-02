@@ -61,8 +61,8 @@ def save_csv(path: Path, bars: list[Bar]) -> None:
         writer.writerows((b.day, b.open, b.close, b.adjusted_close, b.dividend) for b in bars)
 
 
-def yahoo_chart(symbol: str, start: date, end: date) -> dict:
-    """Return Yahoo's raw daily chart result (quotes, adjusted closes, dividends) through `end`."""
+def yahoo_chart(symbol: str, start: date, end: date, events: str = "div") -> dict:
+    """Return Yahoo's raw daily chart result (quotes, adjusted closes and `events`) through `end`."""
     if start > end:
         raise ValueError("start must not be after end")
     eastern = ZoneInfo("America/New_York")
@@ -70,7 +70,7 @@ def yahoo_chart(symbol: str, start: date, end: date) -> dict:
         "period1": int(datetime.combine(start, time.min, eastern).timestamp()),
         "period2": int(datetime.combine(end + timedelta(days=1), time.min, eastern).timestamp()),
         "interval": "1d",
-        "events": "div",
+        "events": events,
     })
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(ticker(symbol), safe='')}?{query}"
     with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as response:
@@ -82,7 +82,11 @@ def yahoo_chart(symbol: str, start: date, end: date) -> dict:
 
 def fetch_yahoo(symbol: str, start: date, end: date) -> list[Bar]:
     """Fetch daily US equity bars with an inclusive end date and ex-date dividends."""
-    result = yahoo_chart(symbol, start, end)
+    return chart_bars(symbol, yahoo_chart(symbol, start, end), start, end)
+
+
+def chart_bars(symbol: str, result: dict, start: date, end: date) -> list[Bar]:
+    """The complete daily bars of a `yahoo_chart` result."""
     exchange = ZoneInfo(result["meta"]["exchangeTimezoneName"])
 
     def trading_day(timestamp):

@@ -224,3 +224,6 @@ __marimo__/
 
 # Local copies of vendor-supplied bars
 /data/
+
+# Written by the Research Pages workflow on every deploy
+/pages/research/forecast-evaluation/latest.json
