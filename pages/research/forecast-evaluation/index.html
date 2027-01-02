@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Do TradingAgents forecasts beat chance? · Quant Research</title>
+  <title>What does trading the TradingAgents forecasts return? · Quant Research</title>
   <link rel="stylesheet" href="../../style.css">
 </head>
 <body>
@@ -17,80 +17,102 @@
     <article class="spike">
       <header>
         <p class="kicker">Study</p>
-        <h1>Do TradingAgents forecasts beat chance?</h1>
+        <h1>What does trading the TradingAgents forecasts return?</h1>
       </header>
-<p><strong>Not so far. None of six measures of the 532 forecasts that had ended by December 31, 2026 differs clearly from chance.</strong> A portfolio that traded every rating made 18.5% after costs from June 1 while SPY lost 3.4%, but it was net short in a falling market: its alpha against SPY has a t-statistic of 1.0, and about 2 is needed to rule out luck. Forecasts come from the AI reports on <a href="https://altairworld.com/TradingAgents/">altairworld.com/TradingAgents</a>. The evaluation runs again every day; the <a href="https://altairworld.com/evaluation">Evaluation page</a> shows the latest result and its <a href="https://bichengwang.github.io/quant-research/research/forecast-evaluation/latest.json">data file</a> is public. On the first of each month a <a href="monthly/index.html">monthly report</a> records how the month went.</p>
+<p><strong>A strategy that trades every published forecast made 7.9% after costs from June 1 to December 31, 2026, with 5.4% yearly volatility and a 2.7% largest drop. SPY lost 3.4%.</strong> Its Sharpe ratio is 2.4, with a 95% range of 0.2 to 4.5. It was almost market-neutral, and its alpha against SPY has a t-statistic of 1.9; about 2 is needed to rule out luck. Shorts made all of the profit and longs lost money. Forecasts come from the AI reports on <a href="https://altairworld.com/TradingAgents/">altairworld.com/TradingAgents</a>. Everything runs again each day after the close: the <a href="https://altairworld.com/evaluation">Evaluation page</a> shows the latest result, its <a href="https://bichengwang.github.io/quant-research/research/forecast-evaluation/report.json">data file</a> is public, and a <a href="monthly/index.html">monthly report</a> is added on the first.</p>
       <nav aria-label="On this page">
         <strong>On this page</strong>
         <ul>
+          <li><a href="#four-steps">Four steps</a></li>
+          <li><a href="#strategy">Strategy</a></li>
           <li><a href="#results">Results</a></li>
-          <li><a href="#how-the-portfolio-trades">How the portfolio trades</a></li>
-          <li><a href="#how-ended-forecasts-are-scored">How ended forecasts are scored</a></li>
+          <li><a href="#the-forecasts-themselves">The forecasts themselves</a></li>
+          <li><a href="#definitions">Definitions</a></li>
           <li><a href="#checks">Checks</a></li>
           <li><a href="#limits">Limits</a></li>
           <li><a href="#reproduce">Reproduce</a></li>
         </ul>
       </nav>
-<h2 id="results">Results</h2>
-<p>Ended forecasts through December 31, 2026. The range is for the difference from chance.</p>
+<h2 id="four-steps">Four steps</h2>
+<p>Each step is one module of <a href="https://github.com/BichengWang/quant-research/blob/main/experiments/forecast_evaluation"><code>experiments/forecast_evaluation/</code></a>. It uses only prices and what the step before it hands on.</p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
 <table>
 <thead>
 <tr>
-<th scope="col">Measure</th>
-<th style="text-align:right" scope="col">Forecasts</th>
-<th style="text-align:right" scope="col">Result</th>
-<th style="text-align:right" scope="col">By chance</th>
-<th style="text-align:right" scope="col">95% range of the difference</th>
+<th scope="col">Step</th>
+<th scope="col">Module</th>
+<th scope="col">Hands on</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Return from following the ratings</td>
-<td style="text-align:right">315</td>
-<td style="text-align:right">3.4%</td>
-<td style="text-align:right">0%</td>
-<td style="text-align:right">−2.3% to 9.2%</td>
+<td>1. Forecast</td>
+<td><code>forecasts.py</code></td>
+<td>Each report as direction, expected return, horizon and the day it became public</td>
 </tr>
 <tr>
-<td>Buy ratings minus sell ratings</td>
-<td style="text-align:right">315</td>
-<td style="text-align:right">−4.5%</td>
-<td style="text-align:right">0%</td>
-<td style="text-align:right">−17.4% to 8.3%</td>
+<td>2. Trade</td>
+<td><code>strategy.py</code></td>
+<td>A target weight per stock and session</td>
 </tr>
 <tr>
-<td>Ratings on the right side of the market</td>
-<td style="text-align:right">315</td>
-<td style="text-align:right">54.9%</td>
-<td style="text-align:right">56.1%</td>
-<td style="text-align:right">−5.7 to 3.4 points</td>
+<td>3. Evaluate</td>
+<td><code>evaluation.py</code></td>
+<td>Daily returns and positions after costs, every trade, and the realized return of each ended forecast</td>
 </tr>
 <tr>
-<td>Rank correlation of targets and returns (IC)</td>
-<td style="text-align:right">390</td>
-<td style="text-align:right">0.03</td>
-<td style="text-align:right">0</td>
-<td style="text-align:right">−0.16 to 0.21</td>
-</tr>
-<tr>
-<td>Price targets reached</td>
-<td style="text-align:right">358</td>
-<td style="text-align:right">66.8%</td>
-<td style="text-align:right">64.4%</td>
-<td style="text-align:right">−6.3 to 11.1 points</td>
-</tr>
-<tr>
-<td>Target accuracy over assuming no change</td>
-<td style="text-align:right">515</td>
-<td style="text-align:right">3.3%</td>
-<td style="text-align:right">0%</td>
-<td style="text-align:right">−8.1% to 14.6%</td>
+<td>4. Report</td>
+<td><code>metrics.py</code>, <code>report.py</code>, <code>monthly.py</code></td>
+<td>Statistics, the website's data file and the monthly page</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The portfolio and three funds from the open of June 1 to the close of December 31, 2026:</p>
+<h2 id="strategy">Strategy</h2>
+<p>The rules were written into a <a href="https://github.com/BichengWang/quant-research/blob/main/docs/forecast-evaluation-protocol.md">protocol</a> before the strategy was run, and nothing was tuned.</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Rule</th>
+<th scope="col">Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direction</td>
+<td>Long for Buy and Overweight, short for Sell and Underweight, flat for Hold</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>5% of equity × min(1, expected return ÷ expected risk). Expected return is ln(target ÷ price). Expected risk is the stock's daily volatility over 63 sessions × √(sessions in the horizon)</td>
+</tr>
+<tr>
+<td>Entry</td>
+<td>The first open after the report was written</td>
+</tr>
+<tr>
+<td>Exit</td>
+<td>The next open after the horizon ends, a close reaches the target, or the same model publishes a newer report on the stock</td>
+</tr>
+<tr>
+<td>Several models</td>
+<td>The average of all models with a live forecast on the stock, Hold counting as zero</td>
+</tr>
+<tr>
+<td>Limit</td>
+<td>Long plus short at most 100% of equity</td>
+</tr>
+<tr>
+<td>Costs</td>
+<td>10 basis points of every traded dollar and 1% a year on shorted stock. Cash earns nothing</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Of 3,424 reports, 442 could not be traded: 188 had a target on the other side of the price from the rating, 147 had no rating, 60 gave no length of time, 46 had a missing or misread price or target, and one was written too late.</p>
+<h2 id="results">Results</h2>
+<p>From the open of June 1 to the close of December 31, 2026, 149 sessions:</p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
 <table>
 <thead>
@@ -98,115 +120,318 @@
 <th scope="col">Investment</th>
 <th style="text-align:right" scope="col">Total return</th>
 <th style="text-align:right" scope="col">Volatility</th>
-<th style="text-align:right" scope="col">Sharpe ratio</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">Sortino</th>
 <th style="text-align:right" scope="col">Largest drop</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Ratings portfolio, after costs</td>
-<td style="text-align:right">18.5%</td>
-<td style="text-align:right">30.5%</td>
-<td style="text-align:right">1.09</td>
-<td style="text-align:right">13.9%</td>
+<td>Forecast strategy, after costs</td>
+<td style="text-align:right">7.9%</td>
+<td style="text-align:right">5.4%</td>
+<td style="text-align:right">2.41</td>
+<td style="text-align:right">4.31</td>
+<td style="text-align:right">2.7%</td>
 </tr>
 <tr>
 <td>SPY</td>
 <td style="text-align:right">−3.4%</td>
-<td style="text-align:right">17.3%</td>
+<td style="text-align:right">17.4%</td>
 <td style="text-align:right">−0.25</td>
+<td style="text-align:right">−0.35</td>
 <td style="text-align:right">11.6%</td>
 </tr>
 <tr>
 <td>QQQ</td>
 <td style="text-align:right">−9.8%</td>
-<td style="text-align:right">27.9%</td>
+<td style="text-align:right">28.0%</td>
 <td style="text-align:right">−0.48</td>
+<td style="text-align:right">−0.67</td>
 <td style="text-align:right">19.9%</td>
 </tr>
 <tr>
 <td>SOXX</td>
 <td style="text-align:right">−27.6%</td>
-<td style="text-align:right">63.9%</td>
+<td style="text-align:right">64.1%</td>
 <td style="text-align:right">−0.53</td>
+<td style="text-align:right">−0.73</td>
 <td style="text-align:right">43.4%</td>
 </tr>
 </tbody>
 </table>
 </div>
-<ul>
-<li><strong>Most ratings were sells.</strong> On average the portfolio was 36% net short, and its beta to SPY was −1.3 because the stocks it shorted move more than the market.</li>
-<li><strong>Buys did not do better than sells.</strong> That gap is what separates picking stocks from being short while prices fall.</li>
-</ul>
-<h2 id="how-the-portfolio-trades">How the portfolio trades</h2>
-<p>It is the book of <a href="../altair-tradingagents/index.html">the model comparison</a>, fed with one rating per stock and date.</p>
 <div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
 <table>
 <thead>
 <tr>
-<th scope="col">Step</th>
-<th scope="col">Rule</th>
+<th scope="col">Strategy statistic</th>
+<th style="text-align:right" scope="col">Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Signal</td>
-<td>The side more than half of the models took on a stock and date: long for Buy or Overweight, short for Sell or Underweight. Otherwise no position. The page also shows each model's own book.</td>
+<td>Alpha against SPY, a year</td>
+<td style="text-align:right">12.6%</td>
 </tr>
 <tr>
-<td>Entry</td>
-<td>The first market open after the analysis date and after the last of those reports started.</td>
+<td>t-statistic of alpha</td>
+<td style="text-align:right">1.87</td>
 </tr>
 <tr>
-<td>Size</td>
-<td>At each open, every position is reset to an equal share of equity, at most 5%. The rest stays in cash.</td>
+<td>Beta to SPY</td>
+<td style="text-align:right">−0.08</td>
 </tr>
 <tr>
-<td>Exit</td>
-<td>At the open after a newer rating closes or flips it, or at the close of its 21st session.</td>
+<td>Average of the worst 5% of days</td>
+<td style="text-align:right">−0.7%</td>
 </tr>
 <tr>
-<td>Costs</td>
-<td>10 basis points of every traded dollar. Borrowing stock is free, and cash earns nothing.</td>
+<td>Long plus short, average</td>
+<td style="text-align:right">37% of equity</td>
 </tr>
 <tr>
-<td>Funds</td>
-<td>Bought at the portfolio's first open and held. All prices include dividends.</td>
+<td>Long less short, average</td>
+<td style="text-align:right">−2% of equity</td>
+</tr>
+<tr>
+<td>Traded value a year ÷ equity</td>
+<td style="text-align:right">11.9</td>
+</tr>
+<tr>
+<td>Trading costs paid</td>
+<td style="text-align:right">0.7% of equity</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The portfolio trades every rating when it was published, including those whose horizon is still open. Trading only ended forecasts would use knowledge of which ones have ended.</p>
-<h2 id="how-ended-forecasts-are-scored">How ended forecasts are scored</h2>
+<p>It gained in all seven months, from 0.05% in September to 2.8% in October.</p>
+<h3>Where the profit came from</h3>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Side</th>
+<th style="text-align:right" scope="col">Positions</th>
+<th style="text-align:right" scope="col">Profit, share of equity</th>
+<th style="text-align:right" scope="col">Mean return per position</th>
+<th style="text-align:right" scope="col">Average gain ÷ average loss</th>
+<th style="text-align:right" scope="col">Sessions held</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Long</td>
+<td style="text-align:right">98</td>
+<td style="text-align:right">−1.7%</td>
+<td style="text-align:right">−0.4%</td>
+<td style="text-align:right">0.64</td>
+<td style="text-align:right">25</td>
+</tr>
+<tr>
+<td>Short</td>
+<td style="text-align:right">136</td>
+<td style="text-align:right">9.5%</td>
+<td style="text-align:right">6.4%</td>
+<td style="text-align:right">1.46</td>
+<td style="text-align:right">18</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>No stock decided it: the largest gain, NBIS, was 1.0% of equity, and the largest loss, POOL, 0.8%.</p>
+<h3>One rule changed</h3>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Change</th>
+<th style="text-align:right" scope="col">Total return</th>
+<th style="text-align:right" scope="col">Volatility</th>
+<th style="text-align:right" scope="col">Sharpe</th>
+<th style="text-align:right" scope="col">t of alpha</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The strategy</td>
+<td style="text-align:right">7.9%</td>
+<td style="text-align:right">5.4%</td>
+<td style="text-align:right">2.41</td>
+<td style="text-align:right">1.87</td>
+</tr>
+<tr>
+<td>No costs</td>
+<td style="text-align:right">8.8%</td>
+<td style="text-align:right">5.4%</td>
+<td style="text-align:right">2.68</td>
+<td style="text-align:right">2.07</td>
+</tr>
+<tr>
+<td>Double costs</td>
+<td style="text-align:right">7.0%</td>
+<td style="text-align:right">5.4%</td>
+<td style="text-align:right">2.14</td>
+<td style="text-align:right">1.68</td>
+</tr>
+<tr>
+<td>One session late</td>
+<td style="text-align:right">8.7%</td>
+<td style="text-align:right">5.0%</td>
+<td style="text-align:right">2.87</td>
+<td style="text-align:right">2.01</td>
+</tr>
+<tr>
+<td>Every position at full size</td>
+<td style="text-align:right">15.7%</td>
+<td style="text-align:right">12.2%</td>
+<td style="text-align:right">2.08</td>
+<td style="text-align:right">1.87</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Sizing by expected return improved the Sharpe ratio from 2.08 to 2.41, a small gain next to its uncertainty.</p>
+<h2 id="the-forecasts-themselves">The forecasts themselves</h2>
+<p>Forecasts whose full horizon had passed by December 31, 2026:</p>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Expected return</th>
+<th style="text-align:right" scope="col">Forecasts</th>
+<th style="text-align:right" scope="col">Mean expected</th>
+<th style="text-align:right" scope="col">Mean realized</th>
+<th style="text-align:right" scope="col">Against the market</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Below −10%</td>
+<td style="text-align:right">69</td>
+<td style="text-align:right">−16.9%</td>
+<td style="text-align:right">−21.7%</td>
+<td style="text-align:right">−8.9%</td>
+</tr>
+<tr>
+<td>−10% to −5%</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">−7.0%</td>
+<td style="text-align:right">−14.7%</td>
+<td style="text-align:right">−4.0%</td>
+</tr>
+<tr>
+<td>−5% to 0%</td>
+<td style="text-align:right">140</td>
+<td style="text-align:right">−2.6%</td>
+<td style="text-align:right">−8.8%</td>
+<td style="text-align:right">−1.5%</td>
+</tr>
+<tr>
+<td>0% to 5%</td>
+<td style="text-align:right">178</td>
+<td style="text-align:right">0.7%</td>
+<td style="text-align:right">−6.3%</td>
+<td style="text-align:right">−3.0%</td>
+</tr>
+<tr>
+<td>5% to 10%</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">7.5%</td>
+<td style="text-align:right">−11.0%</td>
+<td style="text-align:right">−0.5%</td>
+</tr>
+<tr>
+<td>10% or more</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">12.9%</td>
+<td style="text-align:right">−7.8%</td>
+<td style="text-align:right">−3.7%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-scroll" role="region" aria-label="Research table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Statistic</th>
+<th style="text-align:right" scope="col">Forecasts</th>
+<th style="text-align:right" scope="col">Value</th>
+<th style="text-align:right" scope="col">95% range</th>
+<th style="text-align:right" scope="col">t</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Market-adjusted return in the rating's direction</td>
+<td style="text-align:right">315</td>
+<td style="text-align:right">3.4%</td>
+<td style="text-align:right">−2.3% to 9.2%</td>
+<td style="text-align:right">1.41</td>
+</tr>
+<tr>
+<td>Buys' market-adjusted return less sells'</td>
+<td style="text-align:right">315</td>
+<td style="text-align:right">−4.5%</td>
+<td style="text-align:right">−17.4% to 8.3%</td>
+<td style="text-align:right">−0.83</td>
+</tr>
+<tr>
+<td>Rank correlation of expected and realized return (IC)</td>
+<td style="text-align:right">390</td>
+<td style="text-align:right">0.03</td>
+<td style="text-align:right">−0.16 to 0.21</td>
+<td style="text-align:right">0.34</td>
+</tr>
+<tr>
+<td>Realized return per 1% of expected return</td>
+<td style="text-align:right">526</td>
+<td style="text-align:right">0.74%</td>
+<td style="text-align:right">0.01% to 1.46%</td>
+<td style="text-align:right">2.40</td>
+</tr>
+<tr>
+<td>Forecast error saved against assuming no change</td>
+<td style="text-align:right">512</td>
+<td style="text-align:right">3.3%</td>
+<td style="text-align:right">−8.1% to 14.7%</td>
+<td style="text-align:right">0.68</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The most negative forecasts were followed by the largest falls. Positive forecasts were not followed by gains, which is why longs lost money.</p>
+<h2 id="definitions">Definitions</h2>
 <ul>
-<li><strong>When a forecast ends.</strong> At the longest length of time it states: &quot;4-6 weeks&quot; ends after six weeks. Forecasts that name only an event, such as the next earnings report, are left out.</li>
-<li><strong>Returns against the market.</strong> Each day's return less the stock's beta times SPY's, added up from the first close after the report. Beta uses the 126 sessions before the report and is pulled a third of the way to 1. Sector moves remain.</li>
-<li><strong>Right side of the market.</strong> Chance is what the same mix of buys and sells would score without knowing which stocks did better (Pesaran and Timmermann, 1992).</li>
-<li><strong>Rank IC.</strong> Targets and later returns are ranked within each analysis date with at least five tickers, per unit of risk.</li>
-<li><strong>Targets reached.</strong> A daily close after the report meets the target before the forecast ends. Chance is how often a price with no trend and the stock's past volatility would get there. Targets above and below the start weigh the same, so a falling market cannot flatter low ones.</li>
-<li><strong>Target accuracy.</strong> One minus the squared target error over the squared price change, per unit of risk. Below zero, assuming no change was closer.</li>
-<li><strong>Ranges.</strong> Errors are clustered by ticker and month and read against a t distribution. Fewer than 20 forecasts, five tickers or five months gives no range. Readings are corrected for the number of results tested together (Holm).</li>
-<li><strong>Bad data.</strong> A starting price more than 5% from every close in the five sessions up to the report, a target over three times above or below the price, and a report written more than three days after its date are not used.</li>
+<li><strong>Against the market.</strong> Each day's return less the stock's beta times SPY's, added up from the first close after the report. Beta uses the 126 sessions before the report and is pulled a third of the way to 1. Sector moves remain.</li>
+<li><strong>Rank IC.</strong> Expected and market-adjusted returns are ranked within each analysis date with at least five tickers, per unit of risk.</li>
+<li><strong>Forecast error saved.</strong> One minus the squared target error over the squared price change, per unit of risk. Below zero, assuming no change was closer.</li>
+<li><strong>When a forecast ends.</strong> At the longest length of time it states: &quot;4-6 weeks&quot; ends after six weeks.</li>
+<li><strong>Ranges.</strong> Forecast errors are clustered by ticker and month; fewer than 20 forecasts, five tickers or five months gives no range. The Sharpe range is a block bootstrap of daily returns, and the t-statistic of alpha uses Newey-West errors.</li>
+<li><strong>Profit per position.</strong> Daily profit ÷ the day's starting equity, added up. A position's return divides that by its average weight.</li>
+<li><strong>Bad data.</strong> A report price more than 5% from every close in the five sessions up to it, or a target over three times above or below the price, counts as misread.</li>
 </ul>
 <h2 id="checks">Checks</h2>
 <ul>
-<li>On random ratings and targets with the real returns, the return, spread, hit-rate and IC tests found skill in 1% to 4% of 400 runs, within the 5% allowed.</li>
-<li>The chance formula for targets predicted 57% at 12,014 earlier dates on the same stocks; 56% were reached.</li>
-<li><a href="https://github.com/BichengWang/quant-research/blob/main/experiments/altair_tradingagents/verify.py"><code>verify.py</code></a>'s separate share-and-cash replay matched the portfolio and every model's book on every day.</li>
+<li>Cutting the price history at 150 dates and recomputing left every earlier target weight unchanged, so no decision used later prices or reports.</li>
+<li>Profit by stock and by trade adds up to the account's daily returns. Trading runs in the repository's tested shared-cash engine, <a href="https://github.com/BichengWang/quant-research/blob/main/backtest/engine.py"><code>backtest/engine.py</code></a>.</li>
 </ul>
 <h2 id="limits">Limits</h2>
 <ul>
+<li><strong>Seven months of one market.</strong> Most of these stocks fell, which suits a book whose profit came from shorts.</li>
+<li><strong>Not a blind test.</strong> Simpler books on the same ratings had been run on these months before the rules were fixed.</li>
 <li><strong>Nothing before May 31, 2026.</strong> That is the day the first report was run. Running today's models on earlier dates would not test them: they may already know what happened.</li>
-<li><strong>Short forecasts end first.</strong> 2,661 forecasts were still open, mostly those of three months or longer.</li>
-<li><strong>One market.</strong> The period is seven months in which most of these stocks fell.</li>
+<li><strong>Short forecasts end first.</strong> 2,643 forecasts were still open, mostly those of three months or longer. The strategy trades them; the forecast tables leave them out.</li>
 <li><strong>Models covered different stocks and dates,</strong> so their results are not a ranking. The <a href="../altair-tradingagents/index.html">model comparison</a> pairs them on shared calls.</li>
 </ul>
 <h2 id="reproduce">Reproduce</h2>
-<pre><code class="language-bash">python3 -m experiments.forecast_evaluation.evaluate --output data/forecast-evaluation/latest.json
-python3 -m experiments.forecast_evaluation.monthly --month 2026-11 --output-dir data/forecast-evaluation/monthly
-python3 -m unittest tests.experiments.test_forecast_evaluation
+<pre><code class="language-bash">run=&quot;uv run --no-project --python 3.13 --with-requirements experiments/forecast_evaluation/requirements.txt python -m&quot;
+$run experiments.forecast_evaluation.pipeline --output data/forecast-evaluation/report.json --steps data/forecast-evaluation/steps
+$run experiments.forecast_evaluation.monthly --month 2026-11 --output-dir data/forecast-evaluation/monthly
+$run unittest tests.experiments.test_forecast_evaluation
 </code></pre>
-<p><code>--end YYYY-MM-DD</code> sets the last price date. The report index always holds the newest forecasts, and Yahoo revises prices, so a later run moves results slightly.</p>
+<p><code>--steps</code> saves each step's output as CSV, and <code>--end YYYY-MM-DD</code> sets the last price date. The report index always holds the newest forecasts, and Yahoo revises prices, so a later run moves results slightly.</p>
 <p>The forecasts are AI-generated research published for testing and information only; this study is not financial or investment advice.</p>
       <footer>
         <p class="meta"><a href="https://github.com/BichengWang/quant-research/blob/main/docs/spikes/forecast-evaluation.md">Markdown source</a></p>

@@ -1,361 +1,633 @@
 {
  "month": "2026-12",
  "through": "2026-12-31",
- "ended": 306,
- "rated": 197,
- "right": 102,
- "targets": 236,
- "reached": 184,
- "ended_total": 532,
- "open": 2661,
+ "published": 3424,
+ "ended": 529,
  "months": [
   {
    "month": "2026-06",
-   "Ratings portfolio": -0.00552,
-   "SPY": -0.008825,
-   "QQQ": 0.00023,
-   "SOXX": 0.1373
+   "Forecast strategy": 0.0018199999999999328,
+   "SPY": -0.008824999999999972,
+   "QQQ": 0.00022999999999995246,
+   "SOXX": 0.13729999999999998
   },
   {
    "month": "2026-07",
-   "Ratings portfolio": 0.000206138,
-   "SPY": 0.000348072,
-   "QQQ": -0.0657389,
-   "SOXX": -0.212043
+   "Forecast strategy": 0.011089816533908392,
+   "SPY": 0.0003480717330439642,
+   "QQQ": -0.06573888005758677,
+   "SOXX": -0.21204255693308705
   },
   {
    "month": "2026-08",
-   "Ratings portfolio": -0.0157517,
-   "SPY": 0.0267972,
-   "QQQ": 0.041817,
-   "SOXX": 0.0121811
+   "Forecast strategy": 0.003297365069649283,
+   "SPY": 0.02679724060029054,
+   "QQQ": 0.04181701830758633,
+   "SOXX": 0.01218107804102897
   },
   {
    "month": "2026-09",
-   "Ratings portfolio": -0.0198567,
-   "SPY": -0.00329048,
-   "QQQ": 0.0331744,
-   "SOXX": 0.113443
+   "Forecast strategy": 0.00054119476123482,
+   "SPY": -0.0032904753017906074,
+   "QQQ": 0.03317436236137117,
+   "SOXX": 0.1134434326284921
   },
   {
    "month": "2026-10",
-   "Ratings portfolio": 0.127424,
-   "SPY": -0.00906636,
-   "QQQ": -0.0666113,
-   "SOXX": -0.170815
+   "Forecast strategy": 0.02786137172754266,
+   "SPY": -0.00906636182667464,
+   "QQQ": -0.06661132375602707,
+   "SOXX": -0.17081468573012792
   },
   {
    "month": "2026-11",
-   "Ratings portfolio": 0.0670333,
-   "SPY": -0.0301649,
-   "QQQ": -0.0468361,
-   "SOXX": -0.122542
+   "Forecast strategy": 0.010677893125388804,
+   "SPY": -0.030164886528631474,
+   "QQQ": -0.046836072680484286,
+   "SOXX": -0.12254192519141582
   },
   {
    "month": "2026-12",
-   "Ratings portfolio": 0.0261701,
-   "SPY": -0.00975792,
-   "QQQ": 0.00839557,
-   "SOXX": -0.0147342
+   "Forecast strategy": 0.021489903532107002,
+   "SPY": -0.009757918310760338,
+   "QQQ": 0.008395567212030164,
+   "SOXX": -0.01473418052262987
   }
  ],
- "totals": {
-  "Ratings portfolio": {
-   "total": 0.184577,
-   "volatility": 0.305044,
-   "sharpe": 1.09156,
-   "drawdown": 0.138654
-  },
-  "SPY": {
-   "total": -0.034308,
-   "volatility": 0.173276,
-   "sharpe": -0.25399,
-   "drawdown": 0.116187
-  },
-  "QQQ": {
-   "total": -0.0976095,
-   "volatility": 0.279046,
-   "sharpe": -0.482543,
-   "drawdown": 0.19905
-  },
-  "SOXX": {
-   "total": -0.276005,
-   "volatility": 0.638967,
-   "sharpe": -0.532844,
-   "drawdown": 0.434448
-  }
- },
- "portfolio": {
-  "trades": 293,
-  "positions": 19.6779,
-  "net": -0.364461,
-  "beta": -1.30046,
-  "alpha_t": 1.01162
- },
- "scorecard": [
+ "lines": [
   {
-   "id": "rating_return",
-   "count": 315,
+   "name": "Forecast strategy",
+   "total": 0.0790127,
+   "yearly": 0.137253,
+   "volatility": 0.0538816,
+   "sharpe": 2.41431,
+   "sortino": 4.30755,
+   "drawdown": 0.0266743,
+   "calmar": 5.14551,
+   "worst_days": -0.00655462
+  },
+  {
+   "name": "SPY",
+   "total": -0.034308,
+   "yearly": -0.0573337,
+   "volatility": 0.173861,
+   "sharpe": -0.253136,
+   "sortino": -0.35301,
+   "drawdown": 0.116187,
+   "calmar": -0.493461,
+   "worst_days": -0.027442
+  },
+  {
+   "name": "QQQ",
+   "total": -0.0976095,
+   "yearly": -0.159457,
+   "volatility": 0.279987,
+   "sharpe": -0.480921,
+   "sortino": -0.665422,
+   "drawdown": 0.19905,
+   "calmar": -0.801093,
+   "worst_days": -0.0425902
+  },
+  {
+   "name": "SOXX",
+   "total": -0.276005,
+   "yearly": -0.420873,
+   "volatility": 0.641122,
+   "sharpe": -0.531053,
+   "sortino": -0.725129,
+   "drawdown": 0.434448,
+   "calmar": -0.968752,
+   "worst_days": -0.0918952
+  }
+ ],
+ "statistics": {
+  "total": 0.0790127,
+  "yearly": 0.137253,
+  "volatility": 0.0538816,
+  "sharpe": 2.41431,
+  "sortino": 4.30755,
+  "drawdown": 0.0266743,
+  "calmar": 5.14551,
+  "worst_days": -0.00655462,
+  "sessions": 149,
+  "gross": 0.374284,
+  "net": -0.0226234,
+  "positions": 32.6242,
+  "turnover": 11.9139,
+  "cost": 0.00704435,
+  "sharpe_low": 0.213746,
+  "sharpe_high": 4.49851,
+  "probability": 0.973774,
+  "needed": 107.459,
+  "skew": 0.832035,
+  "kurtosis": 4.34529,
+  "beta": -0.083492,
+  "alpha": 0.126412,
+  "alpha_t": 1.87444,
+  "correlation": -0.269405
+ },
+ "trades": [
+  {
+   "name": "All",
+   "trades": 234,
+   "profit": 0.0780463,
+   "mean_return": 0.0355668,
+   "median_return": 0.0309828,
+   "mean_profit": 0.000333531,
+   "payoff": 1.07687,
+   "profit_factor": 1.8877,
+   "sessions": 20.7735
+  },
+  {
+   "name": "Long",
+   "trades": 98,
+   "profit": -0.0166437,
+   "mean_return": -0.00390996,
+   "median_return": 0.00454089,
+   "mean_profit": -0.000169834,
+   "payoff": 0.636617,
+   "profit_factor": 0.690797,
+   "sessions": 25.2653
+  },
+  {
+   "name": "Short",
+   "trades": 136,
+   "profit": 0.09469,
+   "mean_return": 0.0640133,
+   "median_return": 0.0449992,
+   "mean_profit": 0.00069625,
+   "payoff": 1.46473,
+   "profit_factor": 3.77746,
+   "sessions": 17.5368
+  }
+ ],
+ "forecasts": {
+  "directed_return": {
    "value": 0.034289,
-   "chance": 0,
+   "count": 315,
    "low": -0.0233307,
    "high": 0.0919086,
-   "reading": "unclear"
+   "t": 1.40717,
+   "p": 0.202194
   },
-  {
-   "id": "rating_spread",
-   "count": 315,
+  "spread": {
    "value": -0.0452546,
-   "chance": 0,
+   "count": 315,
    "low": -0.17367,
    "high": 0.083161,
-   "reading": "unclear"
+   "t": -0.833312,
+   "p": 0.43218
   },
-  {
-   "id": "hit_rate",
-   "count": 315,
-   "value": 0.549206,
-   "chance": 0.560998,
-   "low": -0.0573379,
-   "high": 0.0337552,
-   "reading": "unclear"
-  },
-  {
-   "id": "rank_correlation",
-   "count": 390,
+  "rank_correlation": {
    "value": 0.025402,
-   "chance": 0,
+   "count": 390,
    "low": -0.15833,
    "high": 0.209134,
-   "reading": "unclear"
+   "t": 0.3383,
+   "p": 0.746661
+  },
+  "slope": {
+   "value": 0.736342,
+   "count": 526,
+   "low": 0.0110959,
+   "high": 1.46159,
+   "t": 2.4008,
+   "p": 0.0474103
+  },
+  "error_reduction": {
+   "value": 0.0327785,
+   "count": 512,
+   "low": -0.0813035,
+   "high": 0.146861,
+   "t": 0.679414,
+   "p": 0.518703
+  }
+ },
+ "expected": [
+  {
+   "low": null,
+   "high": -0.1,
+   "count": 69,
+   "expected": -0.169371,
+   "realized": -0.21669,
+   "adjusted": {
+    "value": -0.0892839,
+    "count": 69,
+    "low": -0.217841,
+    "high": 0.0392732,
+    "t": -1.64225,
+    "p": 0.144541
+   }
   },
   {
-   "id": "target_hits",
-   "count": 358,
-   "value": 0.667992,
-   "chance": 0.643995,
-   "low": -0.0630135,
-   "high": 0.111008,
-   "reading": "unclear"
+   "low": -0.1,
+   "high": -0.05,
+   "count": 100,
+   "expected": -0.0699935,
+   "realized": -0.147247,
+   "adjusted": {
+    "value": -0.0400674,
+    "count": 98,
+    "low": -0.119987,
+    "high": 0.0398519,
+    "t": -1.22676,
+    "p": 0.265866
+   }
   },
   {
-   "id": "target_accuracy",
-   "count": 515,
-   "value": 0.0328907,
-   "chance": 0,
-   "low": -0.0804775,
-   "high": 0.146259,
-   "reading": "unclear"
+   "low": -0.05,
+   "high": 0.0,
+   "count": 140,
+   "expected": -0.0257123,
+   "realized": -0.0876709,
+   "adjusted": {
+    "value": -0.0153653,
+    "count": 127,
+    "low": -0.0547067,
+    "high": 0.0239761,
+    "t": -0.955674,
+    "p": 0.37614
+   }
+  },
+  {
+   "low": 0.0,
+   "high": 0.05,
+   "count": 178,
+   "expected": 0.00677637,
+   "realized": -0.0634061,
+   "adjusted": {
+    "value": -0.0302615,
+    "count": 137,
+    "low": -0.109291,
+    "high": 0.0487676,
+    "t": -0.905453,
+    "p": 0.395321
+   }
+  },
+  {
+   "low": 0.05,
+   "high": 0.1,
+   "count": 24,
+   "expected": 0.0753878,
+   "realized": -0.109719,
+   "adjusted": {
+    "value": -0.00528821,
+    "count": 23,
+    "low": -0.154074,
+    "high": 0.143498,
+    "t": -0.0913646,
+    "p": 0.93075
+   }
+  },
+  {
+   "low": 0.1,
+   "high": null,
+   "count": 15,
+   "expected": 0.128473,
+   "realized": -0.0775682,
+   "adjusted": {
+    "value": -0.0371266,
+    "count": 14,
+    "low": null,
+    "high": null,
+    "t": null,
+    "p": null
+   }
+  }
+ ],
+ "variants": [
+  {
+   "name": "No costs",
+   "sessions": 149,
+   "total": 0.0877083,
+   "volatility": 0.053514,
+   "sharpe": 2.68433,
+   "drawdown": 0.0252749,
+   "beta": -0.0819257,
+   "alpha_t": 2.07471
+  },
+  {
+   "name": "Double costs",
+   "sessions": 149,
+   "total": 0.070128,
+   "volatility": 0.0541393,
+   "sharpe": 2.14466,
+   "drawdown": 0.0277542,
+   "beta": -0.0837056,
+   "alpha_t": 1.6825
+  },
+  {
+   "name": "One session late",
+   "sessions": 148,
+   "total": 0.0867907,
+   "volatility": 0.0498664,
+   "sharpe": 2.86738,
+   "drawdown": 0.0232098,
+   "beta": -0.038026,
+   "alpha_t": 2.0084
+  },
+  {
+   "name": "Every position at full size",
+   "sessions": 149,
+   "total": 0.156609,
+   "volatility": 0.121775,
+   "sharpe": 2.08174,
+   "drawdown": 0.0554838,
+   "beta": -0.333712,
+   "alpha_t": 1.8711
   }
  ],
  "models": [
   {
-   "model": "claude-opus-5-5",
-   "ended": 96,
-   "right": 37,
-   "rated": 70,
-   "month": 0.0346942,
-   "total": 0.30924
-  },
-  {
    "model": "gpt-6-astra",
-   "ended": 57,
-   "right": 24,
-   "rated": 51,
-   "month": -0.0356325,
-   "total": 0.0947544
+   "month": 0.008095516465607577,
+   "total": 0.138163,
+   "volatility": 0.15786,
+   "sharpe": 2.69486,
+   "drawdown": 0.0566648
   },
   {
-   "model": "gpt-5-5",
-   "ended": 45,
-   "right": 4,
-   "rated": 14,
-   "month": null,
-   "total": -0.0128891
+   "model": "claude-opus-5-5",
+   "month": 0.018288866108445045,
+   "total": 0.122467,
+   "volatility": 0.165467,
+   "sharpe": 2.63362,
+   "drawdown": 0.058368
+  },
+  {
+   "model": "gpt-6-sol",
+   "month": 0.004838102227844532,
+   "total": 0.0405432,
+   "volatility": 0.0732684,
+   "sharpe": 2.24141,
+   "drawdown": 0.01475
+  },
+  {
+   "model": "gemini-3-5-flash",
+   "month": 0.00246675773687266,
+   "total": 0.0200369,
+   "volatility": 0.0228774,
+   "sharpe": 1.73218,
+   "drawdown": 0.0111196
+  },
+  {
+   "model": "claude-opus-4-8",
+   "month": 0.0,
+   "total": 0.0127421,
+   "volatility": 0.00990737,
+   "sharpe": 2.19586,
+   "drawdown": 0.00391711
+  },
+  {
+   "model": "gemini-3-6-flash",
+   "month": 0.0025058436670495343,
+   "total": 0.0121708,
+   "volatility": 0.0201306,
+   "sharpe": 1.43871,
+   "drawdown": 0.00845806
   },
   {
    "model": "gpt-6-2-astra",
-   "ended": 24,
-   "right": 6,
-   "rated": 15,
-   "month": 0.0114703,
-   "total": -0.00513319
-  },
-  {
-   "model": "gemini-3-8-flash",
-   "ended": 23,
-   "right": 12,
-   "rated": 16,
-   "month": null,
-   "total": 0.0202742
-  },
-  {
-   "model": "claude-opus-4-8",
-   "ended": 21,
-   "right": 6,
-   "rated": 6,
-   "month": null,
-   "total": 0.0544725
-  },
-  {
-   "model": "glm-5-2",
-   "ended": 19,
-   "right": 6,
-   "rated": 13,
-   "month": null,
-   "total": 0.0372603
+   "month": 0.030757027031436124,
+   "total": 0.0109547,
+   "volatility": 0.151674,
+   "sharpe": 0.743523,
+   "drawdown": 0.0379891
   },
   {
    "model": "claude-fable-5-2",
-   "ended": 7,
-   "right": 1,
-   "rated": 3,
-   "month": 0.00504431,
-   "total": 0.00816909
+   "month": 0.003795104315433173,
+   "total": 0.0050885,
+   "volatility": 0.022145,
+   "sharpe": 1.70964,
+   "drawdown": 0.00486297
   },
   {
-   "model": "gpt-6-3-astra",
-   "ended": 6,
-   "right": 4,
-   "rated": 4,
-   "month": null,
-   "total": null
+   "model": "glm-5-2",
+   "month": -0.0009249773728654542,
+   "total": 0.00450013,
+   "volatility": 0.0213816,
+   "sharpe": 0.405525,
+   "drawdown": 0.0138044
   },
   {
-   "model": "gpt-5-6-sol",
-   "ended": 3,
-   "right": 1,
-   "rated": 2,
-   "month": null,
-   "total": -0.0385731
+   "model": "gemini-4-hydrogen-xhigh",
+   "month": 0.0045175737318639,
+   "total": 0.00438927,
+   "volatility": 0.00886056,
+   "sharpe": 5.19474,
+   "drawdown": 0.000965443
   },
   {
-   "model": "claude-fable-5-1",
-   "ended": 2,
-   "right": 0,
-   "rated": 1,
-   "month": 0.000902643,
-   "total": 0.00905549
+   "model": "claude-opus-4-7",
+   "month": 0.0,
+   "total": 0.00368211,
+   "volatility": 0.00517896,
+   "sharpe": 1.20283,
+   "drawdown": 0.00172355
   },
   {
    "model": "gemini-3-7-flash",
-   "ended": 2,
-   "right": 1,
-   "rated": 1,
-   "month": null,
-   "total": 0.0228321
+   "month": 0.004601541721679148,
+   "total": 0.00361171,
+   "volatility": 0.0221219,
+   "sharpe": 0.483,
+   "drawdown": 0.0113962
+  },
+  {
+   "model": "claude-fable-5-1",
+   "month": 0.0,
+   "total": 0.00302303,
+   "volatility": 0.0141382,
+   "sharpe": 1.15166,
+   "drawdown": 0.00324882
+  },
+  {
+   "model": "gpt-5-5",
+   "month": 0.0028974773431285072,
+   "total": 0.0020352,
+   "volatility": 0.0157065,
+   "sharpe": 0.251228,
+   "drawdown": 0.0105653
+  },
+  {
+   "model": "gpt-6-1-sol",
+   "month": 0.0,
+   "total": 0.0015755,
+   "volatility": 0.00335893,
+   "sharpe": 1.90663,
+   "drawdown": 0.000699869
+  },
+  {
+   "model": "glm-5-3",
+   "month": 0.0,
+   "total": 0.00136118,
+   "volatility": 0.00145992,
+   "sharpe": 2.97284,
+   "drawdown": 0.000225939
   },
   {
    "model": "claude-opus-5",
-   "ended": 1,
-   "right": 0,
-   "rated": 1,
-   "month": null,
-   "total": -0.0184709
+   "month": -0.0003095140629212345,
+   "total": 0.001257,
+   "volatility": 0.0141875,
+   "sharpe": 0.227941,
+   "drawdown": 0.00517902
+  },
+  {
+   "model": "gpt-5-6-sol",
+   "month": 0.0010767586556756914,
+   "total": -0.00148761,
+   "volatility": 0.00923718,
+   "sharpe": -0.37857,
+   "drawdown": 0.00755185
+  },
+  {
+   "model": "claude-fable-5",
+   "month": -0.003173898278519438,
+   "total": -0.0078531,
+   "volatility": 0.0220217,
+   "sharpe": -0.716641,
+   "drawdown": 0.0221731
+  },
+  {
+   "model": "gemini-3-8-flash-high",
+   "month": 0.0003662024701835964,
+   "total": -0.0193085,
+   "volatility": 0.153759,
+   "sharpe": -0.439735,
+   "drawdown": 0.0836391
+  },
+  {
+   "model": "gemini-3-8-flash",
+   "month": -0.0041586012219277935,
+   "total": -0.0256154,
+   "volatility": 0.0660525,
+   "sharpe": -1.22036,
+   "drawdown": 0.0431885
+  },
+  {
+   "model": "gemini-4-argon",
+   "month": -0.0027496253397343295,
+   "total": -0.0577422,
+   "volatility": 0.167152,
+   "sharpe": -1.57762,
+   "drawdown": 0.0902028
   }
  ],
+ "closed": 37,
  "best": [
   {
-   "ticker": "INTC",
-   "model": "claude-opus-4-8",
-   "date": "2026-06-22",
-   "end_date": "2026-12-22",
-   "rating": "Underweight",
-   "change": -0.575565,
-   "adjusted": -0.64929,
-   "gain": 0.64929
+   "ticker": "LEN",
+   "side": -1,
+   "entry": "2026-12-04",
+   "open": false,
+   "exit": "2026-12-17",
+   "sessions": 9,
+   "weight": 0.0193618,
+   "profit": 0.00363088,
+   "return": 0.187528
   },
   {
-   "ticker": "INTC",
-   "model": "glm-5-2",
-   "date": "2026-06-22",
-   "end_date": "2026-12-22",
-   "rating": "Underweight",
-   "change": -0.575565,
-   "adjusted": -0.64929,
-   "gain": 0.64929
+   "ticker": "PFE",
+   "side": -1,
+   "entry": "2026-11-30",
+   "open": false,
+   "exit": "2026-12-17",
+   "sessions": 13,
+   "weight": 0.018516,
+   "profit": 0.00158679,
+   "return": 0.0856984
   },
   {
-   "ticker": "INTC",
-   "model": "claude-opus-4-8",
-   "date": "2026-06-21",
-   "end_date": "2026-12-21",
-   "rating": "Underweight",
-   "change": -0.558176,
-   "adjusted": -0.647753,
-   "gain": 0.647753
+   "ticker": "SNDK",
+   "side": -1,
+   "entry": "2026-12-07",
+   "open": false,
+   "exit": "2026-12-09",
+   "sessions": 2,
+   "weight": 0.0243713,
+   "profit": 0.00145889,
+   "return": 0.059861
   },
   {
-   "ticker": "INTC",
-   "model": "gpt-5-5",
-   "date": "2026-06-21",
-   "end_date": "2026-12-21",
-   "rating": "Underweight",
-   "change": -0.558176,
-   "adjusted": -0.647753,
-   "gain": 0.647753
+   "ticker": "LEN",
+   "side": -1,
+   "entry": "2026-11-30",
+   "open": false,
+   "exit": "2026-12-03",
+   "sessions": 3,
+   "weight": 0.0153658,
+   "profit": 0.00126047,
+   "return": 0.0820307
   },
   {
-   "ticker": "INTC",
-   "model": "claude-opus-4-8",
-   "date": "2026-06-18",
-   "end_date": "2026-12-18",
-   "rating": "Underweight",
-   "change": -0.562728,
-   "adjusted": -0.642154,
-   "gain": 0.642154
+   "ticker": "CARR",
+   "side": -1,
+   "entry": "2026-10-05",
+   "open": false,
+   "exit": "2026-12-16",
+   "sessions": 51,
+   "weight": 0.0168942,
+   "profit": 0.00113675,
+   "return": 0.0672862
   }
  ],
  "worst": [
   {
-   "ticker": "COHR",
-   "model": "gpt-6-astra",
-   "date": "2026-11-03",
-   "end_date": "2026-12-01",
-   "rating": "Underweight",
-   "change": 0.281315,
-   "adjusted": 0.48628,
-   "gain": -0.48628
+   "ticker": "AMAT",
+   "side": 1,
+   "entry": "2026-10-15",
+   "open": false,
+   "exit": "2026-12-04",
+   "sessions": 35,
+   "weight": 0.00784018,
+   "profit": -0.00348798,
+   "return": -0.444885
   },
   {
-   "ticker": "STRL",
-   "model": "gpt-6-astra",
-   "date": "2026-11-03",
-   "end_date": "2026-12-15",
-   "rating": "Underweight",
-   "change": -0.212654,
-   "adjusted": 0.355877,
-   "gain": -0.355877
+   "ticker": "PDD",
+   "side": -1,
+   "entry": "2026-10-05",
+   "open": false,
+   "exit": "2026-12-15",
+   "sessions": 50,
+   "weight": 0.010667,
+   "profit": -0.00239051,
+   "return": -0.224103
   },
   {
    "ticker": "MRVL",
-   "model": "claude-opus-5-5",
-   "date": "2026-11-03",
-   "end_date": "2026-12-15",
-   "rating": "Underweight",
-   "change": -0.132639,
-   "adjusted": 0.353459,
-   "gain": -0.353459
+   "side": -1,
+   "entry": "2026-11-10",
+   "open": false,
+   "exit": "2026-12-08",
+   "sessions": 19,
+   "weight": 0.0146609,
+   "profit": -0.00068702,
+   "return": -0.0468608
   },
   {
-   "ticker": "COHR",
-   "model": "claude-opus-5-5",
-   "date": "2026-10-24",
-   "end_date": "2026-12-05",
-   "rating": "Underweight",
-   "change": 0.16728,
-   "adjusted": 0.336248,
-   "gain": -0.336248
+   "ticker": "TEAM",
+   "side": 1,
+   "entry": "2026-12-07",
+   "open": false,
+   "exit": "2026-12-14",
+   "sessions": 5,
+   "weight": 0.00393537,
+   "profit": -0.000498535,
+   "return": -0.12668
   },
   {
-   "ticker": "BE",
-   "model": "claude-opus-5-5",
-   "date": "2026-10-24",
-   "end_date": "2026-12-19",
-   "rating": "Underweight",
-   "change": 0.101242,
-   "adjusted": 0.327918,
-   "gain": -0.327918
+   "ticker": "ORCL",
+   "side": 1,
+   "entry": "2026-12-04",
+   "open": false,
+   "exit": "2026-12-07",
+   "sessions": 1,
+   "weight": 0.00556676,
+   "profit": -0.000413151,
+   "return": -0.0742174
   }
  ]
 }

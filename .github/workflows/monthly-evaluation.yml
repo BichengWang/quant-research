@@ -1,4 +1,4 @@
-# On the 1st, records how the forecasts published on altairworld.com did last month: writes the month's report
+# On the 1st, records what trading the forecasts published on altairworld.com returned last month: writes the month's report
 # under pages/research/forecast-evaluation/monthly/, commits it to main and publishes the site. A month that
 # already has a report is left as it is. A failed run can be repeated by hand, for any finished month.
 name: Monthly forecast evaluation
@@ -29,13 +29,15 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
+      - uses: astral-sh/setup-uv@v7
       - name: Write the month's report
         env:
           MONTH: ${{ inputs.month }}
         run: |
           # Yahoo or the report archive can be down for a few minutes.
           for attempt in 1 2 3; do
-            python -m experiments.forecast_evaluation.monthly ${MONTH:+"--month=$MONTH"} && exit 0
+            uv run --no-project --python 3.13 --with-requirements experiments/forecast_evaluation/requirements.txt \
+              python -m experiments.forecast_evaluation.monthly ${MONTH:+"--month=$MONTH"} && exit 0
             sleep $((attempt * 120))
           done
           exit 1

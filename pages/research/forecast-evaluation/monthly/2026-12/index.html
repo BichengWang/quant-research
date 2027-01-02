@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Forecast evaluation, December 2026</title>
+  <title>Forecast strategy, December 2026</title>
   <link rel="stylesheet" href="../../../../style.css">
 </head>
 <body>
@@ -14,118 +14,185 @@
     <article class="spike report">
       <header>
         <p class="kicker">Monthly report</p>
-        <h1>Forecast evaluation, December 2026</h1>
+        <h1>Forecast strategy, December 2026</h1>
       </header>
-<p>The ratings portfolio returned +2.6% in December 2026, against −1.0% for SPY, +0.8% for QQQ, −1.5% for SOXX.</p>
-<p>306 forecasts ended in the month. 102 of 197 buy and sell ratings were on the right side of the market, and 184 of 236 price targets were reached.</p>
-<p>Since the start, none of the 6 measures that can be judged differs clearly from chance.</p>
+<p>The forecast strategy returned +2.1% in December 2026, against −1.0% for SPY, +0.8% for QQQ, −1.5% for SOXX.</p>
+<p>Since its first trade it returned +7.9% with 5.4% yearly volatility and a Sharpe ratio of 2.41 (95% range 0.21 to 4.50). Its alpha against SPY has a t-statistic of 1.87; about 2 is needed to rule out luck.</p>
       <nav aria-label="On this page">
         <strong>On this page</strong>
         <ul>
           <li><a href="#returns-by-month">Returns by month</a></li>
-          <li><a href="#since-the-start">Since the start</a></li>
-          <li><a href="#skill-against-chance">Skill against chance</a></li>
-          <li><a href="#models">Models</a></li>
-          <li><a href="#best-ratings-that-ended">Best ratings that ended</a></li>
-          <li><a href="#worst-ratings-that-ended">Worst ratings that ended</a></li>
+          <li><a href="#strategy-and-funds-since-the-start">Strategy and funds since the start</a></li>
+          <li><a href="#strategy-statistics-since-the-start">Strategy statistics since the start</a></li>
+          <li><a href="#positions-since-the-start">Positions since the start</a></li>
+          <li><a href="#the-strategy-with-one-rule-changed">The strategy with one rule changed</a></li>
+          <li><a href="#expected-and-realized-returns">Expected and realized returns</a></li>
+          <li><a href="#forecast-statistics">Forecast statistics</a></li>
+          <li><a href="#the-strategy-on-each-model-s-forecasts">The strategy on each model&#x27;s forecasts</a></li>
+          <li><a href="#largest-gains-closed-this-month">Largest gains closed this month</a></li>
+          <li><a href="#largest-losses-closed-this-month">Largest losses closed this month</a></li>
           <li><a href="#downloads">Downloads</a></li>
           <li><a href="#columns">Columns</a></li>
         </ul>
       </nav>
 <h2 id="returns-by-month">Returns by month</h2>
-<p>The portfolio trades every published rating at the next open and pays costs. The first month is partial.</p>
+<p>The first month is partial.</p>
 <div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
 <table>
-<thead><tr><th scope="col" title="Calendar month">Month</th><th scope="col" title="Return in the month, dividends included; after 10 basis points of every traded dollar">Ratings portfolio</th><th scope="col" title="Return in the month, dividends included; bought and held">SPY</th><th scope="col" title="Return in the month, dividends included; bought and held">QQQ</th><th scope="col" title="Return in the month, dividends included; bought and held">SOXX</th></tr></thead>
+<thead><tr><th scope="col" title="Calendar month">Month</th><th scope="col" title="Return in the month, dividends included; after trading costs and the fee on shorted stock">Forecast strategy</th><th scope="col" title="Return in the month, dividends included; bought and held">SPY</th><th scope="col" title="Return in the month, dividends included; bought and held">QQQ</th><th scope="col" title="Return in the month, dividends included; bought and held">SOXX</th></tr></thead>
 <tbody>
-<tr><td>June 2026</td><td>−0.55%</td><td>−0.88%</td><td>+0.02%</td><td>+13.73%</td></tr>
-<tr><td>July 2026</td><td>+0.02%</td><td>+0.03%</td><td>−6.57%</td><td>−21.20%</td></tr>
-<tr><td>August 2026</td><td>−1.58%</td><td>+2.68%</td><td>+4.18%</td><td>+1.22%</td></tr>
-<tr><td>September 2026</td><td>−1.99%</td><td>−0.33%</td><td>+3.32%</td><td>+11.34%</td></tr>
-<tr><td>October 2026</td><td>+12.74%</td><td>−0.91%</td><td>−6.66%</td><td>−17.08%</td></tr>
-<tr><td>November 2026</td><td>+6.70%</td><td>−3.02%</td><td>−4.68%</td><td>−12.25%</td></tr>
-<tr><td>December 2026</td><td>+2.62%</td><td>−0.98%</td><td>+0.84%</td><td>−1.47%</td></tr>
+<tr><td>June 2026</td><td>+0.18%</td><td>−0.88%</td><td>+0.02%</td><td>+13.73%</td></tr>
+<tr><td>July 2026</td><td>+1.11%</td><td>+0.03%</td><td>−6.57%</td><td>−21.20%</td></tr>
+<tr><td>August 2026</td><td>+0.33%</td><td>+2.68%</td><td>+4.18%</td><td>+1.22%</td></tr>
+<tr><td>September 2026</td><td>+0.05%</td><td>−0.33%</td><td>+3.32%</td><td>+11.34%</td></tr>
+<tr><td>October 2026</td><td>+2.79%</td><td>−0.91%</td><td>−6.66%</td><td>−17.08%</td></tr>
+<tr><td>November 2026</td><td>+1.07%</td><td>−3.02%</td><td>−4.68%</td><td>−12.25%</td></tr>
+<tr><td>December 2026</td><td>+2.15%</td><td>−0.98%</td><td>+0.84%</td><td>−1.47%</td></tr>
 </tbody>
 </table>
 </div>
-<h2 id="since-the-start">Since the start</h2>
-<p>The portfolio made 293 trades and was 36% net short on average, with a beta to SPY of −1.3. Beyond the market&#x27;s move its t-statistic is 1.0; about 2 is needed to rule out luck.</p>
+<h2 id="strategy-and-funds-since-the-start">Strategy and funds since the start</h2>
 <div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
 <table>
-<thead><tr><th scope="col" title="The ratings portfolio, or a fund held over the same days">Investment</th><th scope="col" title="Value at the last close ÷ value at the first open − 1">Total return</th><th scope="col" title="Standard deviation of daily returns × √252">Volatility</th><th scope="col" title="Mean daily return ÷ standard deviation of daily returns × √252">Sharpe</th><th scope="col" title="Largest fall from a previous high">Largest drop</th></tr></thead>
+<thead><tr><th scope="col" title="The strategy, or a fund bought at its first open and held">Investment</th><th scope="col" title="Value at the last close ÷ value at the first open − 1">Total return</th><th scope="col" title="Standard deviation of daily returns × √252">Volatility</th><th scope="col" title="Mean daily return ÷ standard deviation of daily returns × √252">Sharpe</th><th scope="col" title="Mean daily return ÷ root mean square of daily losses × √252">Sortino</th><th scope="col" title="Largest fall from a previous high">Largest drop</th><th scope="col" title="Yearly return ÷ largest drop">Calmar</th></tr></thead>
 <tbody>
-<tr><td>Ratings portfolio</td><td>+18.46%</td><td>30.50%</td><td>1.09</td><td>13.87%</td></tr>
-<tr><td>SPY</td><td>−3.43%</td><td>17.33%</td><td>−0.25</td><td>11.62%</td></tr>
-<tr><td>QQQ</td><td>−9.76%</td><td>27.90%</td><td>−0.48</td><td>19.91%</td></tr>
-<tr><td>SOXX</td><td>−27.60%</td><td>63.90%</td><td>−0.53</td><td>43.44%</td></tr>
+<tr><td>Forecast strategy</td><td>+7.90%</td><td>5.39%</td><td>2.41</td><td>4.31</td><td>2.67%</td><td>5.15</td></tr>
+<tr><td>SPY</td><td>−3.43%</td><td>17.39%</td><td>−0.25</td><td>−0.35</td><td>11.62%</td><td>−0.49</td></tr>
+<tr><td>QQQ</td><td>−9.76%</td><td>28.00%</td><td>−0.48</td><td>−0.67</td><td>19.91%</td><td>−0.80</td></tr>
+<tr><td>SOXX</td><td>−27.60%</td><td>64.11%</td><td>−0.53</td><td>−0.73</td><td>43.44%</td><td>−0.97</td></tr>
 </tbody>
 </table>
 </div>
-<h2 id="skill-against-chance">Skill against chance</h2>
-<p>All 532 forecasts that had ended by 2026-12-31.</p>
+<h2 id="strategy-statistics-since-the-start">Strategy statistics since the start</h2>
 <div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
 <table>
-<thead><tr><th scope="col" title="What is compared with chance; the study explains each">Measure</th><th scope="col" title="Ended forecasts the measure uses">Forecasts</th><th scope="col" title="The measure&#x27;s value">Result</th><th scope="col" title="What the same ratings or targets would get without any knowledge">By chance</th><th scope="col" title="Range for the result less chance, allowing for shared tickers and months">95% range of the difference</th><th scope="col" title="Corrected for testing six measures together">Reading</th><th scope="col" title="From the previous monthly report, when there is one">Result a month earlier</th></tr></thead>
+<thead><tr><th scope="col" title="Measured on daily returns and closing positions">Statistic</th><th scope="col" title="From the first trade to the month&#x27;s last close">Value</th></tr></thead>
 <tbody>
-<tr><td>Return from following the ratings</td><td>315</td><td>3.4%</td><td>0.0%</td><td>−2.3% to 9.2%</td><td>No clear difference</td><td>4.4%</td></tr>
-<tr><td>Buy ratings minus sell ratings</td><td>315</td><td>−4.5%</td><td>0.0%</td><td>−17.4% to 8.3%</td><td>No clear difference</td><td>1.3%</td></tr>
-<tr><td>Ratings on the right side of the market</td><td>315</td><td>54.9%</td><td>56.1%</td><td>−5.7% to 3.4%</td><td>No clear difference</td><td>60.2%</td></tr>
-<tr><td>Rank correlation of targets and returns (IC)</td><td>390</td><td>0.03</td><td>0.00</td><td>−0.16 to 0.21</td><td>No clear difference</td><td>0.09</td></tr>
-<tr><td>Price targets reached</td><td>358</td><td>66.8%</td><td>64.4%</td><td>−6.3% to 11.1%</td><td>No clear difference</td><td>61.4%</td></tr>
-<tr><td>Target accuracy over assuming no change</td><td>515</td><td>3.3%</td><td>0.0%</td><td>−8.0% to 14.6%</td><td>No clear difference</td><td>−1.4%</td></tr>
+<tr><td>Sharpe ratio, 95% range</td><td>0.21 to 4.50</td></tr>
+<tr><td>Alpha against SPY, a year</td><td>12.6%</td></tr>
+<tr><td>t-statistic of alpha</td><td>1.87</td></tr>
+<tr><td>Beta to SPY</td><td>−0.08</td></tr>
+<tr><td>Average of the worst 5% of days</td><td>−0.7%</td></tr>
+<tr><td>Skew / excess kurtosis</td><td>0.83 / 4.35</td></tr>
+<tr><td>Long plus short, average share of equity</td><td>37.4%</td></tr>
+<tr><td>Long less short</td><td>−2.3%</td></tr>
+<tr><td>Stocks held, average</td><td>33</td></tr>
+<tr><td>Traded value a year ÷ equity</td><td>11.9</td></tr>
+<tr><td>Trading costs paid, share of equity</td><td>0.7%</td></tr>
 </tbody>
 </table>
 </div>
-<h2 id="models">Models</h2>
+<h2 id="positions-since-the-start">Positions since the start</h2>
+<p>Open positions are counted at the last close.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="Long positions gain when the stock rises, short ones when it falls">Side</th><th scope="col" title="From the first share to the last one">Positions</th><th scope="col" title="Sum of daily profit ÷ the day&#x27;s starting equity, after trading costs">Profit</th><th scope="col" title="Profit ÷ the position&#x27;s average weight, averaged over positions">Mean return</th><th scope="col" title="The middle position&#x27;s return">Median return</th><th scope="col" title="Average profit of profitable positions ÷ average loss of the others">Gain ÷ loss</th><th scope="col" title="Total gains ÷ total losses">Profit factor</th><th scope="col" title="Average sessions from entry to exit">Sessions held</th></tr></thead>
+<tbody>
+<tr><td>All</td><td>234</td><td>+7.80%</td><td>+3.56%</td><td>+3.10%</td><td>1.08</td><td>1.89</td><td>20.77</td></tr>
+<tr><td>Long</td><td>98</td><td>−1.66%</td><td>−0.39%</td><td>+0.45%</td><td>0.64</td><td>0.69</td><td>25.27</td></tr>
+<tr><td>Short</td><td>136</td><td>+9.47%</td><td>+6.40%</td><td>+4.50%</td><td>1.46</td><td>3.78</td><td>17.54</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="the-strategy-with-one-rule-changed">The strategy with one rule changed</h2>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="The rule that differs from the strategy">Change</th><th scope="col" title="Value at the last close ÷ value at the first open − 1">Total return</th><th scope="col" title="Standard deviation of daily returns × √252">Volatility</th><th scope="col" title="Mean daily return ÷ standard deviation of daily returns × √252">Sharpe</th><th scope="col" title="Largest fall from a previous high">Largest drop</th><th scope="col" title="Alpha against SPY ÷ its standard error">t of alpha</th></tr></thead>
+<tbody>
+<tr><td>No costs</td><td>+8.77%</td><td>5.35%</td><td>2.68</td><td>2.53%</td><td>2.07</td></tr>
+<tr><td>Double costs</td><td>+7.01%</td><td>5.41%</td><td>2.14</td><td>2.78%</td><td>1.68</td></tr>
+<tr><td>One session late</td><td>+8.68%</td><td>4.99%</td><td>2.87</td><td>2.32%</td><td>2.01</td></tr>
+<tr><td>Every position at full size</td><td>+15.66%</td><td>12.18%</td><td>2.08</td><td>5.55%</td><td>1.87</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="expected-and-realized-returns">Expected and realized returns</h2>
+<p>The 529 forecasts whose full horizon had passed by 2026-12-31.</p>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="Price target ÷ report price, in logs, grouped">Expected return</th><th scope="col" title="Ended forecasts in the group">Forecasts</th><th scope="col" title="Average log return the targets implied">Mean expected</th><th scope="col" title="Average log return to the horizon&#x27;s last close">Mean realized</th><th scope="col" title="Average return less beta times SPY&#x27;s, from the first close after the report">Against the market</th></tr></thead>
+<tbody>
+<tr><td>Below −10.0%</td><td>69</td><td>−16.94%</td><td>−21.67%</td><td>−8.93%</td></tr>
+<tr><td>−10.0% to −5.0%</td><td>100</td><td>−7.00%</td><td>−14.72%</td><td>−4.01%</td></tr>
+<tr><td>−5.0% to 0.0%</td><td>140</td><td>−2.57%</td><td>−8.77%</td><td>−1.54%</td></tr>
+<tr><td>0.0% to 5.0%</td><td>178</td><td>+0.68%</td><td>−6.34%</td><td>−3.03%</td></tr>
+<tr><td>5.0% to 10.0%</td><td>24</td><td>+7.54%</td><td>−10.97%</td><td>−0.53%</td></tr>
+<tr><td>10.0% or more</td><td>15</td><td>+12.85%</td><td>−7.76%</td><td>−3.71%</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="forecast-statistics">Forecast statistics</h2>
+<div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
+<table>
+<thead><tr><th scope="col" title="The study defines each">Statistic</th><th scope="col" title="Ended forecasts used">Forecasts</th><th scope="col" title="Estimate">Value</th><th scope="col" title="Allows for shared tickers and months">95% range</th><th scope="col" title="Value ÷ standard error">t</th></tr></thead>
+<tbody>
+<tr><td>Market-adjusted return in the rating&#x27;s direction</td><td>315</td><td>3.4%</td><td>−2.3% to 9.2%</td><td>1.41</td></tr>
+<tr><td>Buys&#x27; market-adjusted return less sells&#x27;</td><td>315</td><td>−4.5%</td><td>−17.4% to 8.3%</td><td>−0.83</td></tr>
+<tr><td>Rank correlation of expected and realized return (IC)</td><td>390</td><td>0.03</td><td>−0.16 to 0.21</td><td>0.34</td></tr>
+<tr><td>Realized return per 1% of expected return</td><td>526</td><td>0.74</td><td>0.01 to 1.46</td><td>2.40</td></tr>
+<tr><td>Forecast error saved against assuming no change</td><td>512</td><td>3.3%</td><td>−8.1% to 14.7%</td><td>0.68</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="the-strategy-on-each-model-s-forecasts">The strategy on each model&#x27;s forecasts</h2>
 <p>Models covered different stocks and dates, so this is not a ranking.</p>
 <div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
 <table>
-<thead><tr><th scope="col" title="Model that wrote the forecasts">Model</th><th scope="col" title="Its forecasts whose horizon ended in the month">Ended this month</th><th scope="col" title="Those of them rated Buy, Overweight, Underweight or Sell, except on SPY">Buys and sells</th><th scope="col" title="Of those, how many were on the right side of the market">Right</th><th scope="col" title="Return in the month of a portfolio of its ratings alone, after costs">Portfolio this month</th><th scope="col" title="The same since its first rating">Portfolio since its start</th></tr></thead>
+<thead><tr><th scope="col" title="Model that wrote the forecasts">Model</th><th scope="col" title="Return in the month, after costs">This month</th><th scope="col" title="Value at the last close ÷ value at the first open − 1">Total return</th><th scope="col" title="Standard deviation of daily returns × √252">Volatility</th><th scope="col" title="Mean daily return ÷ standard deviation of daily returns × √252">Sharpe</th><th scope="col" title="Largest fall from a previous high">Largest drop</th></tr></thead>
 <tbody>
-<tr><td>claude-opus-5-5</td><td>96</td><td>70</td><td>37</td><td>+3.47%</td><td>+30.92%</td></tr>
-<tr><td>gpt-6-astra</td><td>57</td><td>51</td><td>24</td><td>−3.56%</td><td>+9.48%</td></tr>
-<tr><td>gpt-5-5</td><td>45</td><td>14</td><td>4</td><td>—</td><td>−1.29%</td></tr>
-<tr><td>gpt-6-2-astra</td><td>24</td><td>15</td><td>6</td><td>+1.15%</td><td>−0.51%</td></tr>
-<tr><td>gemini-3-8-flash</td><td>23</td><td>16</td><td>12</td><td>—</td><td>+2.03%</td></tr>
-<tr><td>claude-opus-4-8</td><td>21</td><td>6</td><td>6</td><td>—</td><td>+5.45%</td></tr>
-<tr><td>glm-5-2</td><td>19</td><td>13</td><td>6</td><td>—</td><td>+3.73%</td></tr>
-<tr><td>claude-fable-5-2</td><td>7</td><td>3</td><td>1</td><td>+0.50%</td><td>+0.82%</td></tr>
-<tr><td>gpt-6-3-astra</td><td>6</td><td>4</td><td>4</td><td>—</td><td>—</td></tr>
-<tr><td>gpt-5-6-sol</td><td>3</td><td>2</td><td>1</td><td>—</td><td>−3.86%</td></tr>
-<tr><td>claude-fable-5-1</td><td>2</td><td>1</td><td>0</td><td>+0.09%</td><td>+0.91%</td></tr>
-<tr><td>gemini-3-7-flash</td><td>2</td><td>1</td><td>1</td><td>—</td><td>+2.28%</td></tr>
-<tr><td>claude-opus-5</td><td>1</td><td>1</td><td>0</td><td>—</td><td>−1.85%</td></tr>
+<tr><td>gpt-6-astra</td><td>+0.81%</td><td>+13.82%</td><td>15.79%</td><td>2.69</td><td>5.67%</td></tr>
+<tr><td>claude-opus-5-5</td><td>+1.83%</td><td>+12.25%</td><td>16.55%</td><td>2.63</td><td>5.84%</td></tr>
+<tr><td>gpt-6-sol</td><td>+0.48%</td><td>+4.05%</td><td>7.33%</td><td>2.24</td><td>1.47%</td></tr>
+<tr><td>gemini-3-5-flash</td><td>+0.25%</td><td>+2.00%</td><td>2.29%</td><td>1.73</td><td>1.11%</td></tr>
+<tr><td>claude-opus-4-8</td><td>0.00%</td><td>+1.27%</td><td>0.99%</td><td>2.20</td><td>0.39%</td></tr>
+<tr><td>gemini-3-6-flash</td><td>+0.25%</td><td>+1.22%</td><td>2.01%</td><td>1.44</td><td>0.85%</td></tr>
+<tr><td>gpt-6-2-astra</td><td>+3.08%</td><td>+1.10%</td><td>15.17%</td><td>0.74</td><td>3.80%</td></tr>
+<tr><td>claude-fable-5-2</td><td>+0.38%</td><td>+0.51%</td><td>2.21%</td><td>1.71</td><td>0.49%</td></tr>
+<tr><td>glm-5-2</td><td>−0.09%</td><td>+0.45%</td><td>2.14%</td><td>0.41</td><td>1.38%</td></tr>
+<tr><td>gemini-4-hydrogen-xhigh</td><td>+0.45%</td><td>+0.44%</td><td>0.89%</td><td>5.19</td><td>0.10%</td></tr>
+<tr><td>claude-opus-4-7</td><td>0.00%</td><td>+0.37%</td><td>0.52%</td><td>1.20</td><td>0.17%</td></tr>
+<tr><td>gemini-3-7-flash</td><td>+0.46%</td><td>+0.36%</td><td>2.21%</td><td>0.48</td><td>1.14%</td></tr>
+<tr><td>claude-fable-5-1</td><td>0.00%</td><td>+0.30%</td><td>1.41%</td><td>1.15</td><td>0.32%</td></tr>
+<tr><td>gpt-5-5</td><td>+0.29%</td><td>+0.20%</td><td>1.57%</td><td>0.25</td><td>1.06%</td></tr>
+<tr><td>gpt-6-1-sol</td><td>0.00%</td><td>+0.16%</td><td>0.34%</td><td>1.91</td><td>0.07%</td></tr>
+<tr><td>glm-5-3</td><td>0.00%</td><td>+0.14%</td><td>0.15%</td><td>2.97</td><td>0.02%</td></tr>
+<tr><td>claude-opus-5</td><td>−0.03%</td><td>+0.13%</td><td>1.42%</td><td>0.23</td><td>0.52%</td></tr>
+<tr><td>gpt-5-6-sol</td><td>+0.11%</td><td>−0.15%</td><td>0.92%</td><td>−0.38</td><td>0.76%</td></tr>
+<tr><td>claude-fable-5</td><td>−0.32%</td><td>−0.79%</td><td>2.20%</td><td>−0.72</td><td>2.22%</td></tr>
+<tr><td>gemini-3-8-flash-high</td><td>+0.04%</td><td>−1.93%</td><td>15.38%</td><td>−0.44</td><td>8.36%</td></tr>
+<tr><td>gemini-3-8-flash</td><td>−0.42%</td><td>−2.56%</td><td>6.61%</td><td>−1.22</td><td>4.32%</td></tr>
+<tr><td>gemini-4-argon</td><td>−0.27%</td><td>−5.77%</td><td>16.72%</td><td>−1.58</td><td>9.02%</td></tr>
 </tbody>
 </table>
 </div>
-<h2 id="best-ratings-that-ended">Best ratings that ended</h2>
+<h2 id="largest-gains-closed-this-month">Largest gains closed this month</h2>
 <div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
 <table>
-<thead><tr><th scope="col" title="Stock or fund forecast">Ticker</th><th scope="col" title="Model that wrote the forecasts">Model</th><th scope="col" title="Analysis date of the report">Forecast date</th><th scope="col" title="Last day of its horizon">Ended</th><th scope="col" title="The report&#x27;s final rating">Rating</th><th scope="col" title="From the report&#x27;s price to the last close of the horizon">Price change</th><th scope="col" title="Sum of daily returns less beta times SPY&#x27;s, from the first close after the report">Against market</th></tr></thead>
+<thead><tr><th scope="col" title="Stock or fund">Ticker</th><th scope="col" title="Long or short">Side</th><th scope="col" title="Session of the first trade">Entry</th><th scope="col" title="Session of the last trade">Exit</th><th scope="col" title="Average share of equity at the close">Average weight</th><th scope="col" title="Profit ÷ average weight">Return</th><th scope="col" title="Sum of daily profit ÷ the day&#x27;s starting equity">Profit</th></tr></thead>
 <tbody>
-<tr><td>INTC</td><td>claude-opus-4-8</td><td>2026-06-22</td><td>2026-12-22</td><td>Underweight</td><td>−57.56%</td><td>−64.93%</td></tr>
-<tr><td>INTC</td><td>glm-5-2</td><td>2026-06-22</td><td>2026-12-22</td><td>Underweight</td><td>−57.56%</td><td>−64.93%</td></tr>
-<tr><td>INTC</td><td>claude-opus-4-8</td><td>2026-06-21</td><td>2026-12-21</td><td>Underweight</td><td>−55.82%</td><td>−64.78%</td></tr>
-<tr><td>INTC</td><td>gpt-5-5</td><td>2026-06-21</td><td>2026-12-21</td><td>Underweight</td><td>−55.82%</td><td>−64.78%</td></tr>
-<tr><td>INTC</td><td>claude-opus-4-8</td><td>2026-06-18</td><td>2026-12-18</td><td>Underweight</td><td>−56.27%</td><td>−64.22%</td></tr>
+<tr><td>LEN</td><td>Short</td><td>2026-12-04</td><td>2026-12-17</td><td>1.94%</td><td>+18.75%</td><td>+0.36%</td></tr>
+<tr><td>PFE</td><td>Short</td><td>2026-11-30</td><td>2026-12-17</td><td>1.85%</td><td>+8.57%</td><td>+0.16%</td></tr>
+<tr><td>SNDK</td><td>Short</td><td>2026-12-07</td><td>2026-12-09</td><td>2.44%</td><td>+5.99%</td><td>+0.15%</td></tr>
+<tr><td>LEN</td><td>Short</td><td>2026-11-30</td><td>2026-12-03</td><td>1.54%</td><td>+8.20%</td><td>+0.13%</td></tr>
+<tr><td>CARR</td><td>Short</td><td>2026-10-05</td><td>2026-12-16</td><td>1.69%</td><td>+6.73%</td><td>+0.11%</td></tr>
 </tbody>
 </table>
 </div>
-<h2 id="worst-ratings-that-ended">Worst ratings that ended</h2>
+<h2 id="largest-losses-closed-this-month">Largest losses closed this month</h2>
 <div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
 <table>
-<thead><tr><th scope="col" title="Stock or fund forecast">Ticker</th><th scope="col" title="Model that wrote the forecasts">Model</th><th scope="col" title="Analysis date of the report">Forecast date</th><th scope="col" title="Last day of its horizon">Ended</th><th scope="col" title="The report&#x27;s final rating">Rating</th><th scope="col" title="From the report&#x27;s price to the last close of the horizon">Price change</th><th scope="col" title="Sum of daily returns less beta times SPY&#x27;s, from the first close after the report">Against market</th></tr></thead>
+<thead><tr><th scope="col" title="Stock or fund">Ticker</th><th scope="col" title="Long or short">Side</th><th scope="col" title="Session of the first trade">Entry</th><th scope="col" title="Session of the last trade">Exit</th><th scope="col" title="Average share of equity at the close">Average weight</th><th scope="col" title="Profit ÷ average weight">Return</th><th scope="col" title="Sum of daily profit ÷ the day&#x27;s starting equity">Profit</th></tr></thead>
 <tbody>
-<tr><td>COHR</td><td>gpt-6-astra</td><td>2026-11-03</td><td>2026-12-01</td><td>Underweight</td><td>+28.13%</td><td>+48.63%</td></tr>
-<tr><td>STRL</td><td>gpt-6-astra</td><td>2026-11-03</td><td>2026-12-15</td><td>Underweight</td><td>−21.27%</td><td>+35.59%</td></tr>
-<tr><td>MRVL</td><td>claude-opus-5-5</td><td>2026-11-03</td><td>2026-12-15</td><td>Underweight</td><td>−13.26%</td><td>+35.35%</td></tr>
-<tr><td>COHR</td><td>claude-opus-5-5</td><td>2026-10-24</td><td>2026-12-05</td><td>Underweight</td><td>+16.73%</td><td>+33.62%</td></tr>
-<tr><td>BE</td><td>claude-opus-5-5</td><td>2026-10-24</td><td>2026-12-19</td><td>Underweight</td><td>+10.12%</td><td>+32.79%</td></tr>
+<tr><td>AMAT</td><td>Long</td><td>2026-10-15</td><td>2026-12-04</td><td>0.78%</td><td>−44.49%</td><td>−0.35%</td></tr>
+<tr><td>PDD</td><td>Short</td><td>2026-10-05</td><td>2026-12-15</td><td>1.07%</td><td>−22.41%</td><td>−0.24%</td></tr>
+<tr><td>MRVL</td><td>Short</td><td>2026-11-10</td><td>2026-12-08</td><td>1.47%</td><td>−4.69%</td><td>−0.07%</td></tr>
+<tr><td>TEAM</td><td>Long</td><td>2026-12-07</td><td>2026-12-14</td><td>0.39%</td><td>−12.67%</td><td>−0.05%</td></tr>
+<tr><td>ORCL</td><td>Long</td><td>2026-12-04</td><td>2026-12-07</td><td>0.56%</td><td>−7.42%</td><td>−0.04%</td></tr>
 </tbody>
 </table>
 </div>
 <h2 id="downloads">Downloads</h2>
-<p class="meta"><a href="summary.json">Data (JSON)</a> · <a href="../index.html">All months</a> · <a href="../../index.html">Method</a></p>
+<p class="meta"><a href="summary.json">Data (JSON)</a> · <a href="../index.html">All months</a> · <a href="../../index.html">Strategy and method</a></p>
 <h2 id="columns">Columns</h2>
 <p>Every column in this report, in order of first use.</p>
 <div class="table-scroll" role="region" aria-label="Report table" tabindex="0">
@@ -133,34 +200,43 @@
 <thead><tr><th scope="col" title="The column heading used in this report">Column</th><th scope="col" title="How the value is defined or computed">What it means</th></tr></thead>
 <tbody>
 <tr><td>Month</td><td>Calendar month</td></tr>
-<tr><td>Ratings portfolio</td><td>Return in the month, dividends included; after 10 basis points of every traded dollar</td></tr>
+<tr><td>Forecast strategy</td><td>Return in the month, dividends included; after trading costs and the fee on shorted stock</td></tr>
 <tr><td>SPY</td><td>Return in the month, dividends included; bought and held</td></tr>
 <tr><td>QQQ</td><td>Return in the month, dividends included; bought and held</td></tr>
 <tr><td>SOXX</td><td>Return in the month, dividends included; bought and held</td></tr>
-<tr><td>Investment</td><td>The ratings portfolio, or a fund held over the same days</td></tr>
+<tr><td>Investment</td><td>The strategy, or a fund bought at its first open and held</td></tr>
 <tr><td>Total return</td><td>Value at the last close ÷ value at the first open − 1</td></tr>
 <tr><td>Volatility</td><td>Standard deviation of daily returns × √252</td></tr>
 <tr><td>Sharpe</td><td>Mean daily return ÷ standard deviation of daily returns × √252</td></tr>
+<tr><td>Sortino</td><td>Mean daily return ÷ root mean square of daily losses × √252</td></tr>
 <tr><td>Largest drop</td><td>Largest fall from a previous high</td></tr>
-<tr><td>Measure</td><td>What is compared with chance; the study explains each</td></tr>
-<tr><td>Forecasts</td><td>Ended forecasts the measure uses</td></tr>
-<tr><td>Result</td><td>The measure&#x27;s value</td></tr>
-<tr><td>By chance</td><td>What the same ratings or targets would get without any knowledge</td></tr>
-<tr><td>95% range of the difference</td><td>Range for the result less chance, allowing for shared tickers and months</td></tr>
-<tr><td>Reading</td><td>Corrected for testing six measures together</td></tr>
-<tr><td>Result a month earlier</td><td>From the previous monthly report, when there is one</td></tr>
+<tr><td>Calmar</td><td>Yearly return ÷ largest drop</td></tr>
+<tr><td>Statistic</td><td>Measured on daily returns and closing positions</td></tr>
+<tr><td>Value</td><td>From the first trade to the month&#x27;s last close</td></tr>
+<tr><td>Side</td><td>Long positions gain when the stock rises, short ones when it falls</td></tr>
+<tr><td>Positions</td><td>From the first share to the last one</td></tr>
+<tr><td>Profit</td><td>Sum of daily profit ÷ the day&#x27;s starting equity, after trading costs</td></tr>
+<tr><td>Mean return</td><td>Profit ÷ the position&#x27;s average weight, averaged over positions</td></tr>
+<tr><td>Median return</td><td>The middle position&#x27;s return</td></tr>
+<tr><td>Gain ÷ loss</td><td>Average profit of profitable positions ÷ average loss of the others</td></tr>
+<tr><td>Profit factor</td><td>Total gains ÷ total losses</td></tr>
+<tr><td>Sessions held</td><td>Average sessions from entry to exit</td></tr>
+<tr><td>Change</td><td>The rule that differs from the strategy</td></tr>
+<tr><td>t of alpha</td><td>Alpha against SPY ÷ its standard error</td></tr>
+<tr><td>Expected return</td><td>Price target ÷ report price, in logs, grouped</td></tr>
+<tr><td>Forecasts</td><td>Ended forecasts in the group</td></tr>
+<tr><td>Mean expected</td><td>Average log return the targets implied</td></tr>
+<tr><td>Mean realized</td><td>Average log return to the horizon&#x27;s last close</td></tr>
+<tr><td>Against the market</td><td>Average return less beta times SPY&#x27;s, from the first close after the report</td></tr>
+<tr><td>95% range</td><td>Allows for shared tickers and months</td></tr>
+<tr><td>t</td><td>Value ÷ standard error</td></tr>
 <tr><td>Model</td><td>Model that wrote the forecasts</td></tr>
-<tr><td>Ended this month</td><td>Its forecasts whose horizon ended in the month</td></tr>
-<tr><td>Buys and sells</td><td>Those of them rated Buy, Overweight, Underweight or Sell, except on SPY</td></tr>
-<tr><td>Right</td><td>Of those, how many were on the right side of the market</td></tr>
-<tr><td>Portfolio this month</td><td>Return in the month of a portfolio of its ratings alone, after costs</td></tr>
-<tr><td>Portfolio since its start</td><td>The same since its first rating</td></tr>
-<tr><td>Ticker</td><td>Stock or fund forecast</td></tr>
-<tr><td>Forecast date</td><td>Analysis date of the report</td></tr>
-<tr><td>Ended</td><td>Last day of its horizon</td></tr>
-<tr><td>Rating</td><td>The report&#x27;s final rating</td></tr>
-<tr><td>Price change</td><td>From the report&#x27;s price to the last close of the horizon</td></tr>
-<tr><td>Against market</td><td>Sum of daily returns less beta times SPY&#x27;s, from the first close after the report</td></tr>
+<tr><td>This month</td><td>Return in the month, after costs</td></tr>
+<tr><td>Ticker</td><td>Stock or fund</td></tr>
+<tr><td>Entry</td><td>Session of the first trade</td></tr>
+<tr><td>Exit</td><td>Session of the last trade</td></tr>
+<tr><td>Average weight</td><td>Average share of equity at the close</td></tr>
+<tr><td>Return</td><td>Profit ÷ average weight</td></tr>
 </tbody>
 </table>
 </div>

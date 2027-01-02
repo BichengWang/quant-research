@@ -227,3 +227,4 @@ __marimo__/
 
 # Written by the Research Pages workflow on every deploy
 /pages/research/forecast-evaluation/latest.json
+/pages/research/forecast-evaluation/report.json

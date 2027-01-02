@@ -1,16 +1,21 @@
-"""Published forecasts, and what the price did by the end of each one's horizon.
+"""Step 1, forecast: read the published forecasts and state each one as something that can be traded.
 
 The TradingAgents index lists every forecast in daily tables: ticker, model, rating, price, target, confidence
-and horizon. A forecast is settled only once every horizon it stated has passed. Days are ordinals of `date`.
+and horizon. `clean` checks them against prices known when they were written. Days are ordinals of `date`.
 """
 
 import bisect
 import calendar
 import math
 import re
-from dataclasses import dataclass, field
-from datetime import date
+import urllib.request
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime
 from html.parser import HTMLParser
+
+from experiments.altair_tradingagents.study import ALIASES, MAX_LAG, known_after
+
+INDEX = "https://tradingagents-reports-cep.pages.dev/TradingAgents/"
 
 COLUMNS = ["Ticker", "Model", "Suggestion", "Current", "Target", "Target uplift", "1Y uplift", "Confidence", "Horizon"]
 RATINGS = ("Buy", "Overweight", "Hold", "Underweight", "Sell")
@@ -18,16 +23,12 @@ CONFIDENCES = ("High", "Medium", "Low")
 REPORT = re.compile(r"(?:^|/)(?P<ticker>[A-Z0-9][A-Z0-9.^-]{0,31})/(?P<run>(?P<day>\d{8})_[A-Za-z0-9][A-Za-z0-9._-]*_"
                     r"(?P<made>\d{8})_(?P<time>\d{6}))/complete_report/$")
 
-MAX_LAG = 3  # days; a report made later than this after its analysis date could have seen the outcome
 # The report's price must be this close to a close in the sessions up to its analysis date. Some reports quote an
 # index level or a per-share figure as the price.
 PRICE_TOLERANCE = 0.05
 PRICE_SESSIONS = 5
-MIN_TARGET_MOVE = 0.01  # a target closer than this forecasts no move, so reaching it says nothing
 MAX_TARGET_RATIO = 3  # a target this many times the price, or less, is another figure misread as one
-MARKET = "SPY"
-BETA_SESSIONS, MIN_BETA_SESSIONS = 126, 60
-RISK_SESSIONS, MIN_RISK_SESSIONS = 63, 20
+SIDES = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
 
 DURATION = re.compile(r"(\d+)(?:\s*[-–—]\s*(\d+))?\+?[\s-]*(?:full\s+)?(trading|calendar)?\s*"
                       r"(sessions?|days?|d|weeks?|w|months?|m|quarters?|years?)\b", re.IGNORECASE)
@@ -57,34 +58,20 @@ class Closes:
     splits: list[tuple[int, float]] = field(default_factory=list)
 
 
-@dataclass(slots=True)
-class Settled:
+@dataclass(frozen=True, slots=True)
+class Tradable:
+    """A forecast in today's share units. Only `side`, `expected` and `horizon` decide how it trades."""
     forecast: Forecast
-    end_day: int
-    start: float
+    after: int  # it can trade from the first open after this day
+    side: int  # 1 long, -1 short, 0 flat
+    price: float | None
     target: float | None
-    end: float
-    daily: list[float]  # returns beyond beta x the market's, from the first close after the report
-    risk: float | None  # expected standard deviation of the log price change over the horizon
-    reached: bool | None
-    reach_chance: float | None
+    problem: str | None  # why it cannot be traded, if it cannot
 
     @property
-    def change(self):
-        return self.end / self.start - 1
-
-    @property
-    def adjusted(self):
-        return sum(self.daily) if self.daily else None
-
-    @property
-    def side(self):
-        rating = self.forecast.rating
-        return 1 if rating in ("Buy", "Overweight") else -1 if rating in ("Underweight", "Sell") else 0
-
-    @property
-    def month(self):
-        return date.fromordinal(self.forecast.day).strftime("%Y-%m")
+    def expected(self):
+        """Expected log return to the target."""
+        return math.log(self.target / self.price) if self.price and self.target else None
 
 
 # ---------------------------------------------------------------- the index
@@ -170,8 +157,6 @@ def parse_index(html):
     return list(forecasts.values())
 
 
-# ---------------------------------------------------------------- settlement
-
 def end_day(day, horizon):
     """The last day of a horizon in days or months. A month-end start stays inside the target month."""
     unit, count = horizon
@@ -182,90 +167,49 @@ def end_day(day, horizon):
     return date(year, month + 1, min(start.day, calendar.monthrange(year, month + 1)[1])).toordinal()
 
 
-def reach_chance(move, daily_risk, sessions):
-    """Chance that one of `sessions` daily closes reaches a target when log prices have no trend.
+def last_session(days, day, horizon):
+    """Index of the last session of a horizon; past the end of `days` while it is still running."""
+    if horizon[0] == "sessions":
+        return bisect.bisect_right(days, day) - 1 + horizon[1]
+    end = end_day(day, horizon)
+    return len(days) if end > days[-1] else bisect.bisect_right(days, end) - 1
 
-    Twice the chance of ending beyond it (reflection principle), with the target moved 0.5826 daily deviations away
-    because only closes count (Broadie, Glasserman and Kou, 1997).
+
+# ---------------------------------------------------------------- cleaning
+
+def read(url=INDEX):
+    """Every published forecast, with one name per model."""
+    request = urllib.request.Request(url, headers={"User-Agent": "quant-research-forecast-evaluation/2.0"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return [replace(f, model=ALIASES.get(f.model, f.model)) for f in parse_index(response.read().decode("utf-8"))]
+
+
+def clean(forecasts, closes):
+    """Each forecast as a `Tradable`, in order of when it became public.
+
+    `closes` holds split-adjusted closes by ticker. Prices in reports are not split-adjusted, so later splits only
+    convert their units.
     """
-    distance = (abs(math.log(1 + move)) + 0.5826 * daily_risk) / (daily_risk * math.sqrt(sessions))
-    return math.erfc(distance / math.sqrt(2))
-
-
-def _daily_risk(closes, base):
-    """Root mean square daily log return over the sessions ending at `base`."""
-    first = max(1, base - RISK_SESSIONS + 1)
-    if base - first + 1 < MIN_RISK_SESSIONS:
-        return None
-    return math.sqrt(sum(math.log(closes[i] / closes[i - 1]) ** 2 for i in range(first, base + 1)) / (base - first + 1)) or None
-
-
-def _paired(stock, market, i):
-    """The stock's and the market's return into session `i`; None when the market lacks a close."""
-    before, after = market.get(stock.days[i - 1]), market.get(stock.days[i])
-    return (stock.closes[i] / stock.closes[i - 1] - 1, after / before - 1) if before and after else None
-
-
-def _beta(stock, market, base):
-    """Market beta over the sessions ending at `base`, pulled a third of the way to 1 (Blume, 1975)."""
-    pairs = [p for i in range(max(1, base - BETA_SESSIONS + 1), base + 1) if (p := _paired(stock, market, i))]
-    if len(pairs) < MIN_BETA_SESSIONS:
-        return 1.0
-    own, other = (sum(column) / len(pairs) for column in zip(*pairs))
-    spread = sum((m - other) ** 2 for _, m in pairs)
-    return 1 / 3 + 2 / 3 * sum((s - own) * (m - other) for s, m in pairs) / spread if spread else 1.0
-
-
-def settle(forecasts, series, today):
-    """Settled forecasts, newest end first, and how many were left out for each reason.
-
-    Every close in `series` is final, and horizons that ended before `today` have passed.
-    """
-    settled, left_out = [], dict.fromkeys(("open", "no_horizon", "late", "no_prices", "price_mismatch"), 0)
-    market = dict(zip(series[MARKET].days, series[MARKET].closes))
+    result = []
     for f in forecasts:
-        if not f.horizon:
-            left_out["no_horizon"] += 1
-            continue
-        unit, count = f.horizon
-        end = None if unit == "sessions" else end_day(f.day, f.horizon)
-        if end is not None and end >= today:
-            left_out["open"] += 1
-            continue
-        stock = series.get(f.ticker)
+        day = date.fromordinal(f.day)
+        made = datetime.strptime(f"{date.fromordinal(f.made):%Y%m%d}{f.made_at}", "%Y%m%d%H%M%S")
+        after = (known_after(day, made) or day).toordinal()
+        stock = closes.get(f.ticker)
         base = bisect.bisect_right(stock.days, f.day) - 1 if stock else -1
-        if base < 0:
-            left_out["open" if end is None and f.day + count >= today else "no_prices"] += 1
-            continue
-        last = base + count if end is None else bisect.bisect_right(stock.days, end) - 1
-        # A stock without the market's last bar may still get the one its horizon ends on.
-        if last >= len(stock.days) or last == len(stock.days) - 1 and stock.days[-1] < series[MARKET].days[-1]:
-            left_out["open"] += 1
-            continue
-        if f.made - f.day > MAX_LAG:
-            left_out["late"] += 1
-            continue
-        factor = math.prod(ratio for day, ratio in stock.splits if day > f.day)  # closes are split-adjusted
-        start = f.price / factor if f.price else None
-        recent = stock.closes[max(0, base - PRICE_SESSIONS + 1): base + 1]
-        if not start or not any(abs(start / close - 1) <= PRICE_TOLERANCE for close in recent):
-            left_out["price_mismatch"] += 1
-            continue
-        target = f.target if f.target and abs(math.log(f.target / f.price)) < math.log(MAX_TARGET_RATIO) else None
-        target = target / factor if target else None
-        first = bisect.bisect_right(stock.days, max(f.day, f.made))  # the first close after the report
-        path = stock.closes[first: last + 1]
-        daily = []
-        if f.ticker != MARKET:
-            beta = _beta(stock, market, base)
-            daily = [own - beta * other for i in range(first + 1, last + 1) if (p := _paired(stock, market, i))
-                     for own, other in (p,)]
-        risk = _daily_risk(stock.closes, base)
-        scored = target and abs(target / start - 1) >= MIN_TARGET_MOVE and path
-        settled.append(Settled(
-            f, stock.days[last] if end is None else end, start, target, stock.closes[last], daily,
-            risk * math.sqrt(len(path)) if risk and path else None,
-            any(c >= target if target > start else c <= target for c in path) if scored else None,
-            reach_chance(target / start - 1, risk, len(path)) if scored and risk else None))
-    settled.sort(key=lambda s: (-s.end_day, -s.forecast.day, s.forecast.ticker, s.forecast.model))
-    return settled, left_out
+        factor = math.prod(ratio for when, ratio in stock.splits if when > f.day) if stock else 1
+        price = f.price / factor if f.price else None
+        recent = stock.closes[max(0, base - PRICE_SESSIONS + 1): base + 1] if base >= 0 else []
+        if price and not any(abs(price / close - 1) <= PRICE_TOLERANCE for close in recent):
+            price = None
+        target = f.target / factor if price and f.target else None
+        if target and abs(math.log(target / price)) >= math.log(MAX_TARGET_RATIO):
+            target = None
+        side = SIDES.get(f.rating, 0)
+        problem = ("written late" if f.made - f.day > MAX_LAG.days else "no market price" if not recent
+                   else "no rating" if f.rating is None else "no stated length of time" if f.horizon is None
+                   else "price missing or misread" if price is None else None if not side
+                   else "target missing or misread" if target is None
+                   else "target against the rating" if side * (target - price) <= 0 else None)
+        result.append(Tradable(f, after, side, price, target, problem))
+    return sorted(result, key=lambda t: (t.after, t.forecast.day, t.forecast.ticker, t.forecast.model))
